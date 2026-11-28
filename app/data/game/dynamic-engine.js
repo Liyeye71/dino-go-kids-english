@@ -9,9 +9,9 @@
 (function () {
   "use strict";
 
-  /* 关卡题数：每 5 关最后一关 5 题，其余 3 题（33335 循环） */
-  function quizSize(level) {
-    return isAssessmentLevel(level) ? 5 : 3;
+  /* 关卡题数：所有关卡统一 5 道题（1 题 1 星，满分 5 ★） */
+  function quizSize() {
+    return 5;
   }
   window.quizSize = quizSize;
 
@@ -116,16 +116,39 @@
     return { gameType: type, recordWrong: rule.recordWrong, targetWord: target };
   }
 
-  /* 按固定配比组卷：3 题关卡 1n+1v+1p，5 题关卡再加 2 道进阶题 */
-  function buildSession(level, pool, sceneId, familiarSet, targetPool) {
+  /* 组卷策略：
+     - 每关固定 5 道题
+     - 最终 BOSS 关（最后一关）：普通模式 5 道纯情景对话；启蒙模式降级为 5 道基础题
+     - 后 50% 普通关（如 20 关的第 11~19 关、10 关的第 6~9 关）：前 4 道基础/动作题 + 第 5 道为情景对话（启蒙模式跳过对话）
+     - 前 50% 普通关（如第 1~10 关 / 第 1~5 关）：5 道基础/动作题，不出情景对话 */
+  function buildSession(level, pool, sceneId, familiarSet, targetPool, totalLevels) {
     const size = quizSize(level);
+    const total = Number(totalLevels) || (typeof levelsPerTheme === "function" ? levelsPerTheme() : 10);
     const usedWords = new Set();
     const usedTypes = new Set();
     const questions = [];
+    const allowDialog = !enlightenOn() && Boolean(currentTheme().games && currentTheme().games.dialog);
+    const isBoss = level === total;
+    const hasTrailingDialog = allowDialog && !isBoss && level > Math.floor(total / 2);
 
-    /* 普通与启蒙共用 NORMAL_MIX 基础配比和题型池 */
+    /* 1. 最终 BOSS 关（非启蒙）：纯 5 道情景对话 */
+    if (isBoss && allowDialog) {
+      for (let i = 0; i < size; i++) {
+        const q = makeQuestion("dialog", pool, sceneId, usedWords, usedTypes, familiarSet, targetPool);
+        if (!q) break;
+        questions.push(q);
+      }
+      return questions;
+    }
+
+    /* 2. 普通关（及启蒙模式 BOSS 关）：先凑基础/动作题（不含 dialog） */
+    const nonDialogTarget = hasTrailingDialog ? size - 1 : size;
+    const hasFeedGame = Boolean(currentTheme().games && currentTheme().games.feed_animal);
+    const normalTypes = typesForCurrentTheme(IMPLEMENTED_TYPES).filter((t) => t !== "dialog");
+
     for (const slot of NORMAL_MIX) {
       for (let i = 0; i < slot.count; i++) {
+        if (questions.length >= nonDialogTarget) break;
         let type = "action";
         if (slot.role === "noun") type = pickType(nounTypesForStep(), usedTypes);
         else if (slot.role === "verb") {
@@ -134,8 +157,8 @@
           if (!pool.some((w) => w.category === "verb" && w.img)) type = pickType(nounTypesForStep(), usedTypes);
         }
         else if (slot.role === "feed") {
-          /* 名词槽已抽到喂食时改抽其他名词题型，保证同一关题型不重复 */
-          type = usedTypes.has("feed_animal")
+          /* 非动物主题或已抽到喂食时改抽其他名词题型 */
+          type = (!hasFeedGame || usedTypes.has("feed_animal"))
             ? pickType(nounTypesForStep(), usedTypes)
             : "feed_animal";
         }
@@ -144,13 +167,18 @@
       }
     }
 
-    /* 5 题关卡再补 2 道：普通与启蒙共用全题型池，启蒙仅过滤禁用题型 */
-    const extraTypes = typesForCurrentTheme(IMPLEMENTED_TYPES);
-    while (questions.length < size) {
-      const t = pickType(extraTypes, usedTypes);
+    /* 补齐基础/动作题至 nonDialogTarget（不含 dialog） */
+    while (questions.length < nonDialogTarget) {
+      const t = pickType(normalTypes, usedTypes);
       const q = makeQuestion(t, pool, sceneId, usedWords, usedTypes, familiarSet, targetPool);
       if (!q) break;
       questions.push(q);
+    }
+
+    /* 3. 后 50% 关卡最后一道题固定为情景对话 */
+    if (hasTrailingDialog && questions.length < size) {
+      const dq = makeQuestion("dialog", pool, sceneId, usedWords, usedTypes, familiarSet, targetPool);
+      if (dq) questions.push(dq);
     }
 
     return questions;
@@ -172,11 +200,13 @@
       phon: w.phon || "",
       category: w.category || "",
       example: w.example || "",
-      picHint: theme.picHint || "",
-      picPrompt: theme.picPrompt || "",
+      picHint: w.picHint || theme.picHint || "",
+      picPrompt: w.picPrompt || theme.picPrompt || "",
       /* 素材键：题目与图片解耦 */
       assetKey: w.assetKey || w.word,
       animal: !!w.animal,
+      isPerson: !!w.isPerson,
+      sceneClue: w.sceneClue || null,
       /* 图片与食物：数据层挂载，缺图时渲染层回退 emoji */
       img: w.img || "",
       food: w.food || null,
@@ -274,23 +304,28 @@
       }
 
       const wordMap = new Map(allSceneWords.map((w) => [w.word, w]));
-      /* 按关卡进度做词库难度分层：L1~15 只出 Tier 1，L16~35 解锁 Tier 1~2，L36+ 全池综合
+      const totalLevels = (scene && scene.levelCount) || levelsPerTheme();
+      /* 按关卡比例做词库难度分层：前 35% 为 Tier 1，35%~75% 解锁 Tier 1~2，后 25% 全池综合
          若重玩且错词库包含更高阶词，保留错词；分层池过小时自动回退全池 */
-      const maxTier = level <= 15 ? 1 : (level <= 35 ? 2 : 3);
+      const ratio = totalLevels > 0 ? level / totalLevels : 1;
+      const maxTier = ratio <= 0.35 ? 1 : (ratio <= 0.75 ? 2 : 3);
       const hasTiers = allSceneWords.some((w) => w.tier);
       const tiered = hasTiers
         ? allSceneWords.filter((w) => (w.tier || 3) <= maxTier || (targetPool && targetPool.has(w.word)))
         : allSceneWords;
       const sessionPool = tiered.length >= 12 ? tiered : allSceneWords;
 
-      const questions = buildSession(level, sessionPool, sceneId, null, targetPool);
+      const questions = buildSession(level, sessionPool, sceneId, null, targetPool, totalLevels);
       const tasks = questions
         .filter((q) => theme.games[q.gameType] && theme.games[q.gameType].render)
         .map((q) => toTask(q, allSceneWords, dlg, sceneId, sessionPool, null, wordMap));
 
-      /* 补题：全部已实现题型都开放（dialog 不再限制） */
-      const allowed = typesForCurrentTheme(IMPLEMENTED_TYPES);
-      const filled = fillTasks(tasks, size, allSceneWords, dlg, sceneId, allowed, sessionPool, targetPool, wordMap).slice(0, size);
+      /* 兜底补题：BOSS 关优先补 dialog，前 50% 关不补 dialog */
+      const isBoss = level === totalLevels && !enlightenOn();
+      const allowed = isBoss
+        ? typesForCurrentTheme(["dialog"])
+        : typesForCurrentTheme(IMPLEMENTED_TYPES).filter((t) => level > Math.floor(totalLevels / 2) || t !== "dialog");
+      const filled = fillTasks(tasks, size, allSceneWords, dlg, sceneId, allowed.length ? allowed : IMPLEMENTED_TYPES, sessionPool, targetPool, wordMap).slice(0, size);
       /* 选项图片按本场景词池解析：动作动词取 action 目录，保证听音戳泡泡能显示动词图片 */
       return filled.map((task) => attachOptionArt(task, allSceneWords, wordMap));
     }
@@ -374,13 +409,17 @@
     return !!a.zh && !!b.zh && a.zh === b.zh;
   }
 
-  /* 选择题通用选项：干扰项优先取同类词（名词配名词、动词配动词），并排除与答案歧义的词 */
+  /* 选择题通用选项：干扰项优先取同类词（人物配人物、物品配物品、动词配动词），并排除与答案歧义的词 */
   function buildOptions(task, pool, count) {
     const others = pool.filter((x) => x.word !== task.word);
     const clean = others.filter((x) => !isAmbiguous(x, task));
     const sameCatClean = clean.filter((x) => x.category && x.category === task.category);
-    /* 优先同类无歧义 → 全池无歧义 → 兜底放开，保证选项总能凑齐 */
-    let source = sameCatClean;
+    const sameSubClean = task.category === "noun"
+      ? sameCatClean.filter((x) => Boolean(x.isPerson) === Boolean(task.isPerson))
+      : sameCatClean;
+    /* 优先同子类无歧义 → 同词性无歧义 → 全池无歧义 → 兜底放开，保证选项总能凑齐 */
+    let source = sameSubClean;
+    if (source.length < count - 1) source = sameCatClean;
     if (source.length < count - 1) source = clean;
     if (source.length < count - 1) source = others;
     task.options = shuffle([
@@ -501,7 +540,7 @@
     }));
   }
 
-  /* 听音戳泡泡：答对即时特效（不触发整页重绘），延时结算前先播爆裂 + 救援 */
+  /* 听音戳泡泡：答对即时特效（不触发整页重绘），延时结算前先播爆裂光环 + 水花飞溅 + 救援 */
   function playBubbleRescue({ el }) {
     const stage = el && el.closest ? el.closest(".listen-bubble-stage") : null;
     if (!stage) return;
@@ -510,19 +549,42 @@
     const sRect = stage.getBoundingClientRect();
     const cx = rect.left - sRect.left + rect.width / 2;
     const cy = rect.top - sRect.top + rect.height / 2;
-    const colors = ["#9CE3F2", "#FFE49A", "#FFB5C8", "#B6E39A"];
+    const radius = Math.max(rect.width, rect.height, 76) / 2;
+
+    /* 1. 双层气泡爆裂光环 */
+    [0, 1].forEach((idx) => {
+      const ring = document.createElement("span");
+      ring.className = idx === 0 ? "bubble-pop-ring" : "bubble-pop-ring r2";
+      ring.style.cssText = `left:${cx}px;top:${cy}px;width:${(radius * 2).toFixed(1)}px;height:${(radius * 2).toFixed(1)}px;`;
+      stage.appendChild(ring);
+      setTimeout(() => ring.remove(), 520);
+    });
+
+    /* 2. 8 条漫画感爆裂放射线 */
     for (let i = 0; i < 8; i++) {
+      const ray = document.createElement("span");
+      const deg = i * 45 + (Math.random() * 12 - 6);
+      ray.className = "bubble-burst-ray";
+      ray.style.cssText = `left:${cx}px;top:${cy}px;--rot:${deg.toFixed(1)}deg;--r0:${(radius * 0.72).toFixed(1)}px;--r1:${(radius * 1.48).toFixed(1)}px;`;
+      stage.appendChild(ray);
+      setTimeout(() => ray.remove(), 420);
+    }
+
+    /* 3. 12 颗飞出泡泡外缘的水花微粒 */
+    const colors = ["#7BE0F7", "#FFE066", "#FFA6C4", "#A8E68C", "#FFFFFF"];
+    for (let i = 0; i < 12; i++) {
       const p = document.createElement("i");
-      const rad = (i / 8) * Math.PI * 2 + (Math.random() * 0.25 - 0.125);
-      const dist = 38 + Math.random() * 14;
+      const rad = (i / 12) * Math.PI * 2 + (Math.random() * 0.22 - 0.11);
+      const dist = radius * (1.15 + Math.random() * 0.65);
+      const size = (0.58 + Math.random() * 0.45).toFixed(2);
       p.className = "bubble-spark";
       p.style.cssText =
-        `left:${cx}px;top:${cy}px;` +
+        `left:${cx}px;top:${cy}px;width:${size}rem;height:${size}rem;` +
         `--tx:${(Math.cos(rad) * dist).toFixed(1)}px;` +
         `--ty:${(Math.sin(rad) * dist).toFixed(1)}px;` +
         `background:${colors[i % colors.length]};`;
       stage.appendChild(p);
-      setTimeout(() => p.remove(), 560);
+      setTimeout(() => p.remove(), 620);
     }
     el.classList.add("is-rescued");
     const dino = stage.querySelector(".bubble-dino");

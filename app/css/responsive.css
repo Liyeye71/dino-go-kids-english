@@ -861,18 +861,50 @@
   35% { transform: translateY(-0.9rem) scale(1.06,.96); }
   65% { transform: translateY(-0.2rem) scale(.98,1.04); }
 }
-/* 爆裂水花微粒 */
-.bubble-spark {
-  position: absolute; width: .72rem; height: .72rem; border-radius: 50%;
+/* 泡泡爆裂光环 + 漫画放射线 + 飞溅水花微粒 */
+.bubble-pop-ring {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: 9;
+  border: 0.24rem solid rgba(126, 224, 248, 0.95);
+  box-shadow: 0 0 0 0.12rem rgba(255, 255, 255, 0.85), inset 0 0 0.6rem rgba(255, 232, 150, 0.6);
+  transform: translate(-50%, -50%) scale(0.85);
+  animation: bubblePopRing .42s cubic-bezier(.16,.88,.34,1) forwards;
+}
+.bubble-pop-ring.r2 {
+  border-color: rgba(255, 214, 102, 0.9);
+  border-style: dashed;
+  animation-duration: .48s;
+  animation-delay: .04s;
+}
+@keyframes bubblePopRing {
+  0% { transform: translate(-50%, -50%) scale(0.85); opacity: 1; }
+  70% { opacity: 0.85; }
+  100% { transform: translate(-50%, -50%) scale(1.85); opacity: 0; border-width: 0.06rem; }
+}
+.bubble-burst-ray {
+  position: absolute; width: 0.22rem; height: 0.95rem; border-radius: 999px;
   pointer-events: none; z-index: 9;
-  background: radial-gradient(circle at 35% 35%, #fff 0%, #9CE3F2 70%);
-  border: .08rem solid rgba(255,255,255,.9);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFE066 60%, #7BE0F7 100%);
+  box-shadow: 0 0 0.25rem rgba(255, 255, 255, 0.9);
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(calc(-1 * var(--r0, 34px))) scaleY(0.4);
+  animation: bubbleBurstRay .36s cubic-bezier(.16,.88,.34,1) forwards;
+}
+@keyframes bubbleBurstRay {
+  0% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(calc(-1 * var(--r0, 34px))) scaleY(0.5); opacity: 1; }
+  45% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(calc(-1 * var(--r1, 68px))) scaleY(1.15); opacity: 0; }
+}
+.bubble-spark {
+  position: absolute; width: .85rem; height: .85rem; border-radius: 50%;
+  pointer-events: none; z-index: 10;
+  border: .11rem solid rgba(255,255,255,.95);
+  box-shadow: 0 0.1rem 0.3rem rgba(90, 160, 190, 0.28);
   transform: translate(-50%,-50%) scale(1);
-  animation: bubbleSparkFly .56s cubic-bezier(.16,.88,.34,1) forwards;
+  animation: bubbleSparkFly .58s cubic-bezier(.16,.88,.34,1) forwards;
 }
 @keyframes bubbleSparkFly {
-  0% { transform: translate(-50%,-50%) scale(1.15); opacity: 1; }
-  100% { transform: translate(-50%,-50%) translate(var(--tx,0),var(--ty,0)) scale(.15); opacity: 0; }
+  0% { transform: translate(-50%,-50%) scale(1.25); opacity: 1; }
+  65% { opacity: 0.95; }
+  100% { transform: translate(-50%,-50%) translate(var(--tx,0),var(--ty,0)) scale(.2); opacity: 0; }
 }
 /* 答对：泡泡壳消隐，内部动物落到底部草坪（重绘后由 .is-rescued 保持该态） */
 .listen-bubble.is-rescued {

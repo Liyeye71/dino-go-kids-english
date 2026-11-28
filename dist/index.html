@@ -490,102 +490,123 @@ h1,h2,h3,h4,p{margin:0}
   .map-card{height:30rem}
 }
 
-/* ------------------------------------------------ animal static route sheet */
-/* 弹层只保留地图与开始按钮：地图宽度与按钮一致，高度按视口为按钮留出空间 */
-.animal-route-sheet{max-width:min(35rem,calc(88vh - 11rem));padding-top:0.5rem}
-.animal-route-sheet .grab{margin-bottom:0.5rem}
-.animal-route-map{position:relative;height:clamp(18rem,43vh,23rem);margin-top:1rem;overflow:hidden;border-radius:1.5rem;
-  border:0.09375rem solid #A9D8E0;background:
-    radial-gradient(circle at 88% 25%,transparent 0 0.4375rem,rgba(255,255,255,.38) 0.5rem 0.5625rem,transparent 0.625rem),
-    radial-gradient(circle at 12% 70%,transparent 0 0.3125rem,rgba(255,255,255,.35) 0.375rem 0.4375rem,transparent 0.5rem),
-    linear-gradient(180deg,#E9F9F8,#D5F0F2)}
-.animal-route-map.zoo{border-color:#D9D6A5;background:
-  radial-gradient(circle at 88% 25%,rgba(255,255,255,.5) 0 0.375rem,transparent 0.4375rem),
-  linear-gradient(180deg,#F2F4D8,#E5EDCB)}
-/* 真实路线图：画布比例与图片一致，保证百分比节点坐标严格对齐 */
-.animal-route-map.has-map{width:100%;max-width:none;height:auto;aspect-ratio:var(--arm-ratio,1/1);margin:0;
-  background:#F7ECD6;border-color:#E0CFAE;container-type:inline-size}
-.arm-bg{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-.animal-route-node{position:absolute;z-index:2;display:grid;place-items:center;width:2.875rem;height:2.875rem;padding:0;
-  transform:translate(-50%,-50%);border-radius:50%;background:var(--sticker-paper);border:0.1875rem solid #fff;
-  color:#6F8B91;font-size:0.875rem;font-weight:var(--w-black);box-shadow:0 0.25rem 0.625rem rgba(70,100,90,.14);
-  cursor:pointer;transition:transform .15s ease}
-.animal-route-node:active{transform:translate(-50%,-50%) scale(.94)}
-.animal-route-node.done{background:var(--green);color:#fff}
-.animal-route-node.current{background:#FFB64D;color:#fff;box-shadow:0 0 0 0.5rem rgba(255,214,143,.55),0 0.25rem 0.625rem rgba(130,90,30,.18)}
-/* 节点尺寸跟随地图容器宽度，右缘刚好盖住原编号并停在地名牌起点之前 */
-.animal-route-map.has-map .animal-route-node{width:5cqw;height:5cqw;font-size:max(0.5rem,2cqw);
-  border-width:0.2cqw;border-color:var(--sticker-paper);box-shadow:0 0.3cqw 0.9cqw rgba(60,45,20,.18)}
-/* 保持 44px 级别的可点击热区，视觉节点可以更小 */
-.animal-route-map.has-map .animal-route-node::after{content:"";position:absolute;inset:-0.85rem;border-radius:50%}
-.animal-route-map.has-map .animal-route-node.locked{background:rgba(245,237,222,.94);color:#A8997D}
-.animal-route-map.has-map .animal-route-node.current{box-shadow:0 0 0 0.7cqw rgba(255,214,143,.55),0 0.3cqw 0.9cqw rgba(130,90,30,.18)}
-
 /* ============================================================
-   🦁 Zoo 路线弹框（底部抽屉）
-   - 棋盘地图按 1505/1045 铺满，50 个节点落在图上 1~50 号圆点
-   - 支持 100%~250% 缩放，当前关自动滚入视口中央
+   🗺️ 横向绘本长卷路线图抽屉（RouteSheet）
+   - 取消静态底图与缩放条，纯 SVG 分层背景 + 立体大号贴纸节点
+   - 适配手机竖屏单指横滑与 iPad/桌面宽屏浏览
    ============================================================ */
-
-/* 抽屉宽度随屏幕自适应：大屏（iPad / 桌面）铺开到接近整屏，避免地图过窄 */
-.sheet.zoo-route-sheet{width:100%;max-width:min(64rem,calc(96vw - 1rem))}
-.zoo-route-head{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0 0.25rem 0.5rem}
-/* 主副标题同一行、底部对齐；窄屏时自动换行 */
-.zoo-route-title{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0.125rem 0.5rem;min-width:0}
-.zoo-route-title strong{font-size:1rem;line-height:1.2;font-weight:var(--w-black);color:#3D5A3D}
-.zoo-route-title small{font-size:0.6875rem;line-height:1.25;color:var(--muted)}
-.zoo-route-close{flex:none;display:grid;place-items:center;width:2rem;height:2rem;padding:0;border:0;border-radius:50%;
+.sheet.route-scroll-sheet{width:100%;max-width:min(62rem,calc(96vw - 0.75rem));padding-top:0.5rem}
+.route-scroll-sheet .grab{margin-bottom:0.45rem}
+.rs-head{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0 0.25rem 0.5rem}
+.rs-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:0.2rem 0.6rem;min-width:0}
+.rs-title strong{font-size:1.0625rem;line-height:1.2;font-weight:var(--w-black);color:#3D5A3D}
+.rs-title small{font-size:0.75rem;line-height:1.25;font-weight:var(--w-bold);color:var(--muted)}
+.rs-close{flex:none;display:grid;place-items:center;width:2rem;height:2rem;padding:0;border:0;border-radius:50%;
   background:#FFF8E7;color:#6B5B45;font-size:1.25rem;line-height:1;cursor:pointer;
   box-shadow:0 0.125rem 0.375rem rgba(80,60,25,.12);transition:transform .12s ease}
-.zoo-route-close:active{transform:scale(.94)}
-/* 地图视口：小图完整显示，放大后在抽屉内部滚动 */
-.zoo-board-frame{position:relative}
-.zoo-board-viewport{max-height:min(58vh,32rem);overflow:auto;border-radius:1rem;
-  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#F7EEDC}
-.zoo-board-viewport::-webkit-scrollbar{width:0.5rem;height:0.5rem}
-.zoo-board-viewport::-webkit-scrollbar-thumb{background:rgba(150,120,70,.35);border-radius:999rem}
-.zoo-board-inner{width:100%}
-.zoo-route-sheet .animal-route-map.has-map{margin:0 auto;border-color:#D9C79A;border-radius:0.9rem}
-/* 缩放控制：固定在视口右上角（避开右下角终点区域） */
-.zoo-zoom-bar{position:absolute;right:0.55rem;top:0.55rem;z-index:5;display:flex;align-items:center;gap:0.12rem;
-  padding:0.16rem;border-radius:999rem;background:rgba(255,253,247,.94);
-  box-shadow:0 0.2rem 0.6rem rgba(90,70,30,.22)}
-.zoo-zoom-bar button{display:grid;place-items:center;width:1.85rem;height:1.85rem;padding:0;border:0;border-radius:50%;
-  background:#F7EEDC;color:#6D5636;font-family:inherit;font-size:1rem;font-weight:var(--w-black);line-height:1;cursor:pointer;
-  transition:transform .12s ease,background .12s ease}
-.zoo-zoom-bar button:active{transform:scale(.92)}
-.zoo-zoom-bar .zoo-zoom-val{width:3rem;border-radius:999rem;background:transparent;font-size:0.7rem;
-  font-variant-numeric:tabular-nums;letter-spacing:.02em}
-/* 50 格棋盘节点：未满三星的已通关节点纯白，满星居中盖章，保留当前关与锁定关状态 */
-.animal-route-map.has-map.zoo .zoo-step{width:5.8cqw;height:5.8cqw;padding:0;display:grid;place-items:center;
-  background:#fff;border:0.32cqw solid #E6DCC6;color:#7C6B4E;font-size:2.2cqw;line-height:1;
-  font-weight:var(--w-black);font-variant-numeric:tabular-nums;
-  box-shadow:0 0.16cqw 0.4cqw rgba(90,70,30,.14);transition:transform .12s ease}
-.animal-route-map.has-map.zoo .zoo-step::after{inset:-0.35cqw}
-.animal-route-map.has-map.zoo .zoo-step.done{background:#fff;border-color:#E6DCC6;color:#7C6B4E}
-.animal-route-map.has-map.zoo .zoo-step.stars-3{background:#fff;cursor:default}
-/* 满三星 / BOSS 通关：金色卡通星星印章 */
-.animal-route-map.has-map.zoo .zoo-step.stars-3::before,
-.animal-route-map.has-map.zoo .zoo-step.boss.done::before{
-  content:"★";position:absolute;left:50%;top:50%;z-index:1;pointer-events:none;
-  width:76%;height:76%;display:grid;place-items:center;border:0.28cqw solid #E2A62E;border-radius:50%;
-  color:#F3C643;font-size:3.2cqw;line-height:1;font-weight:var(--w-black);
-  text-shadow:0 0.14cqw 0 #B97812;
-  box-shadow:inset 0 0 0 0.18cqw #fff,inset 0 0 0 0.38cqw #E2A62E;
-  opacity:.95;transform:translate(-50%,-50%) rotate(-12deg)}
-/* 每 5 关最后一关（BOSS 关）：未通关时圆内显示 Boss 小恐龙 */
-.animal-route-map.has-map.zoo .zoo-step.boss:not(.done)::before{
-  content:"🦖";position:absolute;left:50%;top:50%;z-index:1;pointer-events:none;
-  font-size:3.1cqw;line-height:1;transform:translate(-50%,-50%);
-  filter:drop-shadow(0 0.08cqw 0 rgba(255,255,255,.85))}
-.animal-route-map.has-map.zoo .zoo-step.current{background:linear-gradient(180deg,#FFE082,#FFC24D);
-  border-color:#E2A83C;color:#6B4A12;
-  box-shadow:0 0.16cqw 0.4cqw rgba(120,80,20,.2),0 0 0 0.55cqw rgba(255,201,77,.3);
-  animation:zoo-step-bob 1.5s ease-in-out infinite}
-.animal-route-map.has-map.zoo .zoo-step.locked{background:#E7E3DA;border-color:#D0CABE;color:#9C968A;
-  box-shadow:none;cursor:default}
-.animal-route-map.has-map.zoo .zoo-step:not(.locked):not([disabled]):active{transform:translate(-50%,-50%) scale(.9)}
-@keyframes zoo-step-bob{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}
+.rs-close:active{transform:scale(.92)}
+
+/* 区域快捷跳转胶囊 */
+.rs-zones{display:flex;align-items:center;gap:0.4rem;margin:0 0 0.55rem;padding:0.15rem 0.1rem;
+  overflow-x:auto;scrollbar-width:none}
+.rs-zones::-webkit-scrollbar{display:none}
+.rs-zone-pill{flex:none;display:inline-flex;align-items:center;gap:0.3rem;padding:0.35rem 0.7rem;border-radius:999rem;
+  background:#F6EFE1;border:0.09375rem solid #E6D7BC;color:#6E5B3E;font-family:inherit;font-size:0.75rem;cursor:pointer;
+  transition:transform .12s ease,background .15s ease,color .15s ease}
+.rs-zone-pill b{font-weight:var(--w-black)}
+.rs-zone-pill em{font-style:normal;font-size:0.65rem;opacity:.72;font-weight:var(--w-bold)}
+.rs-zone-pill.on{background:var(--rs-accent,#4F9E62);border-color:transparent;color:#fff;
+  box-shadow:0 0.1875rem 0 rgba(40,70,45,.22)}
+.rs-zone-pill:active{transform:scale(.95)}
+
+/* 横向绘本长卷视口 */
+.rs-stage{position:relative;border-radius:1.25rem;overflow:hidden;border:0.125rem solid #E3D3B4;
+  box-shadow:inset 0 0.125rem 0 rgba(255,255,255,.7),0 0.375rem 1.25rem rgba(110,85,45,.12)}
+.rs-viewport{position:relative;width:100%;overflow-x:auto;overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab;user-select:none;
+  scrollbar-width:thin;scrollbar-color:rgba(150,120,70,.35) transparent}
+.rs-viewport.is-dragging{cursor:grabbing}
+.rs-viewport::-webkit-scrollbar{height:0.45rem}
+.rs-viewport::-webkit-scrollbar-thumb{background:rgba(150,120,70,.32);border-radius:999rem}
+.rs-canvas{position:relative;height:20.625rem;min-width:100%}
+.rs-bg-svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+/* 路边区域牌与精简单词贴纸 */
+.rs-scenery{position:absolute;inset:0;pointer-events:none;z-index:1}
+.rs-zone-sign{position:absolute;top:0.65rem;transform:translateX(-18%);display:inline-flex;align-items:center;
+  padding:0.26rem 0.68rem;border-radius:999rem;background:rgba(255,253,247,.94);
+  border:0.125rem solid #E6D5B5;box-shadow:0 0.1875rem 0 rgba(165,135,85,.22);
+  font-size:0.72rem;font-weight:var(--w-black);color:#654E2E;white-space:nowrap}
+.rs-sticker{position:absolute;width:2.65rem;height:2.65rem;transform:translate(-50%,-50%);
+  display:grid;place-items:center;border-radius:50%;background:rgba(255,253,247,.88);
+  border:0.14rem solid #fff;box-shadow:0 0.18rem 0.45rem rgba(90,70,30,.12);padding:0.22rem}
+.rs-sticker-img{width:100%;height:100%;object-fit:contain;display:block}
+.rs-sticker-fb{font-size:1.25rem;line-height:1}
+
+/* 关卡节点层 */
+.rs-nodes{position:absolute;inset:0;z-index:2}
+.rs-node-wrap{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}
+.rs-node{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:3.625rem;height:3.625rem;padding:0;border-radius:50%;cursor:pointer;font-family:inherit;
+  background:#FFFDF7;border:0.22rem solid #fff;color:#6A5638;
+  box-shadow:0 0.3rem 0 #D8C49E,0 0.55rem 0.9rem rgba(95,70,30,.18);
+  transition:transform .14s var(--pop-ease),box-shadow .12s ease}
+.rs-node:not([disabled]):active{transform:translateY(0.18rem) scale(.94);
+  box-shadow:0 0.1rem 0 #D8C49E,0 0.25rem 0.45rem rgba(95,70,30,.15)}
+.rs-node-num{font-size:1.125rem;font-weight:var(--w-black);line-height:1;font-variant-numeric:tabular-nums}
+
+/* 已通关（1~4★可重玩） */
+.rs-node.done{background:linear-gradient(180deg,#F3FAEC,#E1F2D3);border-color:#fff;color:#2E6F40;
+  box-shadow:0 0.3rem 0 #A7CE8E,0 0.5rem 0.85rem rgba(60,115,65,.18)}
+
+/* 满星（5/5★ 金色徽章，只读） */
+.rs-node.is-full{background:linear-gradient(180deg,#FFF8DC,#FFE394);border-color:#fff;color:#9A5D0E;
+  box-shadow:0 0.3rem 0 #DBA02B,0 0.5rem 0.9rem rgba(180,120,20,.22);cursor:default}
+.rs-gold-badge{width:2.35rem;height:2.35rem;display:block;filter:drop-shadow(0 0.1rem 0.16rem rgba(155,95,12,.25))}
+.rs-node.boss .rs-gold-badge{width:2.75rem;height:2.75rem}
+.rs-node-num-mini{position:absolute;right:-0.2rem;bottom:-0.2rem;min-width:1.25rem;height:1.25rem;padding:0 0.24rem;
+  border-radius:999rem;background:#FFFDF7;border:0.1rem solid #E2A62E;color:#8E5910;
+  font-size:0.6rem;font-weight:var(--w-black);display:grid;place-items:center;line-height:1}
+
+/* 当前关：暖金呼吸 + 顶部小恐龙头像 */
+.rs-node.current{background:linear-gradient(180deg,#FFE27D,#FFB940);border-color:#fff;color:#6E4308;
+  box-shadow:0 0.32rem 0 #D68B1D,0 0 0 0.42rem rgba(255,204,77,.36),0 0.65rem 1.1rem rgba(160,100,18,.24);
+  animation:rs-node-bob 1.7s ease-in-out infinite}
+@keyframes rs-node-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-0.2rem) scale(1.06)}}
+
+/* 锁定关 */
+.rs-node.locked{background:#ECE6DA;border-color:#F8F4EB;color:#A59B88;box-shadow:0 0.22rem 0 #D4CCBC;cursor:default}
+.rs-node.locked .rs-node-num{font-size:0.95rem;opacity:.75}
+
+/* 最终 BOSS 关 */
+.rs-node.boss{width:4.375rem;height:4.375rem;border-width:0.25rem;
+  background:linear-gradient(180deg,#FFAD66,#F27438);color:#fff;
+  box-shadow:0 0.35rem 0 #C44F1C,0 0.65rem 1.15rem rgba(190,75,25,.28)}
+.rs-node.boss.locked{background:linear-gradient(180deg,#E6DCD0,#D8CCB9);color:#8E826E;
+  box-shadow:0 0.26rem 0 #BFB39F}
+.rs-node.boss.is-full{background:linear-gradient(180deg,#FFE87C,#FFBE3B);color:#8A4B06;
+  box-shadow:0 0.35rem 0 #C98617,0 0.65rem 1.15rem rgba(185,120,20,.28)}
+.rs-node-boss-ico{font-size:1.45rem;line-height:1}
+.rs-node-boss-tag{margin-top:0.1rem;font-size:0.625rem;font-weight:var(--w-black);letter-spacing:0.06rem;line-height:1}
+
+/* 小恐龙主角立在当前关上方 */
+.rs-dino-pin{position:absolute;bottom:calc(100% + 0.32rem);left:50%;transform:translateX(-50%);
+  width:2.75rem;height:2.75rem;border-radius:50%;background:#FFFDF7;border:0.16rem solid #fff;
+  box-shadow:0 0.25rem 0.6rem rgba(110,75,25,.24);overflow:hidden;pointer-events:none;
+  animation:rs-dino-float 1.8s ease-in-out infinite}
+.rs-dino-pin img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block}
+@keyframes rs-dino-float{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-0.28rem)}}
+
+/* 节点下方星级/状态小标签 */
+.rs-node-badge{position:absolute;top:calc(100% + 0.32rem);left:50%;transform:translateX(-50%);
+  padding:0.14rem 0.48rem;border-radius:999rem;white-space:nowrap;pointer-events:none;
+  background:rgba(255,253,247,.95);border:0.09375rem solid #E4D5B7;color:#7D633A;
+  font-size:0.65rem;font-weight:var(--w-black);line-height:1.25;box-shadow:0 0.12rem 0.3rem rgba(90,70,30,.12)}
+.rs-node-badge.full{background:#FFF6D6;border-color:#E7B64C;color:#A6650A}
+.rs-node-badge.cur{background:#FF9F38;border-color:#fff;color:#fff}
+.rs-node-badge.boss-lock{background:rgba(246,240,228,.92);color:#8E8068}
+
+.rs-foot-tip{margin-top:0.5rem;text-align:center;font-size:0.6875rem;font-weight:var(--w-bold);color:var(--muted)}
 
 /* ============================================================
    🎁 旅程进度条上的宝箱节点（30% / 60% / 100% 各一个）
@@ -629,31 +650,7 @@ h1,h2,h3,h4,p{margin:0}
 .dcc-count small{margin-top:0.125rem;font-size:0.5rem;font-weight:var(--w-bold);opacity:.85;line-height:1}
 .daily-challenge-card.is-empty .dcc-count{background:#C9BFAA;box-shadow:0 0.125rem 0 #B3A88F}
 
-/* ============================================================
-   浮空岛视觉：场景卡、地图节点、单元切换的立体质感
-   复用 base.css 的 --warm-shadow / --warm-edge / --pop-ease
-   ============================================================ */
 
-/* 50 关节点：立体贴纸 —— 顶面高光 + 加厚底面投影 + 果冻按压回弹（坐标不动） */
-.animal-route-map.has-map.zoo .zoo-step{
-  box-shadow:inset 0 0.18cqw 0 rgba(255,255,255,.6),
-    0 0.32cqw 0 rgba(150,115,70,.22),
-    0 0.5cqw 1cqw rgba(90,70,30,.18);
-  transition:transform .16s var(--pop-ease),box-shadow .12s ease;
-}
-.animal-route-map.has-map.zoo .zoo-step:not(.locked):not([disabled]):active{
-  transform:translate(-50%,-50%) scale(.86);
-  box-shadow:inset 0 0.1cqw 0 rgba(255,255,255,.5),
-    0 0.12cqw 0 rgba(150,115,70,.2),
-    0 0.25cqw 0.5cqw rgba(90,70,30,.15);
-}
-/* current 节点：暖金呼吸光升级，保留原 bob 动画 */
-.animal-route-map.has-map.zoo .zoo-step.current{
-  box-shadow:inset 0 0.18cqw 0 rgba(255,255,255,.7),
-    0 0.32cqw 0 rgba(200,140,40,.3),
-    0 0 0 0.55cqw rgba(255,201,77,.32),
-    0 0.5cqw 1cqw rgba(120,80,20,.2);
-}
 
 /* ============================================================
    DinoGo · 恐龙英语 — 答题页：进度 / 题型容器 / 选项 / 动态反馈
@@ -774,6 +771,68 @@ h1,h2,h3,h4,p{margin:0}
   0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}
   45%{opacity:1}
   100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}
+}
+
+
+/* ============================================================
+   场景主题答题页公共皮肤与纸面安全区（原 theme/zoo.css 合并）
+   所有带路线图场景的答题页共用变量与横竖屏布局
+   ============================================================ */
+.quiz-ref-page[data-scene]:not([data-scene=""]){
+  /* 背景与顶部偏移由 responsive.css 的场景主题块接管 */
+
+  --opt-line:#956220;--opt-line-w:0.1875rem;
+  --opt-rim:#EAB373;--opt-rim-w:0.125rem;
+  --opt-base:#C78C28;--opt-base-h:0.25rem;
+  --opt-hi:radial-gradient(130% 100% at 12% 0%, #FFF3D8 0%, rgba(255,243,216,0) 46%);
+  --opt-fill:linear-gradient(180deg,#FFE7C1 0%,#FDE4BB 72%,#F3D29B 100%);
+  --opt-radius:1.0625rem;
+  --opt-shadow:rgba(120,80,20,.18);
+  --opt-key-bg:#FFF3D2;--opt-key-line:#C79A54;--opt-key-w:0.125rem;--opt-key-ink:#8A6415;
+
+  --opt-ok-line:#5C8F47;--opt-ok-rim:#B9DDA3;
+  --opt-ok-hi:radial-gradient(130% 100% at 12% 0%, #F6FFEC 0%, rgba(246,255,236,0) 46%);
+  --opt-ok-fill:linear-gradient(180deg,#EDF9DC 0%,#DDF0C2 100%);--opt-ok-base:#9AC78B;
+
+  --opt-bad-line:#C25A48;--opt-bad-rim:#F0B7A8;
+  --opt-bad-hi:radial-gradient(130% 100% at 12% 0%, #FFF6F1 0%, rgba(255,246,241,0) 46%);
+  --opt-bad-fill:linear-gradient(180deg,#FFF1EA 0%,#FFE0D4 100%);--opt-bad-base:#E5AA9B;
+}
+/* 竖版：背景放大到纸面 90%，左右框裁切，页头压到纸面内 */
+@media (max-aspect-ratio:1/1){
+  .quiz-ref-page[data-scene]:not([data-scene=""]){
+    padding-top:max(7.5dvh,calc(0.5rem + var(--safe-top)));
+  }
+}
+.quiz-ref-page[data-scene]:not([data-scene=""]) .option:active{
+  transform:translateY(0.125rem);
+  box-shadow:inset 0 0 0 var(--opt-rim-w) var(--opt-rim),0 0.125rem 0 var(--opt-base);
+}
+/* 标题块略微放大并下移，避开纸面上沿 */
+.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-stage-head{margin-top:1.375rem;margin-bottom:0.625rem}
+.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-stage-head h2{font-size:clamp(1.25rem,4.4vw,1.625rem)}
+.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-stage-badge{width:3.125rem;height:3.125rem}
+
+/* 纸面安全区：横屏时内容宽度同时受屏宽与屏高约束，保证答题块落在背景纸面以内 */
+.quiz-ref-page[data-scene]:not([data-scene=""]){container-type:size;--quiz-w:100%;--pic-w:min(100%,28rem,58cqh)}
+.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-quiz-body,
+.quiz-ref-page[data-scene]:not([data-scene=""]) .quiz-foot{width:var(--quiz-w);max-width:var(--quiz-w);margin-left:auto;margin-right:auto}
+/* 统一图片框宽度：看图 / 听音 / 喂食 / 进阶题共用 --pic-w */
+.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-picture-frame,
+.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-listen-speaker,
+.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-feed-animal,
+.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-action-stage{width:var(--pic-w)}
+.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-quiz-body{padding-top:1.25rem}
+.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-pic-options .option{padding:0 0.5rem;gap:0.375rem}
+.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-pic-options .option .word{font-size:clamp(0.9375rem,2.6vw,1.125rem)}
+/* 横屏：纸面宽度受限，收窄内容 */
+@media (min-aspect-ratio:1/1){
+  /* 纸面上边界（背景 cover 缩放后） */
+  .quiz-ref-page[data-scene]:not([data-scene=""]){--quiz-w:min(calc(100% - 2.5rem),57cqw,74cqh);
+    --paper-top:max(23.4cqh,calc(50cqh - 20.31cqw))}
+  .quiz-ref-page[data-scene]:not([data-scene=""])[data-type="pic"]{--quiz-w:min(calc(100% - 2rem),66cqw,78cqh)}
+  /* 标题留在纸面外的天空，题卡整体下移到纸面以内 */
+  .quiz-ref-page[data-scene]:not([data-scene=""]) .ref-stage-head + *{padding-top:max(0px,calc(var(--paper-top) - 4.5rem))}
 }
 
 /* ============================================================
@@ -2385,69 +2444,6 @@ h1,h2,h3,h4,p{margin:0}
 .lw-history-empty{padding:0.625rem 0;font-size:0.6875rem;color:#91A095;text-align:center;font-weight:var(--w-read)}
 
 /* ============================================================
-   zoo 主题：只覆盖视觉参数与位置，结构与题型引擎复用 game.css
-   新增主题时在本目录新建同名 css，并在 index.html 中追加 link 即可
-   ============================================================ */
-
-/* 所有带路线图场景的答题页共用变量与安全区布局 */
-.quiz-ref-page[data-scene]:not([data-scene=""]){
-  /* 背景与顶部偏移由 responsive.css 的场景主题块接管 */
-
-  --opt-line:#956220;--opt-line-w:0.1875rem;
-  --opt-rim:#EAB373;--opt-rim-w:0.125rem;
-  --opt-base:#C78C28;--opt-base-h:0.25rem;
-  --opt-hi:radial-gradient(130% 100% at 12% 0%, #FFF3D8 0%, rgba(255,243,216,0) 46%);
-  --opt-fill:linear-gradient(180deg,#FFE7C1 0%,#FDE4BB 72%,#F3D29B 100%);
-  --opt-radius:1.0625rem;
-  --opt-shadow:rgba(120,80,20,.18);
-  --opt-key-bg:#FFF3D2;--opt-key-line:#C79A54;--opt-key-w:0.125rem;--opt-key-ink:#8A6415;
-
-  --opt-ok-line:#5C8F47;--opt-ok-rim:#B9DDA3;
-  --opt-ok-hi:radial-gradient(130% 100% at 12% 0%, #F6FFEC 0%, rgba(246,255,236,0) 46%);
-  --opt-ok-fill:linear-gradient(180deg,#EDF9DC 0%,#DDF0C2 100%);--opt-ok-base:#9AC78B;
-
-  --opt-bad-line:#C25A48;--opt-bad-rim:#F0B7A8;
-  --opt-bad-hi:radial-gradient(130% 100% at 12% 0%, #FFF6F1 0%, rgba(255,246,241,0) 46%);
-  --opt-bad-fill:linear-gradient(180deg,#FFF1EA 0%,#FFE0D4 100%);--opt-bad-base:#E5AA9B;
-}
-/* 竖版：背景放大到纸面 90%，左右框裁切，页头压到纸面内 */
-@media (max-aspect-ratio:1/1){
-  .quiz-ref-page[data-scene]:not([data-scene=""]){
-    padding-top:max(7.5dvh,calc(0.5rem + var(--safe-top)));
-  }
-}
-.quiz-ref-page[data-scene]:not([data-scene=""]) .option:active{
-  transform:translateY(0.125rem);
-  box-shadow:inset 0 0 0 var(--opt-rim-w) var(--opt-rim),0 0.125rem 0 var(--opt-base);
-}
-/* 标题块略微放大并下移，避开纸面上沿 */
-.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-stage-head{margin-top:1.375rem;margin-bottom:0.625rem}
-.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-stage-head h2{font-size:clamp(1.25rem,4.4vw,1.625rem)}
-.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-stage-badge{width:3.125rem;height:3.125rem}
-
-/* 纸面安全区：横屏时内容宽度同时受屏宽与屏高约束，保证答题块落在背景纸面以内 */
-.quiz-ref-page[data-scene]:not([data-scene=""]){container-type:size;--quiz-w:100%;--pic-w:min(100%,28rem,58cqh)}
-.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-quiz-body,
-.quiz-ref-page[data-scene]:not([data-scene=""]) .quiz-foot{width:var(--quiz-w);max-width:var(--quiz-w);margin-left:auto;margin-right:auto}
-/* 统一图片框宽度：看图 / 听音 / 喂食 / 进阶题共用 --pic-w */
-.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-picture-frame,
-.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-listen-speaker,
-.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-feed-animal,
-.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-action-stage{width:var(--pic-w)}
-.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-quiz-body{padding-top:1.25rem}
-.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-pic-options .option{padding:0 0.5rem;gap:0.375rem}
-.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-pic-options .option .word{font-size:clamp(0.9375rem,2.6vw,1.125rem)}
-/* 横屏：纸面宽度受限，收窄内容 */
-@media (min-aspect-ratio:1/1){
-  /* 纸面上边界（背景 cover 缩放后） */
-  .quiz-ref-page[data-scene]:not([data-scene=""]){--quiz-w:min(calc(100% - 2.5rem),57cqw,74cqh);
-    --paper-top:max(23.4cqh,calc(50cqh - 20.31cqw))}
-  .quiz-ref-page[data-scene]:not([data-scene=""])[data-type="pic"]{--quiz-w:min(calc(100% - 2rem),66cqw,78cqh)}
-  /* 标题留在纸面外的天空，题卡整体下移到纸面以内 */
-  .quiz-ref-page[data-scene]:not([data-scene=""]) .ref-stage-head + *{padding-top:max(0px,calc(var(--paper-top) - 4.5rem))}
-}
-
-/* ============================================================
    DinoGo · 恐龙英语 — responsive：大屏适配 + 答题页统一版式（精简合并版）
    已清理旧首页 / v1 结算页遗留样式，压平被 .dino-stage-v2 完全覆盖的中间层
    ============================================================ */
@@ -3310,18 +3306,50 @@ h1,h2,h3,h4,p{margin:0}
   35% { transform: translateY(-0.9rem) scale(1.06,.96); }
   65% { transform: translateY(-0.2rem) scale(.98,1.04); }
 }
-/* 爆裂水花微粒 */
-.bubble-spark {
-  position: absolute; width: .72rem; height: .72rem; border-radius: 50%;
+/* 泡泡爆裂光环 + 漫画放射线 + 飞溅水花微粒 */
+.bubble-pop-ring {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: 9;
+  border: 0.24rem solid rgba(126, 224, 248, 0.95);
+  box-shadow: 0 0 0 0.12rem rgba(255, 255, 255, 0.85), inset 0 0 0.6rem rgba(255, 232, 150, 0.6);
+  transform: translate(-50%, -50%) scale(0.85);
+  animation: bubblePopRing .42s cubic-bezier(.16,.88,.34,1) forwards;
+}
+.bubble-pop-ring.r2 {
+  border-color: rgba(255, 214, 102, 0.9);
+  border-style: dashed;
+  animation-duration: .48s;
+  animation-delay: .04s;
+}
+@keyframes bubblePopRing {
+  0% { transform: translate(-50%, -50%) scale(0.85); opacity: 1; }
+  70% { opacity: 0.85; }
+  100% { transform: translate(-50%, -50%) scale(1.85); opacity: 0; border-width: 0.06rem; }
+}
+.bubble-burst-ray {
+  position: absolute; width: 0.22rem; height: 0.95rem; border-radius: 999px;
   pointer-events: none; z-index: 9;
-  background: radial-gradient(circle at 35% 35%, #fff 0%, #9CE3F2 70%);
-  border: .08rem solid rgba(255,255,255,.9);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFE066 60%, #7BE0F7 100%);
+  box-shadow: 0 0 0.25rem rgba(255, 255, 255, 0.9);
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(calc(-1 * var(--r0, 34px))) scaleY(0.4);
+  animation: bubbleBurstRay .36s cubic-bezier(.16,.88,.34,1) forwards;
+}
+@keyframes bubbleBurstRay {
+  0% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(calc(-1 * var(--r0, 34px))) scaleY(0.5); opacity: 1; }
+  45% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(calc(-1 * var(--r1, 68px))) scaleY(1.15); opacity: 0; }
+}
+.bubble-spark {
+  position: absolute; width: .85rem; height: .85rem; border-radius: 50%;
+  pointer-events: none; z-index: 10;
+  border: .11rem solid rgba(255,255,255,.95);
+  box-shadow: 0 0.1rem 0.3rem rgba(90, 160, 190, 0.28);
   transform: translate(-50%,-50%) scale(1);
-  animation: bubbleSparkFly .56s cubic-bezier(.16,.88,.34,1) forwards;
+  animation: bubbleSparkFly .58s cubic-bezier(.16,.88,.34,1) forwards;
 }
 @keyframes bubbleSparkFly {
-  0% { transform: translate(-50%,-50%) scale(1.15); opacity: 1; }
-  100% { transform: translate(-50%,-50%) translate(var(--tx,0),var(--ty,0)) scale(.15); opacity: 0; }
+  0% { transform: translate(-50%,-50%) scale(1.25); opacity: 1; }
+  65% { opacity: 0.95; }
+  100% { transform: translate(-50%,-50%) translate(var(--tx,0),var(--ty,0)) scale(.2); opacity: 0; }
 }
 /* 答对：泡泡壳消隐，内部动物落到底部草坪（重绘后由 .is-rescued 保持该态） */
 .listen-bubble.is-rescued {
@@ -4199,20 +4227,20 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     return Boolean(theme && theme.useWrongBank) || hasSceneRoute();
   }
 
-  /* 阶段划分：每 5 关为一组，第 5/10/15… 关为考核关（5 题，按答对题数发 1~3 星） */
+  /* 关卡与 BOSS 规则：每关固定 5 题（1 题 1 星，满星 5 ★）；仅每个主题最后一关为 BOSS 关 */
   const STAGE_SIZE = 5;
-  function isAssessmentLevel(level) {
-    const L = Number(level) || 0;
-    return L > 0 && L % STAGE_SIZE === 0;
+  const STARS_PER_LEVEL = 5;
+  function isFinalBossLevel(level, themeId, sceneId) {
+    const scene = activeScene(themeId, sceneId);
+    const total = (scene && scene.levelCount)
+      || (typeof levelsPerTheme === "function" ? levelsPerTheme(themeId) : 0);
+    return Boolean(total > 0 && Number(level) === total);
   }
-
-  /* 每 5 关的第 5 关为阶段 BOSS，最后一关为总 BOSS */
-  function isStageBossLevel(level) {
-    return hasSceneRoute() && isAssessmentLevel(level);
+  function isAssessmentLevel(level, themeId, sceneId) {
+    return isFinalBossLevel(level, themeId, sceneId);
   }
-  function isFinalBossLevel(level) {
-    const scene = activeScene();
-    return Boolean(scene && scene.levelCount && Number(level) === scene.levelCount);
+  function isStageBossLevel(level, themeId, sceneId) {
+    return hasSceneRoute(themeId, sceneId) && isFinalBossLevel(level, themeId, sceneId);
   }
 
   /* 根据主题配置拼接单词图片路径，避免业务代码硬编码 images/words/animal/... */
@@ -4237,6 +4265,7 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
   window.isAnimalBossLevel = isStageBossLevel;
   window.isAnimalFinalBoss = isFinalBossLevel;
   window.STAGE_SIZE = STAGE_SIZE;
+  window.STARS_PER_LEVEL = STARS_PER_LEVEL;
   window.isAssessmentLevel = isAssessmentLevel;
 
   /* 启蒙模式（3 岁）：全局唯一判定，供出题引擎、答题页与地图页共用 */
@@ -4485,6 +4514,21 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
       "Where is the {word} in the classroom?",
       "The teacher needs the {word}. Which one is it?",
     ],
+    personWord: [
+      "Welcome to school! Look at the picture. Who is this?",
+      "In our classroom, who do you see?",
+      "Say hello! Who is in this school picture?",
+    ],
+    personYesNo: [
+      "At school, is this {aWrong}?",
+      "Look at the picture. Is this {aWrong}?",
+      "Your friend asks: is this {aWrong}?",
+    ],
+    personImage: [
+      "At school, which one is the {word}?",
+      "Say hello! Can you find the {word}?",
+      "Point to the {word} in our school, please.",
+    ],
   };
 
   /* 旅行/交通专属情景对话句式 */
@@ -4508,6 +4552,21 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
       "Point to the {word} for our trip, please.",
       "Where is the {word}?",
       "Which picture shows the {word}?",
+    ],
+    personWord: [
+      "On our trip, we meet someone helpful! Who is this?",
+      "Look on the street! Who do you see?",
+      "Say hello! Who is helping everyone?",
+    ],
+    personYesNo: [
+      "Look on the street! Is this {aWrong}?",
+      "On our trip, is this {aWrong}?",
+      "Your friend asks: is this {aWrong}?",
+    ],
+    personImage: [
+      "On our trip, which one is the {word}?",
+      "Look on the street! Can you find the {word}?",
+      "Point to the {word}, please.",
     ],
   };
 
@@ -4554,9 +4613,12 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     const w = task;
     if (!w || !w.word) return null;
     const ASKS = asksFor(scope);
-    const others = (pool || []).filter(
+    const allOthers = (pool || []).filter(
       (x) => x && x.word && x.word !== w.word && x.category === w.category
     );
+    /* 人物词优先与人物词同组出干扰项，物品/交通词优先与非人物词同组 */
+    const sameGroup = allOthers.filter((x) => Boolean(x.isPerson) === Boolean(w.isPerson));
+    const others = sameGroup.length >= 2 ? sameGroup : allOthers;
     if (others.length < 2) return null;
 
     const two = shuffle(others).slice(0, 2);
@@ -4570,8 +4632,42 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     if (others.every((x) => x.img || x.animal)) modes.push("image");
     if (w.animal && food && altFoods.length >= 2) modes.push("eat", "foodImage");
     if (w.animal && food && altFoods.length >= 3) modes.push("eatYesNo");
+    /* 校园/旅行专属：按角色或用途线索问答（文字猜词 + 看描述选图） */
+    if (w.sceneClue && w.sceneClue.ask) {
+      modes.push("clueWord");
+      if (others.every((x) => x.img || x.emoji)) modes.push("clueImage");
+    }
 
     let mode = pick(modes);
+
+    if (mode === "clueWord") {
+      const words = shuffle([w, ...two].map((x) => x.word));
+      return {
+        mode: "word",
+        replyMode: "blank",
+        askImg: false,
+        ask: w.sceneClue.ask,
+        reply: w.sceneClue.reply || (w.isPerson ? "This is a ___." : `It's ${articleOf(w.word)} ___.`),
+        options: words.map((value) => ({ value, label: value })),
+        answerValue: w.word,
+        answerText: w.sceneClue.answer || (w.isPerson ? `This is ${withArticle(w.word)}.` : `It's ${withArticle(w.word)}.`),
+        answerZh: w.sceneClue.zh || "",
+      };
+    }
+
+    if (mode === "clueImage") {
+      return {
+        mode: "image",
+        replyMode: "blank",
+        askImg: false,
+        ask: w.sceneClue.ask,
+        reply: w.sceneClue.reply || (w.isPerson ? "This is the ___." : "It's the ___."),
+        options: shuffle([w, ...two].map(animalOption)),
+        answerValue: w.word,
+        answerText: w.sceneClue.answer || (w.isPerson ? `This is the ${w.word}.` : `It is the ${w.word}.`),
+        answerZh: w.sceneClue.zh || "",
+      };
+    }
 
     if (mode === "eat") {
       const [f1, f2] = shuffle(altFoods).slice(0, 2);
@@ -4622,15 +4718,19 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
       const third = two[1].word;
       const askPlural = isPluralWord(wrong);
       const ansPlural = isPluralWord(w.word);
-      const askList = askPlural
-        ? (ASKS.yesnoPlural || ["Are these {wrong}?", "Look carefully. Are these {wrong}?"])
-        : (ASKS.yesno || DEFAULT_ASKS.yesno);
+      const askList = w.isPerson
+        ? (ASKS.personYesNo || ["Look at the picture. Is this {aWrong}?"])
+        : askPlural
+          ? (ASKS.yesnoPlural || ["Are these {wrong}?", "Look carefully. Are these {wrong}?"])
+          : (ASKS.yesno || DEFAULT_ASKS.yesno);
       const ask = pick(askList)
         .replace("{aWrong}", withArticle(wrong))
         .replace("{wrong}", wrong);
-      const yesOpt = askPlural ? "Yes, they are." : "Yes, it is.";
-      const noPrefix = askPlural ? "No, they aren't." : "No, it isn't.";
-      const stmt = (word) => (isPluralWord(word) ? `They are ${word}.` : `It is ${withArticle(word)}.`);
+      const yesOpt = w.isPerson ? "Yes, it is." : (askPlural ? "Yes, they are." : "Yes, it is.");
+      const noPrefix = w.isPerson ? "No, this isn't." : (askPlural ? "No, they aren't." : "No, it isn't.");
+      const stmt = (word) => (w.isPerson
+        ? `This is ${withArticle(word)}.`
+        : (isPluralWord(word) ? `They are ${word}.` : `It is ${withArticle(word)}.`));
       const correct = `${noPrefix} ${stmt(w.word)}`;
       return {
         mode: "sentence",
@@ -4644,20 +4744,27 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
         ]),
         answerValue: correct,
         answerText: correct,
-        answerZh: ansPlural ? `不，它们不是。它们是${itemZh}。` : `不，它不是。它是${itemZh}。`,
+        answerZh: w.isPerson
+          ? `不，不是的。这位是${itemZh}。`
+          : (ansPlural ? `不，它们不是。它们是${itemZh}。` : `不，它不是。它是${itemZh}。`),
       };
     }
 
     if (mode === "image") {
+      const imgAsks = w.isPerson
+        ? (ASKS.personImage || ["Who is the {word}?", "Can you find the {word}?"])
+        : (ASKS.image || DEFAULT_ASKS.image);
       return {
         mode: "image",
         replyMode: "blank",
         askImg: false,
-        ask: pick(ASKS.image || DEFAULT_ASKS.image).replace("{word}", w.word),
-        reply: isPluralWord(w.word) ? "They are the ___." : "It's the ___.",
+        ask: pick(imgAsks).replace("{word}", w.word),
+        reply: w.isPerson ? "This is the ___." : (isPluralWord(w.word) ? "They are the ___." : "It's the ___."),
         options: shuffle([w, ...two].map(animalOption)),
         answerValue: w.word,
-        answerText: isPluralWord(w.word) ? `They are the ${w.word}.` : `It is the ${w.word}.`,
+        answerText: w.isPerson
+          ? `This is the ${w.word}.`
+          : (isPluralWord(w.word) ? `They are the ${w.word}.` : `It is the ${w.word}.`),
       };
     }
 
@@ -4681,15 +4788,18 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     const words = shuffle([w, ...two].map((x) => x.word));
     const plural = isPluralWord(w.word);
     const art = articleOf(w.word);
+    const askList = w.isPerson
+      ? (ASKS.personWord || ["Look at the picture. Who is this?"])
+      : (w.animal ? (ASKS.word || DEFAULT_ASKS.word) : (ASKS.wordGeneric || DEFAULT_ASKS.wordGeneric));
     return {
       mode: "word",
       replyMode: "blank",
       askImg: true,
-      ask: pick(w.animal ? (ASKS.word || DEFAULT_ASKS.word) : (ASKS.wordGeneric || DEFAULT_ASKS.wordGeneric)),
-      reply: plural ? "They are ___." : `It's ${art} ___.`,
+      ask: pick(askList),
+      reply: w.isPerson ? `This is ${art} ___.` : (plural ? "They are ___." : `It's ${art} ___.`),
       options: words.map((value) => ({ value, label: value })),
       answerValue: w.word,
-      answerText: plural ? `They are ${w.word}.` : `It's ${art} ${w.word}.`,
+      answerText: w.isPerson ? `This is ${art} ${w.word}.` : (plural ? `They are ${w.word}.` : `It's ${art} ${w.word}.`),
     };
   }
 
@@ -4757,9 +4867,9 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
 (function () {
   "use strict";
 
-  /* 关卡题数：每 5 关最后一关 5 题，其余 3 题（33335 循环） */
-  function quizSize(level) {
-    return isAssessmentLevel(level) ? 5 : 3;
+  /* 关卡题数：所有关卡统一 5 道题（1 题 1 星，满分 5 ★） */
+  function quizSize() {
+    return 5;
   }
   window.quizSize = quizSize;
 
@@ -4864,16 +4974,39 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     return { gameType: type, recordWrong: rule.recordWrong, targetWord: target };
   }
 
-  /* 按固定配比组卷：3 题关卡 1n+1v+1p，5 题关卡再加 2 道进阶题 */
-  function buildSession(level, pool, sceneId, familiarSet, targetPool) {
+  /* 组卷策略：
+     - 每关固定 5 道题
+     - 最终 BOSS 关（最后一关）：普通模式 5 道纯情景对话；启蒙模式降级为 5 道基础题
+     - 后 50% 普通关（如 20 关的第 11~19 关、10 关的第 6~9 关）：前 4 道基础/动作题 + 第 5 道为情景对话（启蒙模式跳过对话）
+     - 前 50% 普通关（如第 1~10 关 / 第 1~5 关）：5 道基础/动作题，不出情景对话 */
+  function buildSession(level, pool, sceneId, familiarSet, targetPool, totalLevels) {
     const size = quizSize(level);
+    const total = Number(totalLevels) || (typeof levelsPerTheme === "function" ? levelsPerTheme() : 10);
     const usedWords = new Set();
     const usedTypes = new Set();
     const questions = [];
+    const allowDialog = !enlightenOn() && Boolean(currentTheme().games && currentTheme().games.dialog);
+    const isBoss = level === total;
+    const hasTrailingDialog = allowDialog && !isBoss && level > Math.floor(total / 2);
 
-    /* 普通与启蒙共用 NORMAL_MIX 基础配比和题型池 */
+    /* 1. 最终 BOSS 关（非启蒙）：纯 5 道情景对话 */
+    if (isBoss && allowDialog) {
+      for (let i = 0; i < size; i++) {
+        const q = makeQuestion("dialog", pool, sceneId, usedWords, usedTypes, familiarSet, targetPool);
+        if (!q) break;
+        questions.push(q);
+      }
+      return questions;
+    }
+
+    /* 2. 普通关（及启蒙模式 BOSS 关）：先凑基础/动作题（不含 dialog） */
+    const nonDialogTarget = hasTrailingDialog ? size - 1 : size;
+    const hasFeedGame = Boolean(currentTheme().games && currentTheme().games.feed_animal);
+    const normalTypes = typesForCurrentTheme(IMPLEMENTED_TYPES).filter((t) => t !== "dialog");
+
     for (const slot of NORMAL_MIX) {
       for (let i = 0; i < slot.count; i++) {
+        if (questions.length >= nonDialogTarget) break;
         let type = "action";
         if (slot.role === "noun") type = pickType(nounTypesForStep(), usedTypes);
         else if (slot.role === "verb") {
@@ -4882,8 +5015,8 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
           if (!pool.some((w) => w.category === "verb" && w.img)) type = pickType(nounTypesForStep(), usedTypes);
         }
         else if (slot.role === "feed") {
-          /* 名词槽已抽到喂食时改抽其他名词题型，保证同一关题型不重复 */
-          type = usedTypes.has("feed_animal")
+          /* 非动物主题或已抽到喂食时改抽其他名词题型 */
+          type = (!hasFeedGame || usedTypes.has("feed_animal"))
             ? pickType(nounTypesForStep(), usedTypes)
             : "feed_animal";
         }
@@ -4892,13 +5025,18 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
       }
     }
 
-    /* 5 题关卡再补 2 道：普通与启蒙共用全题型池，启蒙仅过滤禁用题型 */
-    const extraTypes = typesForCurrentTheme(IMPLEMENTED_TYPES);
-    while (questions.length < size) {
-      const t = pickType(extraTypes, usedTypes);
+    /* 补齐基础/动作题至 nonDialogTarget（不含 dialog） */
+    while (questions.length < nonDialogTarget) {
+      const t = pickType(normalTypes, usedTypes);
       const q = makeQuestion(t, pool, sceneId, usedWords, usedTypes, familiarSet, targetPool);
       if (!q) break;
       questions.push(q);
+    }
+
+    /* 3. 后 50% 关卡最后一道题固定为情景对话 */
+    if (hasTrailingDialog && questions.length < size) {
+      const dq = makeQuestion("dialog", pool, sceneId, usedWords, usedTypes, familiarSet, targetPool);
+      if (dq) questions.push(dq);
     }
 
     return questions;
@@ -4920,11 +5058,13 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
       phon: w.phon || "",
       category: w.category || "",
       example: w.example || "",
-      picHint: theme.picHint || "",
-      picPrompt: theme.picPrompt || "",
+      picHint: w.picHint || theme.picHint || "",
+      picPrompt: w.picPrompt || theme.picPrompt || "",
       /* 素材键：题目与图片解耦 */
       assetKey: w.assetKey || w.word,
       animal: !!w.animal,
+      isPerson: !!w.isPerson,
+      sceneClue: w.sceneClue || null,
       /* 图片与食物：数据层挂载，缺图时渲染层回退 emoji */
       img: w.img || "",
       food: w.food || null,
@@ -5022,23 +5162,28 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
       }
 
       const wordMap = new Map(allSceneWords.map((w) => [w.word, w]));
-      /* 按关卡进度做词库难度分层：L1~15 只出 Tier 1，L16~35 解锁 Tier 1~2，L36+ 全池综合
+      const totalLevels = (scene && scene.levelCount) || levelsPerTheme();
+      /* 按关卡比例做词库难度分层：前 35% 为 Tier 1，35%~75% 解锁 Tier 1~2，后 25% 全池综合
          若重玩且错词库包含更高阶词，保留错词；分层池过小时自动回退全池 */
-      const maxTier = level <= 15 ? 1 : (level <= 35 ? 2 : 3);
+      const ratio = totalLevels > 0 ? level / totalLevels : 1;
+      const maxTier = ratio <= 0.35 ? 1 : (ratio <= 0.75 ? 2 : 3);
       const hasTiers = allSceneWords.some((w) => w.tier);
       const tiered = hasTiers
         ? allSceneWords.filter((w) => (w.tier || 3) <= maxTier || (targetPool && targetPool.has(w.word)))
         : allSceneWords;
       const sessionPool = tiered.length >= 12 ? tiered : allSceneWords;
 
-      const questions = buildSession(level, sessionPool, sceneId, null, targetPool);
+      const questions = buildSession(level, sessionPool, sceneId, null, targetPool, totalLevels);
       const tasks = questions
         .filter((q) => theme.games[q.gameType] && theme.games[q.gameType].render)
         .map((q) => toTask(q, allSceneWords, dlg, sceneId, sessionPool, null, wordMap));
 
-      /* 补题：全部已实现题型都开放（dialog 不再限制） */
-      const allowed = typesForCurrentTheme(IMPLEMENTED_TYPES);
-      const filled = fillTasks(tasks, size, allSceneWords, dlg, sceneId, allowed, sessionPool, targetPool, wordMap).slice(0, size);
+      /* 兜底补题：BOSS 关优先补 dialog，前 50% 关不补 dialog */
+      const isBoss = level === totalLevels && !enlightenOn();
+      const allowed = isBoss
+        ? typesForCurrentTheme(["dialog"])
+        : typesForCurrentTheme(IMPLEMENTED_TYPES).filter((t) => level > Math.floor(totalLevels / 2) || t !== "dialog");
+      const filled = fillTasks(tasks, size, allSceneWords, dlg, sceneId, allowed.length ? allowed : IMPLEMENTED_TYPES, sessionPool, targetPool, wordMap).slice(0, size);
       /* 选项图片按本场景词池解析：动作动词取 action 目录，保证听音戳泡泡能显示动词图片 */
       return filled.map((task) => attachOptionArt(task, allSceneWords, wordMap));
     }
@@ -5122,13 +5267,17 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     return !!a.zh && !!b.zh && a.zh === b.zh;
   }
 
-  /* 选择题通用选项：干扰项优先取同类词（名词配名词、动词配动词），并排除与答案歧义的词 */
+  /* 选择题通用选项：干扰项优先取同类词（人物配人物、物品配物品、动词配动词），并排除与答案歧义的词 */
   function buildOptions(task, pool, count) {
     const others = pool.filter((x) => x.word !== task.word);
     const clean = others.filter((x) => !isAmbiguous(x, task));
     const sameCatClean = clean.filter((x) => x.category && x.category === task.category);
-    /* 优先同类无歧义 → 全池无歧义 → 兜底放开，保证选项总能凑齐 */
-    let source = sameCatClean;
+    const sameSubClean = task.category === "noun"
+      ? sameCatClean.filter((x) => Boolean(x.isPerson) === Boolean(task.isPerson))
+      : sameCatClean;
+    /* 优先同子类无歧义 → 同词性无歧义 → 全池无歧义 → 兜底放开，保证选项总能凑齐 */
+    let source = sameSubClean;
+    if (source.length < count - 1) source = sameCatClean;
     if (source.length < count - 1) source = clean;
     if (source.length < count - 1) source = others;
     task.options = shuffle([
@@ -5249,7 +5398,7 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     }));
   }
 
-  /* 听音戳泡泡：答对即时特效（不触发整页重绘），延时结算前先播爆裂 + 救援 */
+  /* 听音戳泡泡：答对即时特效（不触发整页重绘），延时结算前先播爆裂光环 + 水花飞溅 + 救援 */
   function playBubbleRescue({ el }) {
     const stage = el && el.closest ? el.closest(".listen-bubble-stage") : null;
     if (!stage) return;
@@ -5258,19 +5407,42 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     const sRect = stage.getBoundingClientRect();
     const cx = rect.left - sRect.left + rect.width / 2;
     const cy = rect.top - sRect.top + rect.height / 2;
-    const colors = ["#9CE3F2", "#FFE49A", "#FFB5C8", "#B6E39A"];
+    const radius = Math.max(rect.width, rect.height, 76) / 2;
+
+    /* 1. 双层气泡爆裂光环 */
+    [0, 1].forEach((idx) => {
+      const ring = document.createElement("span");
+      ring.className = idx === 0 ? "bubble-pop-ring" : "bubble-pop-ring r2";
+      ring.style.cssText = `left:${cx}px;top:${cy}px;width:${(radius * 2).toFixed(1)}px;height:${(radius * 2).toFixed(1)}px;`;
+      stage.appendChild(ring);
+      setTimeout(() => ring.remove(), 520);
+    });
+
+    /* 2. 8 条漫画感爆裂放射线 */
     for (let i = 0; i < 8; i++) {
+      const ray = document.createElement("span");
+      const deg = i * 45 + (Math.random() * 12 - 6);
+      ray.className = "bubble-burst-ray";
+      ray.style.cssText = `left:${cx}px;top:${cy}px;--rot:${deg.toFixed(1)}deg;--r0:${(radius * 0.72).toFixed(1)}px;--r1:${(radius * 1.48).toFixed(1)}px;`;
+      stage.appendChild(ray);
+      setTimeout(() => ray.remove(), 420);
+    }
+
+    /* 3. 12 颗飞出泡泡外缘的水花微粒 */
+    const colors = ["#7BE0F7", "#FFE066", "#FFA6C4", "#A8E68C", "#FFFFFF"];
+    for (let i = 0; i < 12; i++) {
       const p = document.createElement("i");
-      const rad = (i / 8) * Math.PI * 2 + (Math.random() * 0.25 - 0.125);
-      const dist = 38 + Math.random() * 14;
+      const rad = (i / 12) * Math.PI * 2 + (Math.random() * 0.22 - 0.11);
+      const dist = radius * (1.15 + Math.random() * 0.65);
+      const size = (0.58 + Math.random() * 0.45).toFixed(2);
       p.className = "bubble-spark";
       p.style.cssText =
-        `left:${cx}px;top:${cy}px;` +
+        `left:${cx}px;top:${cy}px;width:${size}rem;height:${size}rem;` +
         `--tx:${(Math.cos(rad) * dist).toFixed(1)}px;` +
         `--ty:${(Math.sin(rad) * dist).toFixed(1)}px;` +
         `background:${colors[i % colors.length]};`;
       stage.appendChild(p);
-      setTimeout(() => p.remove(), 560);
+      setTimeout(() => p.remove(), 620);
     }
     el.classList.add("is-rescued");
     const dino = stage.querySelector(".bubble-dino");
@@ -6019,36 +6191,47 @@ const TRAVEL_ACTION_WORDS = [
   img: `images/words/action/travel-${w.word}.webp`,
 }));
 
-const TRAVEL_WORDS = [...TRAVEL_TRANSPORT_WORDS, ...TRAVEL_GEAR_WORDS, ...TRAVEL_ACTION_WORDS];
+/* 旅途人物词表（引用 library.js 已有语音，与警车/救护车/交通工具呼应）：插画位于 images/words/people/ */
+const TRAVEL_PEOPLE_WORDS = buildThemeWordList([
+  ["driver", "司机", "/ˈdraɪvə(r)/", "The driver is careful.", "🚗"],
+  ["policeman", "警察", "/pəˈliːsmən/", "The policeman helps people.", "👮"],
+  ["doctor", "医生", "/ˈdɒktə(r)/", "The doctor helps sick people.", "👨‍⚕️"],
+  ["nurse", "护士", "/nɜːs/", "The nurse is gentle.", "👩‍⚕️"],
+], "people").map((w) => ({
+  ...w,
+  isPerson: true,
+  picHint: "猜猜这是谁",
+  picPrompt: "Who is this?",
+}));
 
-/* 路线坐标：travel-journey-map.webp 上 1~20 号圆形石阶中心（百分比，与 tools/generate-travel-map.mjs 同步） */
-const TRAVEL_JOURNEY_NODES = [
-  { x: 14, y: 85 }, /* 1 */
-  { x: 29, y: 87 }, /* 2 */
-  { x: 45, y: 83 }, /* 3 */
-  { x: 61, y: 86 }, /* 4 */
-  { x: 77, y: 82 }, /* 5 BOSS */
-  { x: 85, y: 67 }, /* 6 */
-  { x: 71, y: 60 }, /* 7 */
-  { x: 54, y: 63 }, /* 8 */
-  { x: 38, y: 59 }, /* 9 */
-  { x: 22, y: 61 }, /* 10 BOSS */
-  { x: 15, y: 45 }, /* 11 */
-  { x: 28, y: 37 }, /* 12 */
-  { x: 45, y: 40 }, /* 13 */
-  { x: 62, y: 36 }, /* 14 */
-  { x: 78, y: 39 }, /* 15 BOSS */
-  { x: 85, y: 24 }, /* 16 */
-  { x: 70, y: 17 }, /* 17 */
-  { x: 53, y: 19 }, /* 18 */
-  { x: 36, y: 16 }, /* 19 */
-  { x: 20, y: 18 }, /* 20 总 BOSS */
-];
+/* 旅途情景线索库：丰富「去旅行」情景对话（职业角色联动 + 交通工具与装备用途问答） */
+const TRAVEL_SCENE_CLUES = {
+  driver: { ask: "Who drives the bus carefully on the road?", reply: "It's the ___.", answer: "It's the driver.", zh: "在路上认真开车的是司机。" },
+  policeman: { ask: "Who drives the police car and keeps the street safe?", reply: "It's the ___.", answer: "It's the policeman.", zh: "开警车保护街道安全的是警察。" },
+  doctor: { ask: "Who helps sick people get better?", reply: "It's the ___.", answer: "It's the doctor.", zh: "帮助病人康复的是医生。" },
+  nurse: { ask: "Who is gentle and takes care of sick people with the doctor?", reply: "It's the ___.", answer: "It's the nurse.", zh: "温柔照顾病人的是护士。" },
+  airplane: { ask: "Which vehicle flies high in the sky?", reply: "It's an ___.", answer: "It's an airplane.", zh: "在天空高高飞翔的是飞机。" },
+  rocket: { ask: "Which vehicle flies all the way into space?", reply: "It's a ___.", answer: "It's a rocket.", zh: "飞向太空的是火箭。" },
+  boat: { ask: "Which vehicle sails on the lake or sea?", reply: "It's a ___.", answer: "It's a boat.", zh: "在水面上航行的是小船。" },
+  train: { ask: "Which long vehicle runs on the railway track?", reply: "It's a ___.", answer: "It's a train.", zh: "在铁轨上行驶的是火车。" },
+  "bullet train": { ask: "Which super fast train takes us to another city?", reply: "It's a ___.", answer: "It's a bullet train.", zh: "飞快带我们去别的城市的是高铁。" },
+  "fire truck": { ask: "Which red truck has a ladder and puts out fires?", reply: "It's a ___.", answer: "It's a fire truck.", zh: "带梯子去灭火的是消防车。" },
+  ambulance: { ask: "Which vehicle helps the doctor carry sick people?", reply: "It's an ___.", answer: "It's an ambulance.", zh: "帮医生护送病人的是救护车。" },
+  "police car": { ask: "Which car does the policeman drive on the street?", reply: "It's a ___.", answer: "It's a police car.", zh: "警察在街上开的是警车。" },
+  "school bus": { ask: "Which yellow bus takes students to school?", reply: "It's a ___.", answer: "It's a school bus.", zh: "接送学生上学的是校车。" },
+  camera: { ask: "What travel gear do we use to take happy photos?", reply: "It's a ___.", answer: "It's a camera.", zh: "旅行时拍照片用的是相机。" },
+  map: { ask: "What do we look at to find the right way?", reply: "It's a ___.", answer: "It's a map.", zh: "找路时要看地图。" },
+  suitcase: { ask: "Where do we pack our clothes before a trip?", reply: "In a ___.", answer: "In a suitcase.", zh: "出发前把衣服装进行李箱。" },
+};
 
-const TRAVEL_JOURNEY_LEVELS = TRAVEL_JOURNEY_NODES.map((node, i) => ({
+const TRAVEL_WORDS = [...TRAVEL_TRANSPORT_WORDS, ...TRAVEL_GEAR_WORDS, ...TRAVEL_PEOPLE_WORDS, ...TRAVEL_ACTION_WORDS].map((w) => (
+  TRAVEL_SCENE_CLUES[w.word] ? { ...w, sceneClue: TRAVEL_SCENE_CLUES[w.word] } : w
+));
+
+/* 关卡列表：10 关（可随词库扩充），横向绘本长卷路线图 */
+const TRAVEL_JOURNEY_LEVEL_COUNT = 10;
+const TRAVEL_JOURNEY_LEVELS = Array.from({ length: TRAVEL_JOURNEY_LEVEL_COUNT }, (_, i) => ({
   level: i + 1,
-  x: node.x,
-  y: node.y,
 }));
 
 const TRAVEL_SCENES = [
@@ -6056,17 +6239,29 @@ const TRAVEL_SCENES = [
     id: "journey",
     name: "去旅行",
     emoji: "✈️",
-    mapImage: "./images/background/travel-journey-map.webp",
-    mapRatio: "1505/1045",
-    sheetClass: "zoo-route-sheet",
-    mapClass: "zoo",
     levelCount: TRAVEL_JOURNEY_LEVELS.length,
     levels: TRAVEL_JOURNEY_LEVELS,
+    routeTheme: {
+      style: "travel",
+      skyTop: "#DCF1FF",
+      skyBottom: "#F4FAFF",
+      hillFar: "#CBE5DD",
+      hillNear: "#A8D2C6",
+      ground: "#D6ECE4",
+      roadFill: "#F2F5F8",
+      roadStroke: "#8EA5BA",
+      roadDash: "#B5C5D4",
+      accent: "#4A8CC7",
+      zones: [
+        { name: "公路启程", emoji: "🚗", from: 1, to: 5, deco: ["car", "bus", "bicycle", "train"] },
+        { name: "海空漫游", emoji: "✈️", from: 6, to: 10, deco: ["boat", "airplane", "helicopter", "rocket"] },
+      ],
+    },
     words: TRAVEL_WORDS,
   },
 ];
 
-/* 已开放：19 个交通工具词 + 20 关自定义旅行路线图 */
+/* 已开放：32 个交通/旅行与动作词 + 10 关横向绘本路线图 */
 defineDinoTheme({
   id: "travel",
   name: "去旅行",
@@ -6086,65 +6281,13 @@ defineDinoTheme({
   <script>
 /* ============================================================
    DinoGo · 恐龙英语 — 动物乐园：主题词表、地图与玩法配置
-   神奇动物园：50 关，共用一张连续路线图
+   神奇动物园：20 关（可随词库扩充），横向绘本长卷路线图
    题库共 127 词（仅神奇动物园）：核心动物名词 59 + 动作动词 49 + 身体部位 19
-   每 5 关为一阶段：第 1~4 关按「保底基础题 + 互动进阶题」组卷，第 5 关为阶段考核关
-   闯关只使用当前场景的 words，并按 Tier 1/2/3 分阶解锁（L1~15 / L16~35 / L36~50）
+   每关 5 道题；第 11~19 关末题为情景对话；第 20 关为最终 BOSS（5 道纯情景对话）
+   闯关只使用当前场景的 words，并按关卡比例自动分阶解锁 Tier 1/2/3
    ============================================================ */
 
-/* 路线坐标：animal-zoo-map.webp 上 1~50 号白色圆圈中心（百分比，OpenCV 标定） */
-const ANIMAL_ZOO_NODES = [
-  { x: 33.49, y: 91.10 }, /* 1 */
-  { x: 39.34, y: 84.78 }, /* 2 */
-  { x: 38.94, y: 75.22 }, /* 3 */
-  { x: 31.36, y: 79.43 }, /* 4 */
-  { x: 22.46, y: 79.04 }, /* 5 */
-  { x: 18.60, y: 69.28 }, /* 6 */
-  { x: 19.00, y: 58.76 }, /* 7 */
-  { x: 16.35, y: 47.27 }, /* 8 */
-  { x: 7.97, y: 43.25 },  /* 9 */
-  { x: 15.15, y: 33.88 }, /* 10 */
-  { x: 8.50, y: 23.54 },  /* 11 */
-  { x: 13.55, y: 13.97 }, /* 12 */
-  { x: 20.07, y: 22.39 }, /* 13 */
-  { x: 27.38, y: 25.84 }, /* 14 */
-  { x: 34.95, y: 26.03 }, /* 15 */
-  { x: 32.29, y: 36.36 }, /* 16 */
-  { x: 30.56, y: 45.36 }, /* 17 */
-  { x: 32.96, y: 56.08 }, /* 18 */
-  { x: 39.73, y: 63.92 }, /* 19 */
-  { x: 46.64, y: 64.31 }, /* 20 */
-  { x: 50.76, y: 71.00 }, /* 21 */
-  { x: 47.04, y: 80.00 }, /* 22 */
-  { x: 49.70, y: 89.38 }, /* 23 */
-  { x: 56.88, y: 91.48 }, /* 24 */
-  { x: 61.93, y: 83.25 }, /* 25 */
-  { x: 61.93, y: 73.49 }, /* 26 */
-  { x: 58.87, y: 63.92 }, /* 27 */
-  { x: 53.42, y: 56.65 }, /* 28 */
-  { x: 47.84, y: 47.27 }, /* 29 */
-  { x: 44.12, y: 39.04 }, /* 30 */
-  { x: 42.66, y: 28.13 }, /* 31 */
-  { x: 45.98, y: 16.27 }, /* 32 */
-  { x: 52.89, y: 9.76 },  /* 33 */
-  { x: 62.72, y: 12.06 }, /* 34 */
-  { x: 59.53, y: 27.94 }, /* 35 */
-  { x: 59.40, y: 38.66 }, /* 36 */
-  { x: 66.58, y: 46.89 }, /* 37 */
-  { x: 71.50, y: 54.16 }, /* 38 */
-  { x: 75.48, y: 66.79 }, /* 39 */
-  { x: 78.14, y: 78.47 }, /* 40 */
-  { x: 78.41, y: 89.19 }, /* 41 */
-  { x: 86.91, y: 90.91 }, /* 42 */
-  { x: 93.69, y: 82.68 }, /* 43 */
-  { x: 92.36, y: 72.73 }, /* 44 */
-  { x: 91.43, y: 59.33 }, /* 45 */
-  { x: 85.71, y: 51.48 }, /* 46 */
-  { x: 89.44, y: 41.91 }, /* 47 */
-  { x: 83.19, y: 33.88 }, /* 48 */
-  { x: 75.61, y: 26.60 }, /* 49 */
-  { x: 75.75, y: 16.65 }, /* 50 */
-];
+const ANIMAL_ZOO_LEVEL_COUNT = 20;
 
 /* 关卡编号 1~50，按固定顺序连续排列 */
 /* ============================================================
@@ -6403,27 +6546,35 @@ ANIMAL_ZOO_WORDS.forEach((w) => {
   }
 });
 
-/* 50 个关卡：level 1~50，坐标取自路线图标定 */
-const ANIMAL_ZOO_LEVELS = ANIMAL_ZOO_NODES.map((node, i) => ({
+/* 关卡列表：由 ANIMAL_ZOO_LEVEL_COUNT 自动生成，后续按词汇量增减只需改数字 */
+const ANIMAL_ZOO_LEVELS = Array.from({ length: ANIMAL_ZOO_LEVEL_COUNT }, (_, i) => ({
   level: i + 1,
-  x: node.x,
-  y: node.y,
 }));
-
-/* 全场景词池：50 关共用同一套 125 词题库（仅神奇动物园） */
 
 const ANIMAL_SCENES = [
   {
     id: "zoo",
     name: "神奇动物园",
     emoji: "🦁",
-    /* 点击入口卡进入路线抽屉（由 frame/route-sheet.js 通用渲染） */
-    mapImage: "./images/background/animal-zoo-map.webp",
-    mapRatio: "1505/1045",
-    sheetClass: "zoo-route-sheet",
-    mapClass: "zoo",
     levelCount: ANIMAL_ZOO_LEVELS.length,
     levels: ANIMAL_ZOO_LEVELS,
+    routeTheme: {
+      style: "animal",
+      skyTop: "#E4F5FB",
+      skyBottom: "#FCF5E2",
+      hillFar: "#D7E8BD",
+      hillNear: "#BDD99C",
+      ground: "#DCECC4",
+      roadFill: "#F8E9C8",
+      roadStroke: "#C9A56B",
+      roadDash: "#D8B982",
+      accent: "#4F9E62",
+      zones: [
+        { name: "萌宠草地", emoji: "🌿", from: 1, to: 7, deco: ["lion", "panda", "rabbit", "giraffe"] },
+        { name: "热带密林", emoji: "🌴", from: 8, to: 14, deco: ["elephant", "monkey", "parrot", "tiger"] },
+        { name: "极地海洋", emoji: "🌊", from: 15, to: 20, deco: ["penguin", "dolphin", "whale", "polar bear"] },
+      ],
+    },
     words: ANIMAL_ZOO_WORDS,
   },
 ];
@@ -6488,36 +6639,48 @@ const SCHOOL_ACTION_WORDS = [
   img: `images/words/action/school-${w.word}.webp`,
 }));
 
-const SCHOOL_ALL_WORDS = [...SCHOOL_WORDS, ...SCHOOL_ACTION_WORDS];
+/* 校园人物词表（引用 library.js 已有语音）：插画位于 images/words/people/ */
+const SCHOOL_PEOPLE_WORDS = buildThemeWordList([
+  ["teacher", "老师", "/ˈtiːtʃə(r)/", "My teacher is kind.", "👩‍🏫"],
+  ["student", "学生", "/ˈstjuːdnt/", "I am a student.", "🧑‍🎓"],
+  ["classmate", "同学", "/ˈklɑːsmeɪt/", "She is my classmate.", "🧑‍🎓"],
+  ["friend", "朋友", "/frend/", "She is my friend.", "🤝"],
+  ["boy", "男孩", "/bɔɪ/", "The boy likes soccer.", "👦"],
+  ["girl", "女孩", "/ɡɜːl/", "The girl loves cats.", "👧"],
+], "people").map((w) => ({
+  ...w,
+  isPerson: true,
+  picHint: "猜猜这是谁",
+  picPrompt: "Who is this?",
+}));
 
-/* 路线坐标：school-campus-map.webp 上 1~20 号圆形石阶中心（百分比，与 tools/generate-school-map.mjs 同步） */
-const SCHOOL_CAMPUS_NODES = [
-  { x: 14, y: 86 }, /* 1 */
-  { x: 28, y: 84 }, /* 2 */
-  { x: 43, y: 87 }, /* 3 */
-  { x: 59, y: 84 }, /* 4 */
-  { x: 75, y: 81 }, /* 5 BOSS */
-  { x: 84, y: 68 }, /* 6 */
-  { x: 72, y: 59 }, /* 7 */
-  { x: 56, y: 62 }, /* 8 */
-  { x: 40, y: 58 }, /* 9 */
-  { x: 24, y: 60 }, /* 10 BOSS */
-  { x: 15, y: 45 }, /* 11 */
-  { x: 27, y: 36 }, /* 12 */
-  { x: 44, y: 39 }, /* 13 */
-  { x: 61, y: 35 }, /* 14 */
-  { x: 77, y: 38 }, /* 15 BOSS */
-  { x: 86, y: 24 }, /* 16 */
-  { x: 72, y: 17 }, /* 17 */
-  { x: 55, y: 19 }, /* 18 */
-  { x: 38, y: 16 }, /* 19 */
-  { x: 22, y: 18 }, /* 20 总 BOSS */
-];
+/* 校园情景线索库：丰富「上学了」情景对话（人物角色问答 + 文具用途问答） */
+const SCHOOL_SCENE_CLUES = {
+  teacher: { ask: "Who helps us learn in the classroom?", reply: "It's the ___.", answer: "It's the teacher.", zh: "在教室教我们学习的是老师。" },
+  student: { ask: "Who carries a backpack and learns at school?", reply: "It's a ___.", answer: "It's a student.", zh: "背着书包来上学的是学生。" },
+  classmate: { ask: "Who sits beside you and studies together in class?", reply: "It's my ___.", answer: "It's my classmate.", zh: "在班里一起学习的是同学。" },
+  friend: { ask: "Who plays games and shares toys with you?", reply: "It's my ___.", answer: "It's my friend.", zh: "一起玩耍分享的是好朋友。" },
+  pencil: { ask: "Which school thing do we use to write and draw?", reply: "We use a ___.", answer: "We use a pencil.", zh: "我们用铅笔写字和画画。" },
+  crayon: { ask: "Which school thing do we use to color a rainbow?", reply: "We use a ___.", answer: "We use a crayon.", zh: "我们用蜡笔给彩虹涂色。" },
+  scissors: { ask: "Which school thing do we use to cut paper?", reply: "We use ___.", answer: "We use scissors.", zh: "我们用剪刀剪纸。" },
+  glue: { ask: "Which school thing do we use to stick paper together?", reply: "We use ___.", answer: "We use glue.", zh: "我们用胶水粘纸。" },
+  eraser: { ask: "Which school thing cleans a pencil mistake?", reply: "It's an ___.", answer: "It's an eraser.", zh: "橡皮可以擦掉铅笔字。" },
+  ruler: { ask: "Which school thing helps us draw a straight line?", reply: "It's a ___.", answer: "It's a ruler.", zh: "尺子可以帮我们画直线。" },
+  backpack: { ask: "What do we wear on our back to carry books to school?", reply: "It's a ___.", answer: "It's a backpack.", zh: "背着书本去上学用的是书包。" },
+  globe: { ask: "Which classroom thing shows the whole world?", reply: "It's a ___.", answer: "It's a globe.", zh: "地球仪可以展示整个世界。" },
+  "alarm clock": { ask: "What rings in the morning to wake you up for school?", reply: "It's an ___.", answer: "It's an alarm clock.", zh: "早上叫我们起床的是闹钟。" },
+  "water bottle": { ask: "What do you drink water from at school?", reply: "It's a ___.", answer: "It's a water bottle.", zh: "在学校喝水用的是水壶。" },
+  blackboard: { ask: "Where does the teacher write in the classroom?", reply: "On the ___.", answer: "On the blackboard.", zh: "老师在教室的黑板上写字。" },
+};
 
-const SCHOOL_CAMPUS_LEVELS = SCHOOL_CAMPUS_NODES.map((node, i) => ({
+const SCHOOL_ALL_WORDS = [...SCHOOL_WORDS, ...SCHOOL_PEOPLE_WORDS, ...SCHOOL_ACTION_WORDS].map((w) => (
+  SCHOOL_SCENE_CLUES[w.word] ? { ...w, sceneClue: SCHOOL_SCENE_CLUES[w.word] } : w
+));
+
+/* 关卡列表：10 关（可随词库扩充），横向绘本长卷路线图 */
+const SCHOOL_CAMPUS_LEVEL_COUNT = 10;
+const SCHOOL_CAMPUS_LEVELS = Array.from({ length: SCHOOL_CAMPUS_LEVEL_COUNT }, (_, i) => ({
   level: i + 1,
-  x: node.x,
-  y: node.y,
 }));
 
 const SCHOOL_SCENES = [
@@ -6525,17 +6688,29 @@ const SCHOOL_SCENES = [
     id: "campus",
     name: "上学了",
     emoji: "🎒",
-    mapImage: "./images/background/school-campus-map.webp",
-    mapRatio: "1505/1045",
-    sheetClass: "zoo-route-sheet",
-    mapClass: "zoo",
     levelCount: SCHOOL_CAMPUS_LEVELS.length,
     levels: SCHOOL_CAMPUS_LEVELS,
+    routeTheme: {
+      style: "school",
+      skyTop: "#E8F4FF",
+      skyBottom: "#FEF7E5",
+      hillFar: "#DCECD0",
+      hillNear: "#C4DFB2",
+      ground: "#E6F0D8",
+      roadFill: "#FAEED6",
+      roadStroke: "#CFAF7E",
+      roadDash: "#DEC499",
+      accent: "#E08743",
+      zones: [
+        { name: "书包出发", emoji: "🎒", from: 1, to: 5, deco: ["backpack", "pencil", "book", "crayon"] },
+        { name: "魔法课堂", emoji: "🔔", from: 6, to: 10, deco: ["globe", "paint palette", "alarm clock", "bell"] },
+      ],
+    },
     words: SCHOOL_ALL_WORDS,
   },
 ];
 
-/* 已开放：26 个文具/教室词 + 20 关自定义校园路线图 */
+/* 已开放：28 个文具/教室与动作词 + 10 关横向绘本路线图 */
 defineDinoTheme({
   id: "school",
   name: "上学了",
@@ -7754,17 +7929,17 @@ function allThemeWords() {
   _allThemeWordsCache = out;
   return out;
 }
-/* 当前主题（多场景主题为当前场景）的关卡总数：动物乐园 50 关，其余主题 10 关 */
+/* 当前主题（多场景主题为当前场景）的关卡总数：动物乐园 20 关，其余主题 10 关 */
 function levelsPerTheme(id) {
   const theme = THEME_BY_ID.get(id) || currentTheme();
   const scene = sceneOf(theme, state && state.scene);
   return (scene && scene.levelCount) || (theme && theme.levelCount) || LEVELS_PER_THEME;
 }
-/* 主题星数上限：只有考核关（每 STAGE_SIZE 关）产出星星，每关最多 3 星 */
+/* 主题星数上限：每关 5 题，答对 1 题得 1 星，总上限 = 关卡数 × 5 */
 function themeStarMax(id, levelCount) {
-  const step = window.STAGE_SIZE || 5;
+  const perLevel = window.STARS_PER_LEVEL || 5;
   const total = levelCount != null ? levelCount : levelsPerTheme(id);
-  return Math.max(1, Math.floor(total / step)) * 3;
+  return Math.max(1, Number(total) || LEVELS_PER_THEME) * perLevel;
 }
 /* 统一初始化进度对象：{ level, stars, cleared } */
 function ensureProgress(key) {
@@ -7792,12 +7967,15 @@ function activeProgressKey(themeId) {
 function themeProgress(id) {
   return ensureProgress(activeProgressKey(id));
 }
-/* 旅程/宝箱进度只统计考核关（第 5/10/15… 关）的星星；启蒙模式普通关的星星只计入可消费余额 */
-function themeStars(p) {
-  return Object.entries(p.stars || {}).reduce(
-    (a, [lv, v]) => (isAssessmentLevel(lv) ? a + (Number(v) || 0) : a),
-    0
-  );
+/* 旅程/宝箱进度统计当前主题所有有效关卡（1..levelCount）的累计星星，每关上限 5 ★ */
+function themeStars(p, levelCount) {
+  const perLevel = window.STARS_PER_LEVEL || 5;
+  const maxLv = levelCount != null ? Number(levelCount) : 0;
+  return Object.entries((p && p.stars) || {}).reduce((a, [lv, v]) => {
+    const n = Number(lv) || 0;
+    if (n <= 0 || (maxLv > 0 && n > maxLv)) return a;
+    return a + Math.min(perLevel, Math.max(0, Number(v) || 0));
+  }, 0);
 }
 function totalLevelsDone() {
   return Object.values(state.progress || {}).reduce(
@@ -8299,23 +8477,29 @@ const ACTIONS = {
     const themeId = el.dataset.theme || state.theme;
     const sceneId = el.dataset.scene || state.scene;
     const prog = sceneProgress(themeId, sceneId);
+    const maxLv = levelsPerTheme(themeId);
+    const curLevel = Math.min(maxLv, Math.max(1, prog.level || 1));
     const cleared = Boolean(prog.cleared && prog.cleared[level]);
     const best = (prog.stars && prog.stars[level]) || 0;
-    if (cleared && best >= 3) {
+    const fullStar = window.STARS_PER_LEVEL || 5;
+    if (cleared && best >= fullStar) {
       toast("这一关已经满星啦");
       return;
     }
-    if (level > prog.level) {
-      toast(`先完成第 ${prog.level} 关，才能解锁这一关`);
+    if (level > curLevel) {
+      toast(`先完成第 ${curLevel} 关，才能解锁这一关`);
       return;
     }
     sfx("tap");
     closeOverlay();
-    startQuiz(level, { replay: cleared || level < prog.level });
+    startQuiz(level, { replay: cleared || level < curLevel });
   },
-  "route-zoom-in"() { sfx("tap"); if (window.RouteSheetView) RouteSheetView.zoomIn(); },
-  "route-zoom-out"() { sfx("tap"); if (window.RouteSheetView) RouteSheetView.zoomOut(); },
-  "route-zoom-reset"() { sfx("tap"); if (window.RouteSheetView) RouteSheetView.resetZoom(); },
+  "route-zone"(el) {
+    sfx("tap");
+    if (window.RouteSheetView && RouteSheetView.focusLevel) {
+      RouteSheetView.focusLevel(Number(el.dataset.from) || 1, true);
+    }
+  },
   "chest-claim"(el) {
     /* 🎁 旅程进度条上的里程碑宝箱：开箱即送 1 次免费转盘；按按钮上的主题领取对应进度 */
     const res = ChestManager.claimJourney(Number(el.dataset.threshold) || 0, el.dataset.theme);
@@ -8718,7 +8902,7 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
       /* 只接受该主题配置里的里程碑，防止无效入口 */
       if (milestonesFor(starMax).indexOf(threshold) < 0) return { status: "done", need: 0 };
       const key = activeProgressKey(tid);
-      const starTotal = themeStars(themeProgress(tid));
+      const starTotal = themeStars(themeProgress(tid), levelsPerTheme(tid));
       const claimed = s.chests.claimed[key] || (s.chests.claimed[key] = []);
       if (claimed.indexOf(threshold) >= 0) return { status: "done", need: 0 };
       if (starTotal < threshold) return { status: "locked", need: threshold - starTotal };
@@ -8748,20 +8932,30 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
       return _state().chests.unlocked || 0;
     },
 
-    /* 通关总 BOSS 关（第 50 关）：额外 2 个宝箱 + 首次全通关标记 allCleared */
-    rewardBossClear() {
+    /* 通关主题最终 BOSS 关：每个主题首次通关各奖励 2 个额外宝箱 */
+    rewardBossClear(themeId) {
       const s = _state();
       ensureChests();
+      const tid = themeId || (s && s.theme) || "animal";
+      if (!s.bossCleared || typeof s.bossCleared !== "object") s.bossCleared = {};
       s.chests.unlocked += 2;
-      /* allCleared 只记首次动物园全通关 */
-      if (!s.allCleared) s.allCleared = true;
+      s.bossCleared[tid] = true;
+      if (tid === "animal" && !s.allCleared) s.allCleared = true;
       save();
       return 2;
     },
 
-    /* 只读：是否首次全通关 */
+    /* 只读：指定主题是否已首次通关最终 BOSS */
+    isBossCleared(themeId) {
+      const s = _state();
+      const tid = themeId || (s && s.theme) || "animal";
+      if (s.bossCleared && s.bossCleared[tid]) return true;
+      return tid === "animal" && Boolean(s.allCleared);
+    },
+
+    /* 兼容旧接口 */
     isAllCleared() {
-      return Boolean(_state().allCleared);
+      return this.isBossCleared();
     },
   };
 
@@ -9177,24 +9371,17 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
   function finishQuiz() {
     if (!quiz) return;
     if (quiz.mode === "daily") { finishDailyQuiz(); return; }
-    /* 每 5 关一个循环：
-       前 4 关基础练习：3 题；第 5/10/15… 关考核关：5 题
-       星级只按答对题数计算，不作为是否过关的门槛 */
-    const assessment = isAssessmentLevel(quiz.level);
-    const total = quizSize(quiz.level);
+    /* 所有关卡统一 5 道题，答对 1 题奖励 1 颗星（满分 5 ★）；仅最后一关为 BOSS 关 */
+    const assessment = isFinalBossLevel(quiz.level);
+    const total = quiz.order.length || quizSize(quiz.level);
     const correct = Math.min(quiz.correct, total);
     const accuracy = correct / total;
     const enlighten = Boolean(state.enlighten);
-    /* 每关都按答对题数发 1~3 星：普通关 3 题答对 1/2/3 → 1/2/3 星；
-       考核关 5 题答对 3/4/5 → 1/2/3 星 */
-    const stars = assessment
-      ? (correct >= 5 ? 3 : correct >= 4 ? 2 : correct >= 3 ? 1 : 0)
-      : (correct >= 3 ? 3 : correct >= 2 ? 2 : correct >= 1 ? 1 : 0);
+    const stars = correct;
     const prog = themeProgress();
     const completedLevel = quiz.level;
-    const prevBest = prog.stars[completedLevel] || 0;
+    const prevBest = Math.min(total, prog.stars[completedLevel] || 0);
     const best = Math.max(prevBest, stars);
-    /* 基础关不产出星星；考核关按最高星结算 */
     const bestGain = Math.max(0, best - prevBest);
     /* 已通关判定：末关通过后 prog.level 不再增长，靠 cleared 标记区分首通与重玩 */
     const alreadyCleared = Boolean(prog.cleared && prog.cleared[completedLevel]);
@@ -9212,8 +9399,8 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
     /* 单词数由解锁列表决定，同一单词答对多次不会重复计数 */
     state.words = Array.isArray(state.unlocked) ? state.unlocked.length : 0;
     const newUnlocked = [...new Set(quiz.newWords || [])];
-    /* 三星收藏只在首次拿到 3 星时 +1，重玩补到满星同样计入 */
-    if (stars === 3 && prevBest < 3) state.threeStars += 1;
+    /* 满星收藏只在首次拿到满星（5 ★）时 +1，重玩补到满星同样计入 */
+    if (stars >= total && prevBest < total) state.threeStars += 1;
     state.tasks.level = true;
     /* 学习日志记录本次实际获得的星星，重玩不虚增 */
     recordLevel(starGain);
@@ -9224,7 +9411,7 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
       replay: isReplay,
       prevBest,
       best,
-      correct: quiz.correct,
+      correct,
       total,
       assessment,
       accuracy: Math.round(accuracy * 100),
@@ -9240,13 +9427,14 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
     };
     quiz = null;
     save();
-    sfx(stars === 3 ? "win" : "coin");
+    sfx(stars >= total ? "win" : "coin");
 
-    /* 🔥 总 BOSS 关通关额外奖励：仅首次全通关发放 */
+    /* 🔥 主题最终 BOSS 关通关额外奖励：每个主题首次通关各发放 2 个神秘宝箱 */
+    const tid = state.theme;
     if (isFinalBossLevel(completedLevel) && window.ChestManager) {
       lastResult.bossClear = true;
-      if (!ChestManager.isAllCleared()) lastResult.bossChests = ChestManager.rewardBossClear();
-      lastResult.allCleared = ChestManager.isAllCleared();
+      if (!ChestManager.isBossCleared(tid)) lastResult.bossChests = ChestManager.rewardBossClear(tid);
+      lastResult.allCleared = ChestManager.isBossCleared(tid);
     }
 
     go("result", { replace: true });
@@ -9359,25 +9547,29 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
 
     /* 关卡进度与按钮逻辑：完成结算即可进入下一关 */
     const progNow = themeProgress();
-    const nextLevel = Math.min(progNow.level, r.level + 1);
-    const nextCleared = nextLevel < progNow.level || Boolean(progNow.cleared && progNow.cleared[nextLevel]);
-    const canNext = !nextCleared;
-    const canReplay = r.best < 3;
+    const maxLv = levelsPerTheme();
+    const curLevel = Math.min(maxLv, progNow.level || 1);
+    const nextLevel = Math.min(maxLv, Math.min(curLevel, r.level + 1));
+    const nextCleared = nextLevel < curLevel || Boolean(progNow.cleared && progNow.cleared[nextLevel]);
+    const canNext = r.level < maxLv && !nextCleared;
+    const canReplay = r.best < r.total;
 
     /* 顶部主标题 */
     const titleText = r.bossClear
       ? `BOSS · 全部通关!`
       : `LEVEL ${String(r.level).padStart(2, "0")} · ${r.replay ? "复习完成" : "闯关完成"}`;
 
-    /* 弧形三颗大星 */
-    const starRow = [0, 1, 2].map((i) =>
-      star(
-        i === 1 ? 74 : 58,
-        i < r.best ? "#FFC94A" : "#EFE4CE",
-        i < r.best ? "#E09A2B" : "#D6C5A7",
-        i < r.best ? 1 : 0.65
-      )
-    ).join("");
+    /* 统一星星老虎机特效：「★ * 数量」，进入页面滚动落定（答对 1 题 = 1 ★） */
+    const slotLen = 31;
+    const slotReel = Array.from({ length: slotLen - 1 }, (_, i) => `<i>${(i + 1) % 10}</i>`).join("") + `<i>${r.stars}</i>`;
+    const slotEnd = -((slotLen - 1) * 1.35);
+    const starSlotHtml = `<div class="dv2-slot" role="img" aria-label="答对 ${r.correct} 题，获得 ${r.stars} 颗星星">
+      <span class="dv2-slot-emoji" aria-hidden="true">${star(24)}</span>
+      <span class="dv2-slot-times" aria-hidden="true">*</span>
+      <span class="dv2-slot-window" aria-hidden="true">
+        <span class="dv2-slot-reel" style="--dv2-slot-end:${slotEnd}em">${slotReel}</span>
+      </span>
+    </div>`;
 
     /* 本关可点读无框动物圆标（最多展示 3 个，点击直接触发全局 speak-word 朗读） */
     const rawWords = r.wordList && r.wordList.length
@@ -9420,8 +9612,8 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
 
     <header class="rs2-hero">
       <h1 class="rs2-title${r.bossClear ? " is-boss" : ""}">${titleText}</h1>
-      ${r.bossClear && r.bossChests ? `<div class="rs2-sub">🎁 额外获得 ${r.bossChests} 个神秘宝箱</div>` : ""}
-      <div class="rs2-stars">${starRow}</div>
+      <div class="rs2-sub">${r.bossClear && r.bossChests ? `🎁 额外获得 ${r.bossChests} 个神秘宝箱 · ` : ""}答对 ${r.correct}/${r.total}</div>
+      ${starSlotHtml}
       <div class="rs2-dino">${dino(state.stage)}</div>
     </header>
 
@@ -10564,7 +10756,7 @@ function achievementList() {
     { id: "level1", cat: "level", name: "第一声吼", desc: "完成 1 次闯关", goal: 1, value: levels, unit: "次", icon: (c) => I.flag(22, c) },
     { id: "level10", cat: "level", name: "闯关小能手", desc: "累计完成 10 次闯关", goal: 10, value: levels, unit: "次", icon: (c) => I.flag(22, c) },
     { id: "level30", cat: "level", name: "关卡达人", desc: "累计完成 30 次闯关", goal: 30, value: levels, unit: "次", icon: (c) => I.flag(22, c) },
-    { id: "three1", cat: "collect", name: "满星初体验", desc: "首次拿到 3 星", goal: 1, value: three, unit: "次", icon: (c) => star(22, "#FFE7A0", c) },
+    { id: "three1", cat: "collect", name: "满星初体验", desc: "首次拿到满分 5 星", goal: 1, value: three, unit: "次", icon: (c) => star(22, "#FFE7A0", c) },
     { id: "dex4", cat: "collect", name: "图鉴新星", desc: "收集 4 种恐龙形态", goal: 4, value: dex, unit: "种", icon: (c) => I.bag(22, c) },
     { id: "ultra", cat: "collect", name: "究极相逢", desc: "解锁究极体形态", goal: 1, value: ultra, unit: "", icon: (c) => I.crownMini(22, c) },
   ];
@@ -10791,127 +10983,633 @@ function openReview() {
 </script>
   <script>
 /* ============================================================
-   DinoGo · 恐龙英语 — 通用路线图抽屉（RouteSheet）
-   适用于所有带路线图海报的场景主题（如动物乐园 · 神奇动物园）
-   - 支持 100% / 150% / 200% / 250% 缩放，打开时自动定位当前关
-   - 节点按坐标落在底图上；每 STAGE_SIZE 关为 BOSS 关；满星关卡只读
+   DinoGo · 恐龙英语 — 通用横向绘本长卷路线图抽屉（RouteSheet）
+   - 纯配置驱动：按主题关卡数自动生成横向路线，零静态底图依赖
+   - 三大主题差异化：
+     1. animal（神奇动物园）：双频大起伏探险山路 + 泥土小径/极地冰桥 + 草原→密林→冰川渐变地貌
+     2. school（上学了）：轻快跳房子台阶曲线 + 操场跑道/彩点路径 + 天空彩虹/笑脸太阳/校园操场
+     3. travel（去旅行）：公路爬坡起飞弧线 + 火车枕木铁轨→蓝天航线 + 雪山远峰/海面波浪/纸飞机
+   - 满星 5 ★ 展示金色徽章；当前关展示小恐龙主角头像；末关为 BOSS 关
    ============================================================ */
 
-const ROUTE_ZOOM_STEPS = [1, 1.5, 2, 2.5];
-let routeZoom = 1;
+const ROUTE_STEP_GAP = 114;
+const ROUTE_PAD_LEFT = 90;
+const ROUTE_PAD_RIGHT = 118;
+const ROUTE_SVG_H = 330;
+const ROUTE_SAFE_MIN_Y = 128;
+const ROUTE_SAFE_MAX_Y = 206;
 
-function routeBoardEls() {
-  const viewport = document.querySelector(".zoo-board-viewport");
-  const inner = viewport && viewport.querySelector(".zoo-board-inner");
-  const label = document.querySelector(".zoo-zoom-val");
-  return { viewport, inner, label };
+/* 满星金色徽章 SVG（缎带 + 金质圆章 + 高光星芒） */
+const GOLD_BADGE_SVG = `<svg class="rs-gold-badge" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+  <path d="M13 24 L9 37 L15.5 33.8 L19 37.5 L20 26 Z" fill="#E86A42" stroke="#9B3C1E" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M27 24 L31 37 L24.5 33.8 L21 37.5 L20 26 Z" fill="#F28157" stroke="#9B3C1E" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="20" cy="17.5" r="12.5" fill="#FFCA3A" stroke="#B7750E" stroke-width="2"/>
+  <circle cx="20" cy="17.5" r="9.2" fill="#FFE584" stroke="#FFF8D2" stroke-width="1.4"/>
+  <path d="M20 11.2 L21.9 15.1 L26.2 15.7 L23.1 18.7 L23.8 23 L20 20.9 L16.2 23 L16.9 18.7 L13.8 15.7 L18.1 15.1 Z" fill="#D9820B"/>
+  <circle cx="14.5" cy="11.5" r="1.4" fill="#FFFFFF" opacity="0.85"/>
+</svg>`;
+
+function routeViewportEl() {
+  return document.querySelector(".rs-viewport");
 }
 
-/* 以当前关为锚点缩放，放大后始终把当前关留在视口中央 */
-function routeApplyZoom() {
-  const { viewport, inner, label } = routeBoardEls();
-  if (!viewport || !inner) return;
-  inner.style.width = (routeZoom * 100) + "%";
-  if (label) label.textContent = Math.round(routeZoom * 100) + "%";
-  requestAnimationFrame(routeFocusCurrent);
+function routeFocusLevel(level, smooth = false) {
+  const viewport = routeViewportEl();
+  if (!viewport) return;
+  const selector = level ? `.rs-node[data-level="${level}"]` : ".rs-node.current, .rs-node.boss";
+  const node = viewport.querySelector(selector) || viewport.querySelector(".rs-node");
+  if (!node) return;
+  const target = node.offsetLeft - viewport.clientWidth / 2;
+  const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+  const left = Math.max(0, Math.min(maxScroll, target));
+  if (smooth && typeof viewport.scrollTo === "function") {
+    viewport.scrollTo({ left, behavior: "smooth" });
+  } else {
+    viewport.scrollLeft = left;
+  }
 }
 
-/* 把当前关节点滚到视口中央 */
-function routeFocusCurrent() {
-  const { viewport } = routeBoardEls();
-  const node = viewport && viewport.querySelector(".zoo-step.current");
-  if (!viewport || !node) return;
-  const vr = viewport.getBoundingClientRect();
-  const nr = node.getBoundingClientRect();
-  viewport.scrollLeft += nr.left - vr.left - (vr.width - nr.width) / 2;
-  viewport.scrollTop += nr.top - vr.top - (vr.height - nr.height) / 2;
+/* 桌面端辅助：鼠标拖拽横滑 + 垂直滚轮转为横向滚动 */
+function bindRouteScrollInteractions() {
+  const viewport = routeViewportEl();
+  if (!viewport || viewport.dataset.scrollBound) return;
+  viewport.dataset.scrollBound = "1";
+
+  let dragging = false;
+  let moved = false;
+  let startX = 0;
+  let startLeft = 0;
+
+  viewport.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    dragging = true;
+    moved = false;
+    startX = e.clientX;
+    startLeft = viewport.scrollLeft;
+    viewport.classList.add("is-dragging");
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 5) moved = true;
+    viewport.scrollLeft = startLeft - dx;
+  });
+
+  window.addEventListener("pointerup", () => {
+    if (!dragging) return;
+    dragging = false;
+    viewport.classList.remove("is-dragging");
+  });
+
+  viewport.addEventListener("click", (e) => {
+    if (moved) {
+      e.preventDefault();
+      e.stopPropagation();
+      moved = false;
+    }
+  }, true);
+
+  viewport.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      viewport.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
 }
 
 window.RouteSheetView = {
-  focusCurrent: routeFocusCurrent,
-  zoomIn() {
-    const i = ROUTE_ZOOM_STEPS.indexOf(routeZoom);
-    routeZoom = ROUTE_ZOOM_STEPS[Math.min(ROUTE_ZOOM_STEPS.length - 1, (i < 0 ? 0 : i) + 1)];
-    routeApplyZoom();
-  },
-  zoomOut() {
-    const i = ROUTE_ZOOM_STEPS.indexOf(routeZoom);
-    routeZoom = ROUTE_ZOOM_STEPS[Math.max(0, (i < 0 ? 0 : i) - 1)];
-    routeApplyZoom();
-  },
-  resetZoom() {
-    routeZoom = 1;
-    routeApplyZoom();
-    routeFocusCurrent();
-  },
+  focusCurrent(smooth = false) { routeFocusLevel(0, smooth); },
+  focusLevel: routeFocusLevel,
 };
 /* 兼容旧别名 */
 window.ZooRouteView = window.RouteSheetView;
 
+/* ============================================================
+   1. 路径曲折算法（各主题不同节奏，均限制在安全纵坐标带内）
+   ============================================================ */
+function buildRoutePoints(total, style) {
+  const clampY = (y) => Math.round(Math.max(ROUTE_SAFE_MIN_Y, Math.min(ROUTE_SAFE_MAX_Y, y)));
+  const hopPattern = [26, 6, -24, -4, 24, -14, -32, -6, 18, -16];
+
+  return Array.from({ length: total }, (_, i) => {
+    const x = ROUTE_PAD_LEFT + i * ROUTE_STEP_GAP;
+    let y = 168;
+    if (style === "school") {
+      /* 轻快跳房子台阶：错落跳跃感 */
+      y = 168 + hopPattern[i % hopPattern.length];
+    } else if (style === "travel") {
+      /* 公路爬坡 → 起飞翱翔 → 平稳降落 BOSS 站 */
+      const t = total > 1 ? i / (total - 1) : 0;
+      if (t < 0.45) {
+        y = 194 - Math.sin(t * Math.PI * 2.2) * 14;
+      } else if (t < 0.88) {
+        const u = (t - 0.45) / 0.43;
+        y = 192 - Math.sin(u * Math.PI * 0.85) * 60;
+      } else {
+        y = 156;
+      }
+    } else {
+      /* animal / 默认：双频大起伏探险山路 */
+      y = 168 + Math.sin(i * 0.76 - 0.4) * 32 + Math.cos(i * 1.48) * 10;
+    }
+    return { level: i + 1, x, y: clampY(y) };
+  });
+}
+
+/* 构造平滑三次贝塞尔曲线路径 */
+function buildSmoothPath(points) {
+  if (!points.length) return "";
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const cx = ((p1.x + p2.x) / 2).toFixed(1);
+    d += ` C ${cx} ${p1.y}, ${cx} ${p2.y}, ${p2.x} ${p2.y}`;
+  }
+  return d;
+}
+
+/* 构造连绵柔和的绘本山丘路径 */
+function buildHillsPath(width, baseY, amp, step, phase) {
+  let d = `M 0 ${ROUTE_SVG_H} L 0 ${baseY}`;
+  for (let x = 0; x < width + step; x += step) {
+    const xMid = x + step / 2;
+    const xEnd = x + step;
+    const yPeak = baseY - amp * (0.55 + 0.45 * Math.sin(x * 0.012 + phase));
+    d += ` Q ${xMid} ${yPeak.toFixed(1)} ${xEnd} ${baseY}`;
+  }
+  d += ` L ${width} ${ROUTE_SVG_H} Z`;
+  return d;
+}
+
+/* 构造尖顶山峰/冰川轮廓 */
+function buildPeaksPath(startX, endX, baseY, minH, maxH, step) {
+  let d = `M ${startX} ${ROUTE_SVG_H} L ${startX} ${baseY}`;
+  let idx = 0;
+  for (let x = startX; x < endX; x += step) {
+    const nextX = Math.min(endX, x + step);
+    const midX = (x + nextX) / 2;
+    const h = minH + ((idx * 37) % Math.max(1, maxH - minH));
+    d += ` L ${midX.toFixed(1)} ${(baseY - h).toFixed(1)} L ${nextX.toFixed(1)} ${baseY}`;
+    idx += 1;
+  }
+  d += ` L ${endX} ${ROUTE_SVG_H} Z`;
+  return d;
+}
+
+/* ============================================================
+   2. 背景地貌与天空氛围（各主题专属）
+   ============================================================ */
+function buildBackdropSvg(style, canvasW, rt, uid) {
+  /* 通用天空云朵 */
+  let cloudsSvg = "";
+  for (let cx = 80; cx < canvasW - 40; cx += 235) {
+    const cy = 30 + ((cx * 7) % 20);
+    const sc = 0.76 + ((cx % 3) * 0.12);
+    cloudsSvg += `<g transform="translate(${cx},${cy}) scale(${sc.toFixed(2)})" opacity="0.82">
+      <ellipse cx="0" cy="6" rx="26" ry="10" fill="#FFFFFF"/>
+      <circle cx="-10" cy="0" r="10" fill="#FFFFFF"/>
+      <circle cx="4" cy="-3" r="13" fill="#FFFFFF"/>
+      <circle cx="16" cy="2" r="9" fill="#FFFFFF"/>
+    </g>`;
+  }
+
+  if (style === "school") {
+    /* 校园主题：绘本彩虹 + 微笑小太阳 + 操场双层草坪 */
+    const rbX = Math.round(canvasW * 0.44);
+    const rainbow = `<g opacity="0.42">
+      <path d="M ${rbX - 150} 170 A 150 130 0 0 1 ${rbX + 150} 170" fill="none" stroke="#FF9B85" stroke-width="10"/>
+      <path d="M ${rbX - 140} 170 A 140 120 0 0 1 ${rbX + 140} 170" fill="none" stroke="#FFD670" stroke-width="10"/>
+      <path d="M ${rbX - 130} 170 A 130 110 0 0 1 ${rbX + 130} 170" fill="none" stroke="#9EE09E" stroke-width="10"/>
+      <path d="M ${rbX - 120} 170 A 120 100 0 0 1 ${rbX + 120} 170" fill="none" stroke="#9AD5F5" stroke-width="10"/>
+    </g>`;
+    const sun = `<g transform="translate(${canvasW - 92}, 48)">
+      <circle cx="0" cy="0" r="22" fill="#FFE07D" opacity="0.4"/>
+      <circle cx="0" cy="0" r="15" fill="#FFCE4F" stroke="#E5A229" stroke-width="1.8"/>
+      <circle cx="-4.5" cy="-2" r="1.4" fill="#8C5912"/>
+      <circle cx="4.5" cy="-2" r="1.4" fill="#8C5912"/>
+      <path d="M -4 3.5 Q 0 7 4 3.5" fill="none" stroke="#8C5912" stroke-width="1.4" stroke-linecap="round"/>
+    </g>`;
+    const farHills = buildHillsPath(canvasW, 148, 30, 210, 0.8);
+    const nearHills = buildHillsPath(canvasW, 198, 22, 170, 2.3);
+    /* 操场淡白边线弧 */
+    const fieldLines = `<path d="M 0 248 Q ${canvasW * 0.5} 234 ${canvasW} 248" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="12 10" opacity="0.55"/>`;
+    return `${rainbow}${sun}${cloudsSvg}
+      <path d="${farHills}" fill="${rt.hillFar}"/>
+      <path d="${nearHills}" fill="${rt.hillNear}"/>
+      <rect x="0" y="232" width="${canvasW}" height="${ROUTE_SVG_H - 232}" fill="${rt.ground}" opacity="0.72"/>
+      ${fieldLines}`;
+  }
+
+  if (style === "travel") {
+    /* 旅行主题：远方雪山峰 + 海面波浪带 + 纸飞机虚线轨迹 */
+    const peaks = buildPeaksPath(0, Math.round(canvasW * 0.62), 165, 36, 74, 130);
+    const farHills = buildHillsPath(canvasW, 178, 26, 170, 1.4);
+    const seaStart = Math.round(canvasW * 0.46);
+    const seaBand = `<g>
+      <path d="M ${seaStart} 206 Q ${seaStart + 80} 194 ${seaStart + 160} 206 T ${canvasW} 206 L ${canvasW} ${ROUTE_SVG_H} L ${seaStart} ${ROUTE_SVG_H} Z" fill="#9BD7F5" opacity="0.88"/>
+      <path d="M ${seaStart + 24} 236 q 18 -6 36 0 t 36 0 t 36 0" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+      <path d="M ${seaStart + 180} 260 q 18 -6 36 0 t 36 0 t 36 0" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.65"/>
+    </g>`;
+    const planeX = Math.round(canvasW * 0.54);
+    const paperPlane = `<g>
+      <path d="M ${planeX - 90} 82 Q ${planeX - 45} 42 ${planeX - 4} 58" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-dasharray="5 6" opacity="0.85"/>
+      <g transform="translate(${planeX}, 54) rotate(-14)">
+        <path d="M -12 4 L 14 -4 L -4 10 Z" fill="#FFFFFF" stroke="#6B8BAE" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M -4 10 L -1 3 L 14 -4" fill="none" stroke="#9BB6D3" stroke-width="1.2"/>
+      </g>
+    </g>`;
+    return `${cloudsSvg}${paperPlane}
+      <path d="${peaks}" fill="#C7DFEC" opacity="0.85"/>
+      <path d="${farHills}" fill="${rt.hillNear}"/>
+      <rect x="0" y="226" width="${canvasW}" height="${ROUTE_SVG_H - 226}" fill="${rt.ground}" opacity="0.65"/>
+      ${seaBand}`;
+  }
+
+  /* animal / 默认：草原 → 密林 → 极地海洋 三段渐进地貌 + 极地冰峰 */
+  const biomeGradId = `rs-biome-${uid}`;
+  const farHills = buildHillsPath(canvasW, 136, 40, 185, 0.3);
+  const nearHills = buildHillsPath(canvasW, 190, 28, 150, 2.0);
+  const polarStart = Math.round(canvasW * 0.68);
+  const polarPeaks = buildPeaksPath(polarStart, canvasW, 186, 30, 62, 110);
+  const sun = `<g transform="translate(150, 46)">
+    <circle cx="0" cy="0" r="22" fill="#FFE694" opacity="0.45"/>
+    <circle cx="0" cy="0" r="14" fill="#FFD35C"/>
+  </g>`;
+
+  return `<defs>
+      <linearGradient id="${biomeGradId}" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#D4E8B6"/>
+        <stop offset="45%" stop-color="#A8CF92"/>
+        <stop offset="72%" stop-color="#B9E1D6"/>
+        <stop offset="100%" stop-color="#C8E8F8"/>
+      </linearGradient>
+    </defs>
+    ${sun}${cloudsSvg}
+    <path d="${farHills}" fill="url(#${biomeGradId})" opacity="0.78"/>
+    <path d="${polarPeaks}" fill="#E6F5FC" opacity="0.9"/>
+    <path d="${nearHills}" fill="url(#${biomeGradId})"/>
+    <rect x="0" y="226" width="${canvasW}" height="${ROUTE_SVG_H - 226}" fill="url(#${biomeGradId})" opacity="0.62"/>`;
+}
+
+/* ============================================================
+   3. 道路材质渲染（各主题差异化，彻底告别统一公路）
+   ============================================================ */
+function buildRoadSvg(points, level, style, rt) {
+  const fullPath = buildSmoothPath(points);
+  const unlockedPts = points.slice(0, Math.min(points.length, level));
+  const progressPath = unlockedPts.length > 1 ? buildSmoothPath(unlockedPts) : "";
+
+  if (style === "school") {
+    /* 校园操场跑道 / 彩虹点状步道 */
+    return `
+      <path d="${fullPath}" fill="none" stroke="#D98B63" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${fullPath}" fill="none" stroke="#FCE2CC" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${fullPath}" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+      <path d="${fullPath}" fill="none" stroke="#F6C8A4" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${fullPath}" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-dasharray="2 14" stroke-linecap="round"/>
+      ${progressPath ? `<path d="${progressPath}" fill="none" stroke="${rt.accent}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>` : ""}`;
+  }
+
+  if (style === "travel") {
+    /* 前半段：小火车枕木铁轨；后半段：蓝天云端航线 */
+    const splitIdx = Math.max(1, Math.floor(points.length / 2));
+    const railPts = points.slice(0, splitIdx + 1);
+    const airPts = points.slice(splitIdx);
+    const railPath = buildSmoothPath(railPts);
+    const airPath = buildSmoothPath(airPts);
+    return `
+      <!-- 前半段：枕木铁轨 -->
+      <path d="${railPath}" fill="none" stroke="#D9CBB5" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
+      <path d="${railPath}" fill="none" stroke="#B68A59" stroke-width="24" stroke-dasharray="5 13" stroke-linecap="butt" stroke-linejoin="round"/>
+      <path d="${railPath}" fill="none" stroke="#6E849B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${railPath}" fill="none" stroke="#EAEFF4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- 后半段：云端航线 -->
+      <path d="${airPath}" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
+      <path d="${airPath}" fill="none" stroke="#5A9BD5" stroke-width="4.5" stroke-dasharray="8 10" stroke-linecap="round" stroke-linejoin="round"/>
+      ${progressPath ? `<path d="${progressPath}" fill="none" stroke="${rt.accent}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>` : ""}`;
+  }
+
+  /* animal / 默认：前半段泥土探险小径 + 小脚印圆点，后段极地冰蓝冰桥 */
+  const splitIdx = Math.max(1, Math.floor(points.length * 0.68));
+  const trailPts = points.slice(0, splitIdx + 1);
+  const icePts = points.slice(splitIdx);
+  const trailPath = buildSmoothPath(trailPts);
+  const icePath = buildSmoothPath(icePts);
+  return `
+    <!-- 草原/密林探险小径 -->
+    <path d="${trailPath}" fill="none" stroke="#BA8F52" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${trailPath}" fill="none" stroke="#F4DFB4" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${trailPath}" fill="none" stroke="#C89E63" stroke-width="4.5" stroke-dasharray="1 18" stroke-linecap="round" opacity="0.7"/>
+    <!-- 极地海洋冰桥 -->
+    <path d="${icePath}" fill="none" stroke="#76B4D9" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${icePath}" fill="none" stroke="#E4F6FF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${icePath}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-dasharray="10 12" stroke-linecap="round" opacity="0.9"/>
+    ${progressPath ? `<path d="${progressPath}" fill="none" stroke="${rt.accent}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.58"/>` : ""}`;
+}
+
+/* ============================================================
+   4. 主题童趣 SVG 场景小景（置于底部草地/天空边角，不遮挡关卡节点）
+   ============================================================ */
+function buildThemePropsSvg(style, canvasW) {
+  const groundY = ROUTE_SVG_H - 12;
+  const props = [];
+
+  if (style === "school") {
+    /* 1. 幼儿园小屋（左下） */
+    props.push(`<g transform="translate(54, ${groundY - 58})">
+      <rect x="6" y="22" width="52" height="36" rx="4" fill="#FFF3D6" stroke="#8C6239" stroke-width="2.2"/>
+      <path d="M0 24 L32 2 L64 24 Z" fill="#F07C58" stroke="#8C6239" stroke-width="2.2" stroke-linejoin="round"/>
+      <rect x="25" y="38" width="14" height="20" rx="3" fill="#C98A55" stroke="#8C6239" stroke-width="1.8"/>
+      <circle cx="32" cy="14" r="4.5" fill="#FFFDF7" stroke="#8C6239" stroke-width="1.5"/>
+      <path d="M32 14 L32 11.5 M32 14 L34.2 14" stroke="#8C6239" stroke-width="1.4" stroke-linecap="round"/>
+      <rect x="11" y="29" width="9" height="9" rx="2" fill="#A6DCF4" stroke="#8C6239" stroke-width="1.5"/>
+      <rect x="44" y="29" width="9" height="9" rx="2" fill="#A6DCF4" stroke="#8C6239" stroke-width="1.5"/>
+    </g>`);
+
+    /* 2. 滑滑梯（中段草地） */
+    const slideX = Math.round(canvasW * 0.34);
+    props.push(`<g transform="translate(${slideX}, ${groundY - 52})">
+      <path d="M10 50 L18 14 L30 14 L30 50" fill="none" stroke="#D98B3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M13 40 L29 40 M15 30 L29 30 M17 21 L29 21" stroke="#D98B3A" stroke-width="2" stroke-linecap="round"/>
+      <path d="M29 14 C44 14, 52 44, 70 48" fill="none" stroke="#FF7E67" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M29 14 C44 14, 52 44, 70 48" fill="none" stroke="#FFD0B8" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="15" y="8" width="18" height="8" rx="3" fill="#FFE07D" stroke="#B67A1E" stroke-width="1.8"/>
+    </g>`);
+
+    /* 3. 秋千架（后段草地） */
+    const swingX = Math.round(canvasW * 0.64);
+    props.push(`<g transform="translate(${swingX}, ${groundY - 54})">
+      <path d="M4 52 L16 8 L58 8 L70 52" fill="none" stroke="#6E9E75" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M28 8 L26 36 M46 8 L48 36" stroke="#A67D4F" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="22" y="35" width="30" height="5.5" rx="2.7" fill="#FFB84D" stroke="#9B6218" stroke-width="1.6"/>
+      <circle cx="16" cy="8" r="3" fill="#FFE07D" stroke="#6E9E75" stroke-width="1.5"/>
+      <circle cx="58" cy="8" r="3" fill="#FFE07D" stroke="#6E9E75" stroke-width="1.5"/>
+    </g>`);
+
+    /* 4. 操场小红旗与灌木（终点附近） */
+    const flagX = Math.max(220, canvasW - 140);
+    props.push(`<g transform="translate(${flagX}, ${groundY - 46})">
+      <line x1="16" y1="44" x2="16" y2="4" stroke="#8C6239" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M17 6 L40 13 L17 21 Z" fill="#FF8552" stroke="#9E421B" stroke-width="1.6" stroke-linejoin="round"/>
+      <ellipse cx="16" cy="43" rx="16" ry="6" fill="#95C47B"/>
+    </g>`);
+  } else if (style === "travel") {
+    /* 1. 天空热气球 */
+    const b1x = Math.round(canvasW * 0.28);
+    const b2x = Math.round(canvasW * 0.78);
+    [b1x, b2x].forEach((bx, idx) => {
+      const by = idx === 0 ? 22 : 26;
+      const c1 = idx === 0 ? "#FF8A5B" : "#64B5F6";
+      const c2 = idx === 0 ? "#FFD766" : "#FFF3B0";
+      props.push(`<g transform="translate(${bx}, ${by}) scale(0.76)" opacity="0.92">
+        <path d="M16 36 L18 44 M28 36 L26 44" stroke="#8C6232" stroke-width="1.8"/>
+        <ellipse cx="22" cy="19" rx="15" ry="17" fill="${c1}" stroke="#6B4A23" stroke-width="2"/>
+        <ellipse cx="22" cy="19" rx="7" ry="16.5" fill="${c2}" stroke="#6B4A23" stroke-width="1.5"/>
+        <rect x="15" y="43" width="14" height="9" rx="2.5" fill="#C89B63" stroke="#6B4A23" stroke-width="1.8"/>
+      </g>`);
+    });
+
+    /* 2. 迷你交通灯（左下） */
+    props.push(`<g transform="translate(58, ${groundY - 52})">
+      <line x1="14" y1="50" x2="14" y2="26" stroke="#687A8C" stroke-width="3.2" stroke-linecap="round"/>
+      <rect x="6" y="4" width="16" height="28" rx="5" fill="#526477" stroke="#364454" stroke-width="1.8"/>
+      <circle cx="14" cy="11" r="3.2" fill="#FF6B5A"/>
+      <circle cx="14" cy="18" r="3.2" fill="#FFD35A"/>
+      <circle cx="14" cy="25" r="3.2" fill="#63C776"/>
+    </g>`);
+
+    /* 3. 露营帐篷（中段草地） */
+    const tentX = Math.round(canvasW * 0.32);
+    props.push(`<g transform="translate(${tentX}, ${groundY - 44})">
+      <path d="M4 42 L28 6 L52 42 Z" fill="#FFAD5A" stroke="#8D5524" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M20 42 L28 22 L36 42 Z" fill="#7D5233"/>
+      <line x1="28" y1="6" x2="28" y2="1" stroke="#8D5524" stroke-width="2"/>
+      <path d="M28 1 L38 4 L28 7 Z" fill="#E86A42"/>
+    </g>`);
+
+    /* 4. 海面小帆船（后段海域） */
+    const seaX = Math.round(canvasW * 0.65);
+    props.push(`<g transform="translate(${seaX}, ${groundY - 44})">
+      <path d="M24 31 L48 31 L43 37 L29 37 Z" fill="#D97343" stroke="#7A3E1D" stroke-width="1.5"/>
+      <line x1="36" y1="31" x2="36" y2="10" stroke="#7A3E1D" stroke-width="1.8"/>
+      <path d="M36 12 L50 28 L36 28 Z" fill="#FFFDF7" stroke="#7A3E1D" stroke-width="1.4" stroke-linejoin="round"/>
+    </g>`);
+
+    /* 5. 海滨灯塔（终点右侧） */
+    const lhX = Math.max(240, canvasW - 124);
+    props.push(`<g transform="translate(${lhX}, ${groundY - 56})">
+      <path d="M12 54 L17 16 L29 16 L34 54 Z" fill="#FFFDF7" stroke="#6B7D90" stroke-width="2"/>
+      <path d="M15.5 28 L30.5 28 L32 37 L14 37 Z" fill="#F06A52"/>
+      <rect x="16" y="10" width="14" height="7" rx="2" fill="#FFE07D" stroke="#6B7D90" stroke-width="1.6"/>
+      <path d="M13 11 L23 3 L33 11 Z" fill="#F06A52" stroke="#6B7D90" stroke-width="1.6" stroke-linejoin="round"/>
+    </g>`);
+  } else {
+    /* animal / 默认主题：动物园木栅栏、草原合欢树、探险帐篷、极地冰山 */
+    props.push(`<g transform="translate(46, ${groundY - 34})">
+      <rect x="4" y="12" width="56" height="4.5" rx="2" fill="#C9965B" stroke="#7D5529" stroke-width="1.5"/>
+      <rect x="4" y="22" width="56" height="4.5" rx="2" fill="#C9965B" stroke="#7D5529" stroke-width="1.5"/>
+      <rect x="8" y="4" width="7" height="28" rx="2.5" fill="#DDA96B" stroke="#7D5529" stroke-width="1.5"/>
+      <rect x="28" y="4" width="7" height="28" rx="2.5" fill="#DDA96B" stroke="#7D5529" stroke-width="1.5"/>
+      <rect x="48" y="4" width="7" height="28" rx="2.5" fill="#DDA96B" stroke="#7D5529" stroke-width="1.5"/>
+    </g>`);
+
+    for (let tx = 270; tx < canvasW - 420; tx += 540) {
+      props.push(`<g transform="translate(${tx}, ${groundY - 56})">
+        <path d="M24 54 L26 24 M26 32 L16 22 M26 30 L36 22" stroke="#9C6D41" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="26" cy="18" rx="24" ry="10" fill="#7FB869" stroke="#538242" stroke-width="1.8"/>
+        <ellipse cx="16" cy="15" rx="11" ry="6" fill="#98CD7C"/>
+      </g>`);
+    }
+
+    const safariX = Math.round(canvasW * 0.48);
+    props.push(`<g transform="translate(${safariX}, ${groundY - 44})">
+      <path d="M4 42 L28 8 L52 42 Z" fill="#F4D38B" stroke="#8C6232" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M21 42 L28 24 L35 42 Z" fill="#7D5734"/>
+      <path d="M28 8 L28 2 L38 5 L28 8" fill="#529E63" stroke="#356E42" stroke-width="1.4"/>
+    </g>`);
+
+    const iceX = Math.max(300, canvasW - 240);
+    props.push(`<g transform="translate(${iceX}, ${groundY - 48})">
+      <ellipse cx="52" cy="40" rx="50" ry="11" fill="#9BD7F5" stroke="#62B0DC" stroke-width="1.8"/>
+      <path d="M24 38 L42 10 L56 26 L66 15 L80 38 Z" fill="#F2FAFF" stroke="#7CB6D9" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M42 10 L48 38 L56 26 Z" fill="#D5EEFC"/>
+    </g>`);
+  }
+
+  return `<g class="rs-theme-props" aria-hidden="true">${props.join("")}</g>`;
+}
+
+function defaultRouteTheme(theme, scene, total) {
+  const half = Math.floor(total / 2);
+  return {
+    style: (theme && theme.id) || "default",
+    skyTop: "#E6F4FC",
+    skyBottom: "#FCF5E4",
+    hillFar: "#D7E8C2",
+    hillNear: "#BEDA9E",
+    ground: "#DCECC6",
+    roadFill: "#F8E9C8",
+    roadStroke: "#C9A56B",
+    roadDash: "#D8B982",
+    accent: "#4F9E62",
+    zones: [
+      { name: "启程探索", emoji: (scene && scene.emoji) || "🌱", from: 1, to: Math.max(1, half), deco: [] },
+      { name: "进阶挑战", emoji: "⭐", from: Math.min(total, half + 1), to: total, deco: [] },
+    ],
+  };
+}
+
 function renderRouteSheet(theme, scene, prog) {
-  routeZoom = 1;
   const themeId = (theme && theme.id) || state.theme;
-  const total = scene.levelCount || (scene.levels || []).length;
+  const total = scene.levelCount || (scene.levels || []).length || 10;
+  const fullStar = window.STARS_PER_LEVEL || 5;
   const level = Math.min(total, Math.max(1, prog.level || 1));
-  const stars = themeStars(prog);
+  const stars = themeStars(prog, total);
   const starMax = themeStarMax(themeId, total);
   const emoji = scene.emoji || (theme && theme.emoji) || "🗺️";
-  const ratio = scene.mapRatio || "1505/1045";
-  const sheetCls = scene.sheetClass || "zoo-route-sheet";
-  const mapCls = scene.mapClass || scene.id || "zoo";
+  const allDone = Boolean(prog.cleared && prog.cleared[total]);
+  const rt = scene.routeTheme || defaultRouteTheme(theme, scene, total);
+  const style = rt.style || themeId;
+  const zones = Array.isArray(rt.zones) && rt.zones.length ? rt.zones : defaultRouteTheme(theme, scene, total).zones;
 
-  const nodes = (scene.levels || []).map((s) => {
-    const locked = s.level > level;
-    const done = s.level < level || Boolean(prog.cleared && prog.cleared[s.level]);
-    const best = (prog.stars && prog.stars[s.level]) || 0;
-    const isCurrent = s.level === level && !done;
-    /* 满星关卡只读：不再允许点击重玩 */
-    const full = done && best >= 3;
+  const canvasW = ROUTE_PAD_LEFT + Math.max(1, total - 1) * ROUTE_STEP_GAP + ROUTE_PAD_RIGHT;
+  const points = buildRoutePoints(total, style);
+  const uid = `${esc(themeId)}-${esc(scene.id)}`;
+
+  const bgSvg = `<svg class="rs-bg-svg" viewBox="0 0 ${canvasW} ${ROUTE_SVG_H}" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="rs-sky-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${rt.skyTop}"/>
+        <stop offset="60%" stop-color="${rt.skyBottom}"/>
+        <stop offset="100%" stop-color="${rt.ground}"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="${canvasW}" height="${ROUTE_SVG_H}" fill="url(#rs-sky-${uid})"/>
+    ${buildBackdropSvg(style, canvasW, rt, uid)}
+    ${buildRoadSvg(points, level, style, rt)}
+    ${buildThemePropsSvg(style, canvasW)}
+  </svg>`;
+
+  /* 区域路牌 + 精简单词贴纸（每区域最多 2 枚，放在两关正中点上方空旷处，避免重叠） */
+  const wordMap = new Map((scene.words || []).map((w) => [w.word, w]));
+  let sceneryHtml = "";
+  zones.forEach((z) => {
+    const zFrom = Math.max(1, z.from || 1);
+    const zTo = Math.min(total, z.to || total);
+    const startPt = points[zFrom - 1];
+    if (startPt) {
+      sceneryHtml += `<div class="rs-zone-sign" style="left:${startPt.x}px">
+        <span>${z.emoji || "🚩"} ${esc(z.name)}</span>
+      </div>`;
+    }
+    const decoList = (Array.isArray(z.deco) ? z.deco : []).slice(0, 2);
+    const span = Math.max(1, zTo - zFrom);
+    decoList.forEach((wordKey, idx) => {
+      const w = wordMap.get(wordKey);
+      if (!w) return;
+      const frac = decoList.length === 1 ? 0.5 : (idx === 0 ? 0.3 : 0.72);
+      const baseIdx = Math.min(total - 2, Math.max(0, zFrom - 1 + Math.floor(span * frac)));
+      const ptA = points[baseIdx];
+      const ptB = points[baseIdx + 1] || ptA;
+      const midX = Math.round((ptA.x + ptB.x) / 2);
+      const midY = Math.round((ptA.y + ptB.y) / 2);
+      /* 贴近两关之间道路上方草坡，既自然融入场景又不遮挡两侧关卡或小恐龙 */
+      const topY = Math.max(86, midY - 44);
+      sceneryHtml += `<div class="rs-sticker" style="left:${midX}px;top:${topY}px" aria-hidden="true">
+        ${wordArtImg(w.img || wordImgPath(w.word, themeId), "rs-sticker-img", w.emoji || "✨", "rs-sticker-fb")}
+      </div>`;
+    });
+  });
+
+  /* 关卡节点 */
+  const dinoSrc = typeof avatarArtSrc === "function" ? avatarArtSrc() : "";
+  const nodesHtml = points.map((pt) => {
+    const lv = pt.level;
+    const isBoss = lv === total;
+    const locked = lv > level;
+    const done = lv < level || Boolean(prog.cleared && prog.cleared[lv]);
+    const best = Math.min(fullStar, (prog.stars && prog.stars[lv]) || 0);
+    const isCurrent = lv === level && !done;
+    const full = done && best >= fullStar;
     const cls = [
-      "animal-route-node", "zoo-step",
-      isAssessmentLevel(s.level) ? "boss" : "",
+      "rs-node",
+      isBoss ? "boss" : "",
       done ? "done" : "",
-      full ? "stars-3" : "",
+      full ? "is-full" : "",
       isCurrent ? "current" : "",
       locked ? "locked" : "",
     ].filter(Boolean).join(" ");
+
     const stateText = done
-      ? (full ? "，已通关，已满星" : `，已通关，${best} 星，可复习`)
+      ? (full ? `，已获得金色徽章 ${fullStar}/${fullStar}` : `，已通关 ${best}/${fullStar} 星，可重玩补星`)
       : (isCurrent ? "，当前关卡" : "，未解锁");
-    return `<button type="button" class="${cls}" style="left:${s.x}%;top:${s.y}%"
-        data-action="route-node" data-theme="${esc(themeId)}" data-scene="${esc(scene.id)}" data-level="${s.level}"
-        title="第 ${s.level} 关${done ? ` · ★${best}${full ? " · 已满星" : ""}` : ""}"
-        aria-label="第 ${s.level} 关${stateText}"
-        ${(locked || full) ? "disabled" : ""}></button>`;
+
+    const inner = full
+      ? `${GOLD_BADGE_SVG}<span class="rs-node-num-mini">${isBoss ? "BOSS" : lv}</span>`
+      : isBoss
+        ? `<span class="rs-node-boss-ico">👑</span><span class="rs-node-boss-tag">BOSS</span>`
+        : `<span class="rs-node-num">${locked ? "🔒" : lv}</span>`;
+
+    const badge = done
+      ? `<span class="rs-node-badge${full ? " full" : ""}">${full ? "🏅 满星" : `★ ${best}/${fullStar}`}</span>`
+      : isCurrent
+        ? `<span class="rs-node-badge cur">${isBoss ? "终极挑战" : "出发!"}</span>`
+        : isBoss
+          ? `<span class="rs-node-badge boss-lock">第 ${lv} 关</span>`
+          : "";
+
+    const avatar = isCurrent && dinoSrc
+      ? `<span class="rs-dino-pin" aria-hidden="true"><img src="${dinoSrc}" alt=""></span>`
+      : "";
+
+    return `<div class="rs-node-wrap" style="left:${pt.x}px;top:${pt.y}px">
+      ${avatar}
+      <button type="button" class="${cls}"
+        data-action="route-node" data-theme="${esc(themeId)}" data-scene="${esc(scene.id)}" data-level="${lv}"
+        title="第 ${lv} 关${isBoss ? " · 最终 BOSS" : ""}${done ? ` · ★${best}/${fullStar}` : ""}"
+        aria-label="第 ${lv} 关${isBoss ? " 最终 BOSS" : ""}${stateText}"
+        ${(locked || full) ? "disabled" : ""}>
+        ${inner}
+      </button>
+      ${badge}
+    </div>`;
   }).join("");
-  /* 完成结算即视为通关，最后一关也不再要求满星 */
-  const allDone = Boolean(prog.cleared && prog.cleared[level]);
+
+  /* 顶部区域快速定位胶囊 */
+  const zoneTabsHtml = zones.length > 1
+    ? `<div class="rs-zones" role="navigation" aria-label="区域快捷跳转">
+      ${zones.map((z) => {
+        const active = level >= (z.from || 1) && level <= (z.to || total);
+        return `<button type="button" class="rs-zone-pill${active ? " on" : ""}" data-action="route-zone" data-from="${z.from || 1}">
+          <span>${z.emoji || "🚩"}</span><b>${esc(z.name)}</b><em>${z.from}-${z.to}</em>
+        </button>`;
+      }).join("")}
+    </div>`
+    : "";
 
   return `<div class="overlay">
-    <section class="sheet animal-route-sheet ${sheetCls}" role="dialog" aria-modal="true" aria-label="${esc(scene.name)}闯关路线">
+    <section class="sheet route-scroll-sheet theme-${esc(style)}" style="--rs-accent:${rt.accent}" role="dialog" aria-modal="true" aria-label="${esc(scene.name)}闯关路线">
       <div class="grab"></div>
-      <div class="zoo-route-head">
-        <div class="zoo-route-title">
+      <div class="rs-head">
+        <div class="rs-title">
           <strong>${emoji} ${esc(scene.name)}</strong>
-          <small>${allDone ? "全部通关" : `第 ${level} 关`} · ★ ${stars} / ${starMax}</small>
+          <small>${allDone ? "全部通关" : `第 ${level} / ${total} 关`} · ★ ${stars} / ${starMax}</small>
         </div>
-        <button type="button" class="zoo-route-close" data-action="close-overlay" aria-label="关闭路线图">×</button>
+        <button type="button" class="rs-close" data-action="close-overlay" aria-label="关闭路线图">×</button>
       </div>
-      <div class="zoo-board-frame">
-        <div class="zoo-board-viewport">
-          <div class="zoo-board-inner">
-            <div class="animal-route-map has-map ${mapCls}" style="--arm-ratio:${ratio}">
-              <img class="arm-bg" src="${scene.mapImage}" alt="${esc(scene.name)}闯关路线图">
-              ${nodes}
-            </div>
+      ${zoneTabsHtml}
+      <div class="rs-stage">
+        <div class="rs-viewport">
+          <div class="rs-canvas" style="width:${canvasW}px">
+            ${bgSvg}
+            <div class="rs-scenery">${sceneryHtml}</div>
+            <div class="rs-nodes">${nodesHtml}</div>
           </div>
         </div>
-        <div class="zoo-zoom-bar" role="group" aria-label="路线图缩放">
-          <button type="button" data-action="route-zoom-out" aria-label="缩小路线图">−</button>
-          <button type="button" class="zoo-zoom-val" data-action="route-zoom-reset" title="恢复 100%">100%</button>
-          <button type="button" data-action="route-zoom-in" aria-label="放大路线图">＋</button>
-        </div>
       </div>
+      <div class="rs-foot-tip">👈 左右滑动浏览绘本长卷 · 答对 1 题得 1 ★ · 满星点亮金色徽章</div>
     </section>
   </div>`;
 }
@@ -10926,8 +11624,10 @@ function openThemeScene(themeId, sceneId) {
   state.scene = scene.id;
   save();
   openOverlay(renderRouteSheet(theme, scene, sceneProgress(theme.id, scene.id)));
-  /* 抽屉插入 DOM 后把当前关滚到视口中央 */
-  setTimeout(() => RouteSheetView.focusCurrent(), 60);
+  setTimeout(() => {
+    bindRouteScrollInteractions();
+    RouteSheetView.focusCurrent(false);
+  }, 50);
   return true;
 }
 
@@ -11056,8 +11756,9 @@ function screenMap() {
   /* 旅程进度跟随当前选中的主题岛：每个主题独立星星总数与进度，切换主题即切换 */
   const journeyThemeId = cur.themeId || (unitThemes.find(themeHasContent) || currentTheme()).id;
   const jProg = themeProgress(journeyThemeId);
-  const starTotal = themeStars(jProg);
-  const starMax = themeStarMax(journeyThemeId);
+  const jTotalLv = levelsPerTheme(journeyThemeId);
+  const starTotal = themeStars(jProg, jTotalLv);
+  const starMax = themeStarMax(journeyThemeId, jTotalLv);
   const journeyKey = activeProgressKey(journeyThemeId);
 
   const coverInner = `<img class="im-cover-full" src="${cur.cover}" alt="${cur.name}">${!cur.playable ? `<span class="im-cover-ribbon">${cur.mist}</span>` : ""}`;

@@ -115,102 +115,123 @@
   .map-card{height:30rem}
 }
 
-/* ------------------------------------------------ animal static route sheet */
-/* 弹层只保留地图与开始按钮：地图宽度与按钮一致，高度按视口为按钮留出空间 */
-.animal-route-sheet{max-width:min(35rem,calc(88vh - 11rem));padding-top:0.5rem}
-.animal-route-sheet .grab{margin-bottom:0.5rem}
-.animal-route-map{position:relative;height:clamp(18rem,43vh,23rem);margin-top:1rem;overflow:hidden;border-radius:1.5rem;
-  border:0.09375rem solid #A9D8E0;background:
-    radial-gradient(circle at 88% 25%,transparent 0 0.4375rem,rgba(255,255,255,.38) 0.5rem 0.5625rem,transparent 0.625rem),
-    radial-gradient(circle at 12% 70%,transparent 0 0.3125rem,rgba(255,255,255,.35) 0.375rem 0.4375rem,transparent 0.5rem),
-    linear-gradient(180deg,#E9F9F8,#D5F0F2)}
-.animal-route-map.zoo{border-color:#D9D6A5;background:
-  radial-gradient(circle at 88% 25%,rgba(255,255,255,.5) 0 0.375rem,transparent 0.4375rem),
-  linear-gradient(180deg,#F2F4D8,#E5EDCB)}
-/* 真实路线图：画布比例与图片一致，保证百分比节点坐标严格对齐 */
-.animal-route-map.has-map{width:100%;max-width:none;height:auto;aspect-ratio:var(--arm-ratio,1/1);margin:0;
-  background:#F7ECD6;border-color:#E0CFAE;container-type:inline-size}
-.arm-bg{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-.animal-route-node{position:absolute;z-index:2;display:grid;place-items:center;width:2.875rem;height:2.875rem;padding:0;
-  transform:translate(-50%,-50%);border-radius:50%;background:var(--sticker-paper);border:0.1875rem solid #fff;
-  color:#6F8B91;font-size:0.875rem;font-weight:var(--w-black);box-shadow:0 0.25rem 0.625rem rgba(70,100,90,.14);
-  cursor:pointer;transition:transform .15s ease}
-.animal-route-node:active{transform:translate(-50%,-50%) scale(.94)}
-.animal-route-node.done{background:var(--green);color:#fff}
-.animal-route-node.current{background:#FFB64D;color:#fff;box-shadow:0 0 0 0.5rem rgba(255,214,143,.55),0 0.25rem 0.625rem rgba(130,90,30,.18)}
-/* 节点尺寸跟随地图容器宽度，右缘刚好盖住原编号并停在地名牌起点之前 */
-.animal-route-map.has-map .animal-route-node{width:5cqw;height:5cqw;font-size:max(0.5rem,2cqw);
-  border-width:0.2cqw;border-color:var(--sticker-paper);box-shadow:0 0.3cqw 0.9cqw rgba(60,45,20,.18)}
-/* 保持 44px 级别的可点击热区，视觉节点可以更小 */
-.animal-route-map.has-map .animal-route-node::after{content:"";position:absolute;inset:-0.85rem;border-radius:50%}
-.animal-route-map.has-map .animal-route-node.locked{background:rgba(245,237,222,.94);color:#A8997D}
-.animal-route-map.has-map .animal-route-node.current{box-shadow:0 0 0 0.7cqw rgba(255,214,143,.55),0 0.3cqw 0.9cqw rgba(130,90,30,.18)}
-
 /* ============================================================
-   🦁 Zoo 路线弹框（底部抽屉）
-   - 棋盘地图按 1505/1045 铺满，50 个节点落在图上 1~50 号圆点
-   - 支持 100%~250% 缩放，当前关自动滚入视口中央
+   🗺️ 横向绘本长卷路线图抽屉（RouteSheet）
+   - 取消静态底图与缩放条，纯 SVG 分层背景 + 立体大号贴纸节点
+   - 适配手机竖屏单指横滑与 iPad/桌面宽屏浏览
    ============================================================ */
-
-/* 抽屉宽度随屏幕自适应：大屏（iPad / 桌面）铺开到接近整屏，避免地图过窄 */
-.sheet.zoo-route-sheet{width:100%;max-width:min(64rem,calc(96vw - 1rem))}
-.zoo-route-head{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0 0.25rem 0.5rem}
-/* 主副标题同一行、底部对齐；窄屏时自动换行 */
-.zoo-route-title{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0.125rem 0.5rem;min-width:0}
-.zoo-route-title strong{font-size:1rem;line-height:1.2;font-weight:var(--w-black);color:#3D5A3D}
-.zoo-route-title small{font-size:0.6875rem;line-height:1.25;color:var(--muted)}
-.zoo-route-close{flex:none;display:grid;place-items:center;width:2rem;height:2rem;padding:0;border:0;border-radius:50%;
+.sheet.route-scroll-sheet{width:100%;max-width:min(62rem,calc(96vw - 0.75rem));padding-top:0.5rem}
+.route-scroll-sheet .grab{margin-bottom:0.45rem}
+.rs-head{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0 0.25rem 0.5rem}
+.rs-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:0.2rem 0.6rem;min-width:0}
+.rs-title strong{font-size:1.0625rem;line-height:1.2;font-weight:var(--w-black);color:#3D5A3D}
+.rs-title small{font-size:0.75rem;line-height:1.25;font-weight:var(--w-bold);color:var(--muted)}
+.rs-close{flex:none;display:grid;place-items:center;width:2rem;height:2rem;padding:0;border:0;border-radius:50%;
   background:#FFF8E7;color:#6B5B45;font-size:1.25rem;line-height:1;cursor:pointer;
   box-shadow:0 0.125rem 0.375rem rgba(80,60,25,.12);transition:transform .12s ease}
-.zoo-route-close:active{transform:scale(.94)}
-/* 地图视口：小图完整显示，放大后在抽屉内部滚动 */
-.zoo-board-frame{position:relative}
-.zoo-board-viewport{max-height:min(58vh,32rem);overflow:auto;border-radius:1rem;
-  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#F7EEDC}
-.zoo-board-viewport::-webkit-scrollbar{width:0.5rem;height:0.5rem}
-.zoo-board-viewport::-webkit-scrollbar-thumb{background:rgba(150,120,70,.35);border-radius:999rem}
-.zoo-board-inner{width:100%}
-.zoo-route-sheet .animal-route-map.has-map{margin:0 auto;border-color:#D9C79A;border-radius:0.9rem}
-/* 缩放控制：固定在视口右上角（避开右下角终点区域） */
-.zoo-zoom-bar{position:absolute;right:0.55rem;top:0.55rem;z-index:5;display:flex;align-items:center;gap:0.12rem;
-  padding:0.16rem;border-radius:999rem;background:rgba(255,253,247,.94);
-  box-shadow:0 0.2rem 0.6rem rgba(90,70,30,.22)}
-.zoo-zoom-bar button{display:grid;place-items:center;width:1.85rem;height:1.85rem;padding:0;border:0;border-radius:50%;
-  background:#F7EEDC;color:#6D5636;font-family:inherit;font-size:1rem;font-weight:var(--w-black);line-height:1;cursor:pointer;
-  transition:transform .12s ease,background .12s ease}
-.zoo-zoom-bar button:active{transform:scale(.92)}
-.zoo-zoom-bar .zoo-zoom-val{width:3rem;border-radius:999rem;background:transparent;font-size:0.7rem;
-  font-variant-numeric:tabular-nums;letter-spacing:.02em}
-/* 50 格棋盘节点：未满三星的已通关节点纯白，满星居中盖章，保留当前关与锁定关状态 */
-.animal-route-map.has-map.zoo .zoo-step{width:5.8cqw;height:5.8cqw;padding:0;display:grid;place-items:center;
-  background:#fff;border:0.32cqw solid #E6DCC6;color:#7C6B4E;font-size:2.2cqw;line-height:1;
-  font-weight:var(--w-black);font-variant-numeric:tabular-nums;
-  box-shadow:0 0.16cqw 0.4cqw rgba(90,70,30,.14);transition:transform .12s ease}
-.animal-route-map.has-map.zoo .zoo-step::after{inset:-0.35cqw}
-.animal-route-map.has-map.zoo .zoo-step.done{background:#fff;border-color:#E6DCC6;color:#7C6B4E}
-.animal-route-map.has-map.zoo .zoo-step.stars-3{background:#fff;cursor:default}
-/* 满三星 / BOSS 通关：金色卡通星星印章 */
-.animal-route-map.has-map.zoo .zoo-step.stars-3::before,
-.animal-route-map.has-map.zoo .zoo-step.boss.done::before{
-  content:"★";position:absolute;left:50%;top:50%;z-index:1;pointer-events:none;
-  width:76%;height:76%;display:grid;place-items:center;border:0.28cqw solid #E2A62E;border-radius:50%;
-  color:#F3C643;font-size:3.2cqw;line-height:1;font-weight:var(--w-black);
-  text-shadow:0 0.14cqw 0 #B97812;
-  box-shadow:inset 0 0 0 0.18cqw #fff,inset 0 0 0 0.38cqw #E2A62E;
-  opacity:.95;transform:translate(-50%,-50%) rotate(-12deg)}
-/* 每 5 关最后一关（BOSS 关）：未通关时圆内显示 Boss 小恐龙 */
-.animal-route-map.has-map.zoo .zoo-step.boss:not(.done)::before{
-  content:"🦖";position:absolute;left:50%;top:50%;z-index:1;pointer-events:none;
-  font-size:3.1cqw;line-height:1;transform:translate(-50%,-50%);
-  filter:drop-shadow(0 0.08cqw 0 rgba(255,255,255,.85))}
-.animal-route-map.has-map.zoo .zoo-step.current{background:linear-gradient(180deg,#FFE082,#FFC24D);
-  border-color:#E2A83C;color:#6B4A12;
-  box-shadow:0 0.16cqw 0.4cqw rgba(120,80,20,.2),0 0 0 0.55cqw rgba(255,201,77,.3);
-  animation:zoo-step-bob 1.5s ease-in-out infinite}
-.animal-route-map.has-map.zoo .zoo-step.locked{background:#E7E3DA;border-color:#D0CABE;color:#9C968A;
-  box-shadow:none;cursor:default}
-.animal-route-map.has-map.zoo .zoo-step:not(.locked):not([disabled]):active{transform:translate(-50%,-50%) scale(.9)}
-@keyframes zoo-step-bob{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}
+.rs-close:active{transform:scale(.92)}
+
+/* 区域快捷跳转胶囊 */
+.rs-zones{display:flex;align-items:center;gap:0.4rem;margin:0 0 0.55rem;padding:0.15rem 0.1rem;
+  overflow-x:auto;scrollbar-width:none}
+.rs-zones::-webkit-scrollbar{display:none}
+.rs-zone-pill{flex:none;display:inline-flex;align-items:center;gap:0.3rem;padding:0.35rem 0.7rem;border-radius:999rem;
+  background:#F6EFE1;border:0.09375rem solid #E6D7BC;color:#6E5B3E;font-family:inherit;font-size:0.75rem;cursor:pointer;
+  transition:transform .12s ease,background .15s ease,color .15s ease}
+.rs-zone-pill b{font-weight:var(--w-black)}
+.rs-zone-pill em{font-style:normal;font-size:0.65rem;opacity:.72;font-weight:var(--w-bold)}
+.rs-zone-pill.on{background:var(--rs-accent,#4F9E62);border-color:transparent;color:#fff;
+  box-shadow:0 0.1875rem 0 rgba(40,70,45,.22)}
+.rs-zone-pill:active{transform:scale(.95)}
+
+/* 横向绘本长卷视口 */
+.rs-stage{position:relative;border-radius:1.25rem;overflow:hidden;border:0.125rem solid #E3D3B4;
+  box-shadow:inset 0 0.125rem 0 rgba(255,255,255,.7),0 0.375rem 1.25rem rgba(110,85,45,.12)}
+.rs-viewport{position:relative;width:100%;overflow-x:auto;overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab;user-select:none;
+  scrollbar-width:thin;scrollbar-color:rgba(150,120,70,.35) transparent}
+.rs-viewport.is-dragging{cursor:grabbing}
+.rs-viewport::-webkit-scrollbar{height:0.45rem}
+.rs-viewport::-webkit-scrollbar-thumb{background:rgba(150,120,70,.32);border-radius:999rem}
+.rs-canvas{position:relative;height:20.625rem;min-width:100%}
+.rs-bg-svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+/* 路边区域牌与精简单词贴纸 */
+.rs-scenery{position:absolute;inset:0;pointer-events:none;z-index:1}
+.rs-zone-sign{position:absolute;top:0.65rem;transform:translateX(-18%);display:inline-flex;align-items:center;
+  padding:0.26rem 0.68rem;border-radius:999rem;background:rgba(255,253,247,.94);
+  border:0.125rem solid #E6D5B5;box-shadow:0 0.1875rem 0 rgba(165,135,85,.22);
+  font-size:0.72rem;font-weight:var(--w-black);color:#654E2E;white-space:nowrap}
+.rs-sticker{position:absolute;width:2.65rem;height:2.65rem;transform:translate(-50%,-50%);
+  display:grid;place-items:center;border-radius:50%;background:rgba(255,253,247,.88);
+  border:0.14rem solid #fff;box-shadow:0 0.18rem 0.45rem rgba(90,70,30,.12);padding:0.22rem}
+.rs-sticker-img{width:100%;height:100%;object-fit:contain;display:block}
+.rs-sticker-fb{font-size:1.25rem;line-height:1}
+
+/* 关卡节点层 */
+.rs-nodes{position:absolute;inset:0;z-index:2}
+.rs-node-wrap{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}
+.rs-node{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:3.625rem;height:3.625rem;padding:0;border-radius:50%;cursor:pointer;font-family:inherit;
+  background:#FFFDF7;border:0.22rem solid #fff;color:#6A5638;
+  box-shadow:0 0.3rem 0 #D8C49E,0 0.55rem 0.9rem rgba(95,70,30,.18);
+  transition:transform .14s var(--pop-ease),box-shadow .12s ease}
+.rs-node:not([disabled]):active{transform:translateY(0.18rem) scale(.94);
+  box-shadow:0 0.1rem 0 #D8C49E,0 0.25rem 0.45rem rgba(95,70,30,.15)}
+.rs-node-num{font-size:1.125rem;font-weight:var(--w-black);line-height:1;font-variant-numeric:tabular-nums}
+
+/* 已通关（1~4★可重玩） */
+.rs-node.done{background:linear-gradient(180deg,#F3FAEC,#E1F2D3);border-color:#fff;color:#2E6F40;
+  box-shadow:0 0.3rem 0 #A7CE8E,0 0.5rem 0.85rem rgba(60,115,65,.18)}
+
+/* 满星（5/5★ 金色徽章，只读） */
+.rs-node.is-full{background:linear-gradient(180deg,#FFF8DC,#FFE394);border-color:#fff;color:#9A5D0E;
+  box-shadow:0 0.3rem 0 #DBA02B,0 0.5rem 0.9rem rgba(180,120,20,.22);cursor:default}
+.rs-gold-badge{width:2.35rem;height:2.35rem;display:block;filter:drop-shadow(0 0.1rem 0.16rem rgba(155,95,12,.25))}
+.rs-node.boss .rs-gold-badge{width:2.75rem;height:2.75rem}
+.rs-node-num-mini{position:absolute;right:-0.2rem;bottom:-0.2rem;min-width:1.25rem;height:1.25rem;padding:0 0.24rem;
+  border-radius:999rem;background:#FFFDF7;border:0.1rem solid #E2A62E;color:#8E5910;
+  font-size:0.6rem;font-weight:var(--w-black);display:grid;place-items:center;line-height:1}
+
+/* 当前关：暖金呼吸 + 顶部小恐龙头像 */
+.rs-node.current{background:linear-gradient(180deg,#FFE27D,#FFB940);border-color:#fff;color:#6E4308;
+  box-shadow:0 0.32rem 0 #D68B1D,0 0 0 0.42rem rgba(255,204,77,.36),0 0.65rem 1.1rem rgba(160,100,18,.24);
+  animation:rs-node-bob 1.7s ease-in-out infinite}
+@keyframes rs-node-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-0.2rem) scale(1.06)}}
+
+/* 锁定关 */
+.rs-node.locked{background:#ECE6DA;border-color:#F8F4EB;color:#A59B88;box-shadow:0 0.22rem 0 #D4CCBC;cursor:default}
+.rs-node.locked .rs-node-num{font-size:0.95rem;opacity:.75}
+
+/* 最终 BOSS 关 */
+.rs-node.boss{width:4.375rem;height:4.375rem;border-width:0.25rem;
+  background:linear-gradient(180deg,#FFAD66,#F27438);color:#fff;
+  box-shadow:0 0.35rem 0 #C44F1C,0 0.65rem 1.15rem rgba(190,75,25,.28)}
+.rs-node.boss.locked{background:linear-gradient(180deg,#E6DCD0,#D8CCB9);color:#8E826E;
+  box-shadow:0 0.26rem 0 #BFB39F}
+.rs-node.boss.is-full{background:linear-gradient(180deg,#FFE87C,#FFBE3B);color:#8A4B06;
+  box-shadow:0 0.35rem 0 #C98617,0 0.65rem 1.15rem rgba(185,120,20,.28)}
+.rs-node-boss-ico{font-size:1.45rem;line-height:1}
+.rs-node-boss-tag{margin-top:0.1rem;font-size:0.625rem;font-weight:var(--w-black);letter-spacing:0.06rem;line-height:1}
+
+/* 小恐龙主角立在当前关上方 */
+.rs-dino-pin{position:absolute;bottom:calc(100% + 0.32rem);left:50%;transform:translateX(-50%);
+  width:2.75rem;height:2.75rem;border-radius:50%;background:#FFFDF7;border:0.16rem solid #fff;
+  box-shadow:0 0.25rem 0.6rem rgba(110,75,25,.24);overflow:hidden;pointer-events:none;
+  animation:rs-dino-float 1.8s ease-in-out infinite}
+.rs-dino-pin img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block}
+@keyframes rs-dino-float{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-0.28rem)}}
+
+/* 节点下方星级/状态小标签 */
+.rs-node-badge{position:absolute;top:calc(100% + 0.32rem);left:50%;transform:translateX(-50%);
+  padding:0.14rem 0.48rem;border-radius:999rem;white-space:nowrap;pointer-events:none;
+  background:rgba(255,253,247,.95);border:0.09375rem solid #E4D5B7;color:#7D633A;
+  font-size:0.65rem;font-weight:var(--w-black);line-height:1.25;box-shadow:0 0.12rem 0.3rem rgba(90,70,30,.12)}
+.rs-node-badge.full{background:#FFF6D6;border-color:#E7B64C;color:#A6650A}
+.rs-node-badge.cur{background:#FF9F38;border-color:#fff;color:#fff}
+.rs-node-badge.boss-lock{background:rgba(246,240,228,.92);color:#8E8068}
+
+.rs-foot-tip{margin-top:0.5rem;text-align:center;font-size:0.6875rem;font-weight:var(--w-bold);color:var(--muted)}
 
 /* ============================================================
    🎁 旅程进度条上的宝箱节点（30% / 60% / 100% 各一个）
@@ -254,28 +275,4 @@
 .dcc-count small{margin-top:0.125rem;font-size:0.5rem;font-weight:var(--w-bold);opacity:.85;line-height:1}
 .daily-challenge-card.is-empty .dcc-count{background:#C9BFAA;box-shadow:0 0.125rem 0 #B3A88F}
 
-/* ============================================================
-   浮空岛视觉：场景卡、地图节点、单元切换的立体质感
-   复用 base.css 的 --warm-shadow / --warm-edge / --pop-ease
-   ============================================================ */
 
-/* 50 关节点：立体贴纸 —— 顶面高光 + 加厚底面投影 + 果冻按压回弹（坐标不动） */
-.animal-route-map.has-map.zoo .zoo-step{
-  box-shadow:inset 0 0.18cqw 0 rgba(255,255,255,.6),
-    0 0.32cqw 0 rgba(150,115,70,.22),
-    0 0.5cqw 1cqw rgba(90,70,30,.18);
-  transition:transform .16s var(--pop-ease),box-shadow .12s ease;
-}
-.animal-route-map.has-map.zoo .zoo-step:not(.locked):not([disabled]):active{
-  transform:translate(-50%,-50%) scale(.86);
-  box-shadow:inset 0 0.1cqw 0 rgba(255,255,255,.5),
-    0 0.12cqw 0 rgba(150,115,70,.2),
-    0 0.25cqw 0.5cqw rgba(90,70,30,.15);
-}
-/* current 节点：暖金呼吸光升级，保留原 bob 动画 */
-.animal-route-map.has-map.zoo .zoo-step.current{
-  box-shadow:inset 0 0.18cqw 0 rgba(255,255,255,.7),
-    0 0.32cqw 0 rgba(200,140,40,.3),
-    0 0 0 0.55cqw rgba(255,201,77,.32),
-    0 0.5cqw 1cqw rgba(120,80,20,.2);
-}

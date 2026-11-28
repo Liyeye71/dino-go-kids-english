@@ -421,7 +421,7 @@ function achievementList() {
     { id: "level1", cat: "level", name: "第一声吼", desc: "完成 1 次闯关", goal: 1, value: levels, unit: "次", icon: (c) => I.flag(22, c) },
     { id: "level10", cat: "level", name: "闯关小能手", desc: "累计完成 10 次闯关", goal: 10, value: levels, unit: "次", icon: (c) => I.flag(22, c) },
     { id: "level30", cat: "level", name: "关卡达人", desc: "累计完成 30 次闯关", goal: 30, value: levels, unit: "次", icon: (c) => I.flag(22, c) },
-    { id: "three1", cat: "collect", name: "满星初体验", desc: "首次拿到 3 星", goal: 1, value: three, unit: "次", icon: (c) => star(22, "#FFE7A0", c) },
+    { id: "three1", cat: "collect", name: "满星初体验", desc: "首次拿到满分 5 星", goal: 1, value: three, unit: "次", icon: (c) => star(22, "#FFE7A0", c) },
     { id: "dex4", cat: "collect", name: "图鉴新星", desc: "收集 4 种恐龙形态", goal: 4, value: dex, unit: "种", icon: (c) => I.bag(22, c) },
     { id: "ultra", cat: "collect", name: "究极相逢", desc: "解锁究极体形态", goal: 1, value: ultra, unit: "", icon: (c) => I.crownMini(22, c) },
   ];

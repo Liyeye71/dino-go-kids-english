@@ -121,8 +121,9 @@ function screenMap() {
   /* 旅程进度跟随当前选中的主题岛：每个主题独立星星总数与进度，切换主题即切换 */
   const journeyThemeId = cur.themeId || (unitThemes.find(themeHasContent) || currentTheme()).id;
   const jProg = themeProgress(journeyThemeId);
-  const starTotal = themeStars(jProg);
-  const starMax = themeStarMax(journeyThemeId);
+  const jTotalLv = levelsPerTheme(journeyThemeId);
+  const starTotal = themeStars(jProg, jTotalLv);
+  const starMax = themeStarMax(journeyThemeId, jTotalLv);
   const journeyKey = activeProgressKey(journeyThemeId);
 
   const coverInner = `<img class="im-cover-full" src="${cur.cover}" alt="${cur.name}">${!cur.playable ? `<span class="im-cover-ribbon">${cur.mist}</span>` : ""}`;

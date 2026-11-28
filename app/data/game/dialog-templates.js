@@ -137,6 +137,21 @@
       "Where is the {word} in the classroom?",
       "The teacher needs the {word}. Which one is it?",
     ],
+    personWord: [
+      "Welcome to school! Look at the picture. Who is this?",
+      "In our classroom, who do you see?",
+      "Say hello! Who is in this school picture?",
+    ],
+    personYesNo: [
+      "At school, is this {aWrong}?",
+      "Look at the picture. Is this {aWrong}?",
+      "Your friend asks: is this {aWrong}?",
+    ],
+    personImage: [
+      "At school, which one is the {word}?",
+      "Say hello! Can you find the {word}?",
+      "Point to the {word} in our school, please.",
+    ],
   };
 
   /* 旅行/交通专属情景对话句式 */
@@ -160,6 +175,21 @@
       "Point to the {word} for our trip, please.",
       "Where is the {word}?",
       "Which picture shows the {word}?",
+    ],
+    personWord: [
+      "On our trip, we meet someone helpful! Who is this?",
+      "Look on the street! Who do you see?",
+      "Say hello! Who is helping everyone?",
+    ],
+    personYesNo: [
+      "Look on the street! Is this {aWrong}?",
+      "On our trip, is this {aWrong}?",
+      "Your friend asks: is this {aWrong}?",
+    ],
+    personImage: [
+      "On our trip, which one is the {word}?",
+      "Look on the street! Can you find the {word}?",
+      "Point to the {word}, please.",
     ],
   };
 
@@ -206,9 +236,12 @@
     const w = task;
     if (!w || !w.word) return null;
     const ASKS = asksFor(scope);
-    const others = (pool || []).filter(
+    const allOthers = (pool || []).filter(
       (x) => x && x.word && x.word !== w.word && x.category === w.category
     );
+    /* 人物词优先与人物词同组出干扰项，物品/交通词优先与非人物词同组 */
+    const sameGroup = allOthers.filter((x) => Boolean(x.isPerson) === Boolean(w.isPerson));
+    const others = sameGroup.length >= 2 ? sameGroup : allOthers;
     if (others.length < 2) return null;
 
     const two = shuffle(others).slice(0, 2);
@@ -222,8 +255,42 @@
     if (others.every((x) => x.img || x.animal)) modes.push("image");
     if (w.animal && food && altFoods.length >= 2) modes.push("eat", "foodImage");
     if (w.animal && food && altFoods.length >= 3) modes.push("eatYesNo");
+    /* 校园/旅行专属：按角色或用途线索问答（文字猜词 + 看描述选图） */
+    if (w.sceneClue && w.sceneClue.ask) {
+      modes.push("clueWord");
+      if (others.every((x) => x.img || x.emoji)) modes.push("clueImage");
+    }
 
     let mode = pick(modes);
+
+    if (mode === "clueWord") {
+      const words = shuffle([w, ...two].map((x) => x.word));
+      return {
+        mode: "word",
+        replyMode: "blank",
+        askImg: false,
+        ask: w.sceneClue.ask,
+        reply: w.sceneClue.reply || (w.isPerson ? "This is a ___." : `It's ${articleOf(w.word)} ___.`),
+        options: words.map((value) => ({ value, label: value })),
+        answerValue: w.word,
+        answerText: w.sceneClue.answer || (w.isPerson ? `This is ${withArticle(w.word)}.` : `It's ${withArticle(w.word)}.`),
+        answerZh: w.sceneClue.zh || "",
+      };
+    }
+
+    if (mode === "clueImage") {
+      return {
+        mode: "image",
+        replyMode: "blank",
+        askImg: false,
+        ask: w.sceneClue.ask,
+        reply: w.sceneClue.reply || (w.isPerson ? "This is the ___." : "It's the ___."),
+        options: shuffle([w, ...two].map(animalOption)),
+        answerValue: w.word,
+        answerText: w.sceneClue.answer || (w.isPerson ? `This is the ${w.word}.` : `It is the ${w.word}.`),
+        answerZh: w.sceneClue.zh || "",
+      };
+    }
 
     if (mode === "eat") {
       const [f1, f2] = shuffle(altFoods).slice(0, 2);
@@ -274,15 +341,19 @@
       const third = two[1].word;
       const askPlural = isPluralWord(wrong);
       const ansPlural = isPluralWord(w.word);
-      const askList = askPlural
-        ? (ASKS.yesnoPlural || ["Are these {wrong}?", "Look carefully. Are these {wrong}?"])
-        : (ASKS.yesno || DEFAULT_ASKS.yesno);
+      const askList = w.isPerson
+        ? (ASKS.personYesNo || ["Look at the picture. Is this {aWrong}?"])
+        : askPlural
+          ? (ASKS.yesnoPlural || ["Are these {wrong}?", "Look carefully. Are these {wrong}?"])
+          : (ASKS.yesno || DEFAULT_ASKS.yesno);
       const ask = pick(askList)
         .replace("{aWrong}", withArticle(wrong))
         .replace("{wrong}", wrong);
-      const yesOpt = askPlural ? "Yes, they are." : "Yes, it is.";
-      const noPrefix = askPlural ? "No, they aren't." : "No, it isn't.";
-      const stmt = (word) => (isPluralWord(word) ? `They are ${word}.` : `It is ${withArticle(word)}.`);
+      const yesOpt = w.isPerson ? "Yes, it is." : (askPlural ? "Yes, they are." : "Yes, it is.");
+      const noPrefix = w.isPerson ? "No, this isn't." : (askPlural ? "No, they aren't." : "No, it isn't.");
+      const stmt = (word) => (w.isPerson
+        ? `This is ${withArticle(word)}.`
+        : (isPluralWord(word) ? `They are ${word}.` : `It is ${withArticle(word)}.`));
       const correct = `${noPrefix} ${stmt(w.word)}`;
       return {
         mode: "sentence",
@@ -296,20 +367,27 @@
         ]),
         answerValue: correct,
         answerText: correct,
-        answerZh: ansPlural ? `不，它们不是。它们是${itemZh}。` : `不，它不是。它是${itemZh}。`,
+        answerZh: w.isPerson
+          ? `不，不是的。这位是${itemZh}。`
+          : (ansPlural ? `不，它们不是。它们是${itemZh}。` : `不，它不是。它是${itemZh}。`),
       };
     }
 
     if (mode === "image") {
+      const imgAsks = w.isPerson
+        ? (ASKS.personImage || ["Who is the {word}?", "Can you find the {word}?"])
+        : (ASKS.image || DEFAULT_ASKS.image);
       return {
         mode: "image",
         replyMode: "blank",
         askImg: false,
-        ask: pick(ASKS.image || DEFAULT_ASKS.image).replace("{word}", w.word),
-        reply: isPluralWord(w.word) ? "They are the ___." : "It's the ___.",
+        ask: pick(imgAsks).replace("{word}", w.word),
+        reply: w.isPerson ? "This is the ___." : (isPluralWord(w.word) ? "They are the ___." : "It's the ___."),
         options: shuffle([w, ...two].map(animalOption)),
         answerValue: w.word,
-        answerText: isPluralWord(w.word) ? `They are the ${w.word}.` : `It is the ${w.word}.`,
+        answerText: w.isPerson
+          ? `This is the ${w.word}.`
+          : (isPluralWord(w.word) ? `They are the ${w.word}.` : `It is the ${w.word}.`),
       };
     }
 
@@ -333,15 +411,18 @@
     const words = shuffle([w, ...two].map((x) => x.word));
     const plural = isPluralWord(w.word);
     const art = articleOf(w.word);
+    const askList = w.isPerson
+      ? (ASKS.personWord || ["Look at the picture. Who is this?"])
+      : (w.animal ? (ASKS.word || DEFAULT_ASKS.word) : (ASKS.wordGeneric || DEFAULT_ASKS.wordGeneric));
     return {
       mode: "word",
       replyMode: "blank",
       askImg: true,
-      ask: pick(w.animal ? (ASKS.word || DEFAULT_ASKS.word) : (ASKS.wordGeneric || DEFAULT_ASKS.wordGeneric)),
-      reply: plural ? "They are ___." : `It's ${art} ___.`,
+      ask: pick(askList),
+      reply: w.isPerson ? `This is ${art} ___.` : (plural ? "They are ___." : `It's ${art} ___.`),
       options: words.map((value) => ({ value, label: value })),
       answerValue: w.word,
-      answerText: plural ? `They are ${w.word}.` : `It's ${art} ${w.word}.`,
+      answerText: w.isPerson ? `This is ${art} ${w.word}.` : (plural ? `They are ${w.word}.` : `It's ${art} ${w.word}.`),
     };
   }
 

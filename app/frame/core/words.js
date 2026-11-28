@@ -153,17 +153,17 @@ function allThemeWords() {
   _allThemeWordsCache = out;
   return out;
 }
-/* 当前主题（多场景主题为当前场景）的关卡总数：动物乐园 50 关，其余主题 10 关 */
+/* 当前主题（多场景主题为当前场景）的关卡总数：动物乐园 20 关，其余主题 10 关 */
 function levelsPerTheme(id) {
   const theme = THEME_BY_ID.get(id) || currentTheme();
   const scene = sceneOf(theme, state && state.scene);
   return (scene && scene.levelCount) || (theme && theme.levelCount) || LEVELS_PER_THEME;
 }
-/* 主题星数上限：只有考核关（每 STAGE_SIZE 关）产出星星，每关最多 3 星 */
+/* 主题星数上限：每关 5 题，答对 1 题得 1 星，总上限 = 关卡数 × 5 */
 function themeStarMax(id, levelCount) {
-  const step = window.STAGE_SIZE || 5;
+  const perLevel = window.STARS_PER_LEVEL || 5;
   const total = levelCount != null ? levelCount : levelsPerTheme(id);
-  return Math.max(1, Math.floor(total / step)) * 3;
+  return Math.max(1, Number(total) || LEVELS_PER_THEME) * perLevel;
 }
 /* 统一初始化进度对象：{ level, stars, cleared } */
 function ensureProgress(key) {
@@ -191,12 +191,15 @@ function activeProgressKey(themeId) {
 function themeProgress(id) {
   return ensureProgress(activeProgressKey(id));
 }
-/* 旅程/宝箱进度只统计考核关（第 5/10/15… 关）的星星；启蒙模式普通关的星星只计入可消费余额 */
-function themeStars(p) {
-  return Object.entries(p.stars || {}).reduce(
-    (a, [lv, v]) => (isAssessmentLevel(lv) ? a + (Number(v) || 0) : a),
-    0
-  );
+/* 旅程/宝箱进度统计当前主题所有有效关卡（1..levelCount）的累计星星，每关上限 5 ★ */
+function themeStars(p, levelCount) {
+  const perLevel = window.STARS_PER_LEVEL || 5;
+  const maxLv = levelCount != null ? Number(levelCount) : 0;
+  return Object.entries((p && p.stars) || {}).reduce((a, [lv, v]) => {
+    const n = Number(lv) || 0;
+    if (n <= 0 || (maxLv > 0 && n > maxLv)) return a;
+    return a + Math.min(perLevel, Math.max(0, Number(v) || 0));
+  }, 0);
 }
 function totalLevelsDone() {
   return Object.values(state.progress || {}).reduce(

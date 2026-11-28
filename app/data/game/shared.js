@@ -29,20 +29,20 @@
     return Boolean(theme && theme.useWrongBank) || hasSceneRoute();
   }
 
-  /* 阶段划分：每 5 关为一组，第 5/10/15… 关为考核关（5 题，按答对题数发 1~3 星） */
+  /* 关卡与 BOSS 规则：每关固定 5 题（1 题 1 星，满星 5 ★）；仅每个主题最后一关为 BOSS 关 */
   const STAGE_SIZE = 5;
-  function isAssessmentLevel(level) {
-    const L = Number(level) || 0;
-    return L > 0 && L % STAGE_SIZE === 0;
+  const STARS_PER_LEVEL = 5;
+  function isFinalBossLevel(level, themeId, sceneId) {
+    const scene = activeScene(themeId, sceneId);
+    const total = (scene && scene.levelCount)
+      || (typeof levelsPerTheme === "function" ? levelsPerTheme(themeId) : 0);
+    return Boolean(total > 0 && Number(level) === total);
   }
-
-  /* 每 5 关的第 5 关为阶段 BOSS，最后一关为总 BOSS */
-  function isStageBossLevel(level) {
-    return hasSceneRoute() && isAssessmentLevel(level);
+  function isAssessmentLevel(level, themeId, sceneId) {
+    return isFinalBossLevel(level, themeId, sceneId);
   }
-  function isFinalBossLevel(level) {
-    const scene = activeScene();
-    return Boolean(scene && scene.levelCount && Number(level) === scene.levelCount);
+  function isStageBossLevel(level, themeId, sceneId) {
+    return hasSceneRoute(themeId, sceneId) && isFinalBossLevel(level, themeId, sceneId);
   }
 
   /* 根据主题配置拼接单词图片路径，避免业务代码硬编码 images/words/animal/... */
@@ -67,6 +67,7 @@
   window.isAnimalBossLevel = isStageBossLevel;
   window.isAnimalFinalBoss = isFinalBossLevel;
   window.STAGE_SIZE = STAGE_SIZE;
+  window.STARS_PER_LEVEL = STARS_PER_LEVEL;
   window.isAssessmentLevel = isAssessmentLevel;
 
   /* 启蒙模式（3 岁）：全局唯一判定，供出题引擎、答题页与地图页共用 */

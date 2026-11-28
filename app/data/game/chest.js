@@ -74,7 +74,7 @@
       /* 只接受该主题配置里的里程碑，防止无效入口 */
       if (milestonesFor(starMax).indexOf(threshold) < 0) return { status: "done", need: 0 };
       const key = activeProgressKey(tid);
-      const starTotal = themeStars(themeProgress(tid));
+      const starTotal = themeStars(themeProgress(tid), levelsPerTheme(tid));
       const claimed = s.chests.claimed[key] || (s.chests.claimed[key] = []);
       if (claimed.indexOf(threshold) >= 0) return { status: "done", need: 0 };
       if (starTotal < threshold) return { status: "locked", need: threshold - starTotal };
@@ -104,20 +104,30 @@
       return _state().chests.unlocked || 0;
     },
 
-    /* 通关总 BOSS 关（第 50 关）：额外 2 个宝箱 + 首次全通关标记 allCleared */
-    rewardBossClear() {
+    /* 通关主题最终 BOSS 关：每个主题首次通关各奖励 2 个额外宝箱 */
+    rewardBossClear(themeId) {
       const s = _state();
       ensureChests();
+      const tid = themeId || (s && s.theme) || "animal";
+      if (!s.bossCleared || typeof s.bossCleared !== "object") s.bossCleared = {};
       s.chests.unlocked += 2;
-      /* allCleared 只记首次动物园全通关 */
-      if (!s.allCleared) s.allCleared = true;
+      s.bossCleared[tid] = true;
+      if (tid === "animal" && !s.allCleared) s.allCleared = true;
       save();
       return 2;
     },
 
-    /* 只读：是否首次全通关 */
+    /* 只读：指定主题是否已首次通关最终 BOSS */
+    isBossCleared(themeId) {
+      const s = _state();
+      const tid = themeId || (s && s.theme) || "animal";
+      if (s.bossCleared && s.bossCleared[tid]) return true;
+      return tid === "animal" && Boolean(s.allCleared);
+    },
+
+    /* 兼容旧接口 */
     isAllCleared() {
-      return Boolean(_state().allCleared);
+      return this.isBossCleared();
     },
   };
 

@@ -203,23 +203,29 @@ const ACTIONS = {
     const themeId = el.dataset.theme || state.theme;
     const sceneId = el.dataset.scene || state.scene;
     const prog = sceneProgress(themeId, sceneId);
+    const maxLv = levelsPerTheme(themeId);
+    const curLevel = Math.min(maxLv, Math.max(1, prog.level || 1));
     const cleared = Boolean(prog.cleared && prog.cleared[level]);
     const best = (prog.stars && prog.stars[level]) || 0;
-    if (cleared && best >= 3) {
+    const fullStar = window.STARS_PER_LEVEL || 5;
+    if (cleared && best >= fullStar) {
       toast("这一关已经满星啦");
       return;
     }
-    if (level > prog.level) {
-      toast(`先完成第 ${prog.level} 关，才能解锁这一关`);
+    if (level > curLevel) {
+      toast(`先完成第 ${curLevel} 关，才能解锁这一关`);
       return;
     }
     sfx("tap");
     closeOverlay();
-    startQuiz(level, { replay: cleared || level < prog.level });
+    startQuiz(level, { replay: cleared || level < curLevel });
   },
-  "route-zoom-in"() { sfx("tap"); if (window.RouteSheetView) RouteSheetView.zoomIn(); },
-  "route-zoom-out"() { sfx("tap"); if (window.RouteSheetView) RouteSheetView.zoomOut(); },
-  "route-zoom-reset"() { sfx("tap"); if (window.RouteSheetView) RouteSheetView.resetZoom(); },
+  "route-zone"(el) {
+    sfx("tap");
+    if (window.RouteSheetView && RouteSheetView.focusLevel) {
+      RouteSheetView.focusLevel(Number(el.dataset.from) || 1, true);
+    }
+  },
   "chest-claim"(el) {
     /* 🎁 旅程进度条上的里程碑宝箱：开箱即送 1 次免费转盘；按按钮上的主题领取对应进度 */
     const res = ChestManager.claimJourney(Number(el.dataset.threshold) || 0, el.dataset.theme);

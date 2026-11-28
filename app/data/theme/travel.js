@@ -51,36 +51,47 @@ const TRAVEL_ACTION_WORDS = [
   img: `images/words/action/travel-${w.word}.webp`,
 }));
 
-const TRAVEL_WORDS = [...TRAVEL_TRANSPORT_WORDS, ...TRAVEL_GEAR_WORDS, ...TRAVEL_ACTION_WORDS];
+/* 旅途人物词表（引用 library.js 已有语音，与警车/救护车/交通工具呼应）：插画位于 images/words/people/ */
+const TRAVEL_PEOPLE_WORDS = buildThemeWordList([
+  ["driver", "司机", "/ˈdraɪvə(r)/", "The driver is careful.", "🚗"],
+  ["policeman", "警察", "/pəˈliːsmən/", "The policeman helps people.", "👮"],
+  ["doctor", "医生", "/ˈdɒktə(r)/", "The doctor helps sick people.", "👨‍⚕️"],
+  ["nurse", "护士", "/nɜːs/", "The nurse is gentle.", "👩‍⚕️"],
+], "people").map((w) => ({
+  ...w,
+  isPerson: true,
+  picHint: "猜猜这是谁",
+  picPrompt: "Who is this?",
+}));
 
-/* 路线坐标：travel-journey-map.webp 上 1~20 号圆形石阶中心（百分比，与 tools/generate-travel-map.mjs 同步） */
-const TRAVEL_JOURNEY_NODES = [
-  { x: 14, y: 85 }, /* 1 */
-  { x: 29, y: 87 }, /* 2 */
-  { x: 45, y: 83 }, /* 3 */
-  { x: 61, y: 86 }, /* 4 */
-  { x: 77, y: 82 }, /* 5 BOSS */
-  { x: 85, y: 67 }, /* 6 */
-  { x: 71, y: 60 }, /* 7 */
-  { x: 54, y: 63 }, /* 8 */
-  { x: 38, y: 59 }, /* 9 */
-  { x: 22, y: 61 }, /* 10 BOSS */
-  { x: 15, y: 45 }, /* 11 */
-  { x: 28, y: 37 }, /* 12 */
-  { x: 45, y: 40 }, /* 13 */
-  { x: 62, y: 36 }, /* 14 */
-  { x: 78, y: 39 }, /* 15 BOSS */
-  { x: 85, y: 24 }, /* 16 */
-  { x: 70, y: 17 }, /* 17 */
-  { x: 53, y: 19 }, /* 18 */
-  { x: 36, y: 16 }, /* 19 */
-  { x: 20, y: 18 }, /* 20 总 BOSS */
-];
+/* 旅途情景线索库：丰富「去旅行」情景对话（职业角色联动 + 交通工具与装备用途问答） */
+const TRAVEL_SCENE_CLUES = {
+  driver: { ask: "Who drives the bus carefully on the road?", reply: "It's the ___.", answer: "It's the driver.", zh: "在路上认真开车的是司机。" },
+  policeman: { ask: "Who drives the police car and keeps the street safe?", reply: "It's the ___.", answer: "It's the policeman.", zh: "开警车保护街道安全的是警察。" },
+  doctor: { ask: "Who helps sick people get better?", reply: "It's the ___.", answer: "It's the doctor.", zh: "帮助病人康复的是医生。" },
+  nurse: { ask: "Who is gentle and takes care of sick people with the doctor?", reply: "It's the ___.", answer: "It's the nurse.", zh: "温柔照顾病人的是护士。" },
+  airplane: { ask: "Which vehicle flies high in the sky?", reply: "It's an ___.", answer: "It's an airplane.", zh: "在天空高高飞翔的是飞机。" },
+  rocket: { ask: "Which vehicle flies all the way into space?", reply: "It's a ___.", answer: "It's a rocket.", zh: "飞向太空的是火箭。" },
+  boat: { ask: "Which vehicle sails on the lake or sea?", reply: "It's a ___.", answer: "It's a boat.", zh: "在水面上航行的是小船。" },
+  train: { ask: "Which long vehicle runs on the railway track?", reply: "It's a ___.", answer: "It's a train.", zh: "在铁轨上行驶的是火车。" },
+  "bullet train": { ask: "Which super fast train takes us to another city?", reply: "It's a ___.", answer: "It's a bullet train.", zh: "飞快带我们去别的城市的是高铁。" },
+  "fire truck": { ask: "Which red truck has a ladder and puts out fires?", reply: "It's a ___.", answer: "It's a fire truck.", zh: "带梯子去灭火的是消防车。" },
+  ambulance: { ask: "Which vehicle helps the doctor carry sick people?", reply: "It's an ___.", answer: "It's an ambulance.", zh: "帮医生护送病人的是救护车。" },
+  "police car": { ask: "Which car does the policeman drive on the street?", reply: "It's a ___.", answer: "It's a police car.", zh: "警察在街上开的是警车。" },
+  "school bus": { ask: "Which yellow bus takes students to school?", reply: "It's a ___.", answer: "It's a school bus.", zh: "接送学生上学的是校车。" },
+  camera: { ask: "What travel gear do we use to take happy photos?", reply: "It's a ___.", answer: "It's a camera.", zh: "旅行时拍照片用的是相机。" },
+  map: { ask: "What do we look at to find the right way?", reply: "It's a ___.", answer: "It's a map.", zh: "找路时要看地图。" },
+  suitcase: { ask: "Where do we pack our clothes before a trip?", reply: "In a ___.", answer: "In a suitcase.", zh: "出发前把衣服装进行李箱。" },
+};
 
-const TRAVEL_JOURNEY_LEVELS = TRAVEL_JOURNEY_NODES.map((node, i) => ({
+const TRAVEL_WORDS = [...TRAVEL_TRANSPORT_WORDS, ...TRAVEL_GEAR_WORDS, ...TRAVEL_PEOPLE_WORDS, ...TRAVEL_ACTION_WORDS].map((w) => (
+  TRAVEL_SCENE_CLUES[w.word] ? { ...w, sceneClue: TRAVEL_SCENE_CLUES[w.word] } : w
+));
+
+/* 关卡列表：10 关（可随词库扩充），横向绘本长卷路线图 */
+const TRAVEL_JOURNEY_LEVEL_COUNT = 10;
+const TRAVEL_JOURNEY_LEVELS = Array.from({ length: TRAVEL_JOURNEY_LEVEL_COUNT }, (_, i) => ({
   level: i + 1,
-  x: node.x,
-  y: node.y,
 }));
 
 const TRAVEL_SCENES = [
@@ -88,17 +99,29 @@ const TRAVEL_SCENES = [
     id: "journey",
     name: "去旅行",
     emoji: "✈️",
-    mapImage: "./images/background/travel-journey-map.webp",
-    mapRatio: "1505/1045",
-    sheetClass: "zoo-route-sheet",
-    mapClass: "zoo",
     levelCount: TRAVEL_JOURNEY_LEVELS.length,
     levels: TRAVEL_JOURNEY_LEVELS,
+    routeTheme: {
+      style: "travel",
+      skyTop: "#DCF1FF",
+      skyBottom: "#F4FAFF",
+      hillFar: "#CBE5DD",
+      hillNear: "#A8D2C6",
+      ground: "#D6ECE4",
+      roadFill: "#F2F5F8",
+      roadStroke: "#8EA5BA",
+      roadDash: "#B5C5D4",
+      accent: "#4A8CC7",
+      zones: [
+        { name: "公路启程", emoji: "🚗", from: 1, to: 5, deco: ["car", "bus", "bicycle", "train"] },
+        { name: "海空漫游", emoji: "✈️", from: 6, to: 10, deco: ["boat", "airplane", "helicopter", "rocket"] },
+      ],
+    },
     words: TRAVEL_WORDS,
   },
 ];
 
-/* 已开放：19 个交通工具词 + 20 关自定义旅行路线图 */
+/* 已开放：32 个交通/旅行与动作词 + 10 关横向绘本路线图 */
 defineDinoTheme({
   id: "travel",
   name: "去旅行",

@@ -42,24 +42,17 @@
   function finishQuiz() {
     if (!quiz) return;
     if (quiz.mode === "daily") { finishDailyQuiz(); return; }
-    /* 每 5 关一个循环：
-       前 4 关基础练习：3 题；第 5/10/15… 关考核关：5 题
-       星级只按答对题数计算，不作为是否过关的门槛 */
-    const assessment = isAssessmentLevel(quiz.level);
-    const total = quizSize(quiz.level);
+    /* 所有关卡统一 5 道题，答对 1 题奖励 1 颗星（满分 5 ★）；仅最后一关为 BOSS 关 */
+    const assessment = isFinalBossLevel(quiz.level);
+    const total = quiz.order.length || quizSize(quiz.level);
     const correct = Math.min(quiz.correct, total);
     const accuracy = correct / total;
     const enlighten = Boolean(state.enlighten);
-    /* 每关都按答对题数发 1~3 星：普通关 3 题答对 1/2/3 → 1/2/3 星；
-       考核关 5 题答对 3/4/5 → 1/2/3 星 */
-    const stars = assessment
-      ? (correct >= 5 ? 3 : correct >= 4 ? 2 : correct >= 3 ? 1 : 0)
-      : (correct >= 3 ? 3 : correct >= 2 ? 2 : correct >= 1 ? 1 : 0);
+    const stars = correct;
     const prog = themeProgress();
     const completedLevel = quiz.level;
-    const prevBest = prog.stars[completedLevel] || 0;
+    const prevBest = Math.min(total, prog.stars[completedLevel] || 0);
     const best = Math.max(prevBest, stars);
-    /* 基础关不产出星星；考核关按最高星结算 */
     const bestGain = Math.max(0, best - prevBest);
     /* 已通关判定：末关通过后 prog.level 不再增长，靠 cleared 标记区分首通与重玩 */
     const alreadyCleared = Boolean(prog.cleared && prog.cleared[completedLevel]);
@@ -77,8 +70,8 @@
     /* 单词数由解锁列表决定，同一单词答对多次不会重复计数 */
     state.words = Array.isArray(state.unlocked) ? state.unlocked.length : 0;
     const newUnlocked = [...new Set(quiz.newWords || [])];
-    /* 三星收藏只在首次拿到 3 星时 +1，重玩补到满星同样计入 */
-    if (stars === 3 && prevBest < 3) state.threeStars += 1;
+    /* 满星收藏只在首次拿到满星（5 ★）时 +1，重玩补到满星同样计入 */
+    if (stars >= total && prevBest < total) state.threeStars += 1;
     state.tasks.level = true;
     /* 学习日志记录本次实际获得的星星，重玩不虚增 */
     recordLevel(starGain);
@@ -89,7 +82,7 @@
       replay: isReplay,
       prevBest,
       best,
-      correct: quiz.correct,
+      correct,
       total,
       assessment,
       accuracy: Math.round(accuracy * 100),
@@ -105,13 +98,14 @@
     };
     quiz = null;
     save();
-    sfx(stars === 3 ? "win" : "coin");
+    sfx(stars >= total ? "win" : "coin");
 
-    /* 🔥 总 BOSS 关通关额外奖励：仅首次全通关发放 */
+    /* 🔥 主题最终 BOSS 关通关额外奖励：每个主题首次通关各发放 2 个神秘宝箱 */
+    const tid = state.theme;
     if (isFinalBossLevel(completedLevel) && window.ChestManager) {
       lastResult.bossClear = true;
-      if (!ChestManager.isAllCleared()) lastResult.bossChests = ChestManager.rewardBossClear();
-      lastResult.allCleared = ChestManager.isAllCleared();
+      if (!ChestManager.isBossCleared(tid)) lastResult.bossChests = ChestManager.rewardBossClear(tid);
+      lastResult.allCleared = ChestManager.isBossCleared(tid);
     }
 
     go("result", { replace: true });
@@ -224,25 +218,29 @@
 
     /* 关卡进度与按钮逻辑：完成结算即可进入下一关 */
     const progNow = themeProgress();
-    const nextLevel = Math.min(progNow.level, r.level + 1);
-    const nextCleared = nextLevel < progNow.level || Boolean(progNow.cleared && progNow.cleared[nextLevel]);
-    const canNext = !nextCleared;
-    const canReplay = r.best < 3;
+    const maxLv = levelsPerTheme();
+    const curLevel = Math.min(maxLv, progNow.level || 1);
+    const nextLevel = Math.min(maxLv, Math.min(curLevel, r.level + 1));
+    const nextCleared = nextLevel < curLevel || Boolean(progNow.cleared && progNow.cleared[nextLevel]);
+    const canNext = r.level < maxLv && !nextCleared;
+    const canReplay = r.best < r.total;
 
     /* 顶部主标题 */
     const titleText = r.bossClear
       ? `BOSS · 全部通关!`
       : `LEVEL ${String(r.level).padStart(2, "0")} · ${r.replay ? "复习完成" : "闯关完成"}`;
 
-    /* 弧形三颗大星 */
-    const starRow = [0, 1, 2].map((i) =>
-      star(
-        i === 1 ? 74 : 58,
-        i < r.best ? "#FFC94A" : "#EFE4CE",
-        i < r.best ? "#E09A2B" : "#D6C5A7",
-        i < r.best ? 1 : 0.65
-      )
-    ).join("");
+    /* 统一星星老虎机特效：「★ * 数量」，进入页面滚动落定（答对 1 题 = 1 ★） */
+    const slotLen = 31;
+    const slotReel = Array.from({ length: slotLen - 1 }, (_, i) => `<i>${(i + 1) % 10}</i>`).join("") + `<i>${r.stars}</i>`;
+    const slotEnd = -((slotLen - 1) * 1.35);
+    const starSlotHtml = `<div class="dv2-slot" role="img" aria-label="答对 ${r.correct} 题，获得 ${r.stars} 颗星星">
+      <span class="dv2-slot-emoji" aria-hidden="true">${star(24)}</span>
+      <span class="dv2-slot-times" aria-hidden="true">*</span>
+      <span class="dv2-slot-window" aria-hidden="true">
+        <span class="dv2-slot-reel" style="--dv2-slot-end:${slotEnd}em">${slotReel}</span>
+      </span>
+    </div>`;
 
     /* 本关可点读无框动物圆标（最多展示 3 个，点击直接触发全局 speak-word 朗读） */
     const rawWords = r.wordList && r.wordList.length
@@ -285,8 +283,8 @@
 
     <header class="rs2-hero">
       <h1 class="rs2-title${r.bossClear ? " is-boss" : ""}">${titleText}</h1>
-      ${r.bossClear && r.bossChests ? `<div class="rs2-sub">🎁 额外获得 ${r.bossChests} 个神秘宝箱</div>` : ""}
-      <div class="rs2-stars">${starRow}</div>
+      <div class="rs2-sub">${r.bossClear && r.bossChests ? `🎁 额外获得 ${r.bossChests} 个神秘宝箱 · ` : ""}答对 ${r.correct}/${r.total}</div>
+      ${starSlotHtml}
       <div class="rs2-dino">${dino(state.stage)}</div>
     </header>
 
