@@ -41,9 +41,6 @@
     return "action";
   }
 
-  /* 四维词库标签 */
-  const CATEGORIES = ["noun", "verb", "part", "adj"];
-
   /* 题型规则
      basic    = 保底基础认知题（看图 / 听音）
      advanced = 互动进阶题（动作） */
@@ -119,8 +116,8 @@
   /* 组卷策略：
      - 每关固定 5 道题
      - 最终 BOSS 关（最后一关）：普通模式 5 道纯情景对话；启蒙模式降级为 5 道基础题
-     - 后 50% 普通关（如 20 关的第 11~19 关、10 关的第 6~9 关）：前 4 道基础/动作题 + 第 5 道为情景对话（启蒙模式跳过对话）
-     - 前 50% 普通关（如第 1~10 关 / 第 1~5 关）：5 道基础/动作题，不出情景对话 */
+     - 后 50% 普通关（如 16 关的第 9~15 关、10 关的第 6~9 关）：前 4 道基础/动作题 + 第 5 道为情景对话（启蒙模式跳过对话）
+     - 前 50% 普通关（如第 1~8 关 / 第 1~5 关）：5 道基础/动作题，不出情景对话 */
   function buildSession(level, pool, sceneId, familiarSet, targetPool, totalLevels) {
     const size = quizSize(level);
     const total = Number(totalLevels) || (typeof levelsPerTheme === "function" ? levelsPerTheme() : 10);
@@ -513,7 +510,7 @@
                 <p class="ref-hint">点单词听一听，${q.picHint || (currentTheme() && currentTheme().picHint) || "猜猜这是什么动物"}</p>
                 <div class="options ref-pic-options">${options(q.options)}</div>
               </div>`,
-      btn: choiceButton("选一个答案"),
+      btn: choiceButton(),
     };
   }
 
@@ -808,7 +805,7 @@
                   <div class="ref-dialog-person person--player"><img class="ref-dialog-dino" src="${dinoArtSrc(state.stage, state.ultraSkin)}" alt=""></div></div>
               </div>
               ${optionHtml}`,
-      btn: choiceButton("选一个答案"),
+      btn: choiceButton(),
     };
   }
 
@@ -920,17 +917,24 @@
     const foods = q.foods.map((f) => {
       const id = f.id || f.word;
       const art = f.img ? artWithImage(f.img, "ref-food-img", f.emoji || "🍎") : (f.emoji || artOf(id)());
+      let mark = "";
+      if (revealed) {
+        if (id === q.correctFood) mark = `<span class="mark">${I.check(11)}</span>`;
+        else if (quiz.selected === id) mark = `<span class="mark bad">${I.close(12, "#fff")}</span>`;
+      } else if (quiz.selected === id) {
+        mark = `<span class="mark radio"><i></i></span>`;
+      }
       /* 所有模式均使用纯图片选项，不显示英文名 */
-      return `<button type="button" class="fd-food ${revealed && id === q.correctFood ? "correct" : ""} ${quiz.selected === id ? "selected" : ""}"
-              data-action="fd-pick" data-drag="food" data-food="${id}"><span class="ref-food-art">${art}</span></button>`;
+      return `<button type="button" class="fd-food ${revealed && id === q.correctFood ? "correct" : ""} ${revealed && quiz.selected === id && id !== q.correctFood ? "wrong" : ""} ${!revealed && quiz.selected === id ? "selected" : ""}"
+              data-action="fd-pick" data-food="${id}"><span class="ref-food-art">${art}</span>${mark}</button>`;
     }).join("");
     const body = `
             <div class="fd-wrap ref-feed-wrap">
-              <div class="fd-animal ref-feed-animal" data-feed-drop>
+              <div class="fd-animal ref-feed-animal">
                 <div class="fd-art">${artWithImage(q.img, "fd-animal-img", artOf(q.word)())}</div>
                 ${revealed ? "" : `<span class="feed-hungry-badge" aria-hidden="true">💭</span>`}
               </div>
-              <p class="ref-hint">${q.zh} 爱吃什么？拖到嘴边或点选食物</p>
+              <p class="ref-hint">${q.zh} 爱吃什么？点选食物喂给它</p>
               <div class="fd-foods">${foods}</div>
             </div>`;
     return { body, btn: revealed ? quizNextButton() : "" };
@@ -1136,7 +1140,7 @@
         },
         onCorrectFx: playDialogReply,
       },
-      /* 🍎 动物喂食 Feed the Animal（emoji 拖拽 + 选卡） */
+      /* 🍎 动物喂食 Feed the Animal（点选食物 + 确认喂食） */
       feed_animal: {
         label: "动物喂食",
         title: "给动物喂它爱吃的食物！",
@@ -1160,7 +1164,6 @@
             : [this.prompt];
         },
         getFeedbackOpts: (q) => ({ okSfx: "excellent", wrongSfx: "wrong", speakOnOk: (q && q.correctFood) || "" }),
-        onMount: (root, q, view) => { if (view && view.setupDragging) view.setupDragging(root); },
         settleDelay: 720,
         onCorrectFx: playFeedChew,
         wrongSettleDelay: 600,
@@ -1259,7 +1262,6 @@
 
   window.DynamicEngine = {
     GAME_RULES,
-    CATEGORIES,
     NORMAL_MIX,
     quizSize,
     /* 题型实现（唯一来源，主题注册时取用） */
@@ -1268,11 +1270,5 @@
     defaultLevelGames,
     buildTasks,
     buildDailyTasks,
-
-    /* level 为全局 1~50 关卡号；pool 为当前场景词池 */
-    generateSession(sceneWords, stopWords, sceneId, level) {
-      const pool = sceneWords && sceneWords.length ? sceneWords : (stopWords || themeWords());
-      return buildSession(level, pool, sceneId || state.scene || "zoo");
-    },
   };
 })();

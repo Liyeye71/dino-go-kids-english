@@ -32,6 +32,18 @@ function loadState() {
       if (!progress["animal:zoo"]) progress["animal:zoo"] = progress.animal;
       delete progress.animal;
     }
+    /* 若主题关卡数下调，将旧存档中超出新上限的当前关卡号钳位到合法范围 */
+    Object.entries(progress).forEach(([key, p]) => {
+      if (!p || typeof p !== "object") return;
+      const [tid, sid] = key.split(":");
+      const theme = THEME_BY_ID.get(tid);
+      if (!theme) return;
+      const scene = sid && Array.isArray(theme.scenes)
+        ? theme.scenes.find((sc) => sc.id === sid)
+        : (Array.isArray(theme.scenes) ? theme.scenes[0] : null);
+      const maxLv = (scene && scene.levelCount) || theme.levelCount || LEVELS_PER_THEME;
+      if (Number(p.level) > maxLv) p.level = maxLv;
+    });
     const unlocked = Array.isArray(parsed.unlocked) ? parsed.unlocked : [];
     const next = {
       ...initialState(),

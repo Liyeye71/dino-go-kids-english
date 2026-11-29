@@ -179,6 +179,40 @@ function anaVoiceUrl(text) {
   return slug && files.has(slug) ? `data/sounds/voice/ana/${slug}.mp3` : "";
 }
 
+/* 进题预加载语音 Blob URL 缓存（保留 <audio> 播放以兼容 iOS 静音键与 preservesPitch 保调） */
+const VOICE_CACHE_LIMIT = 40;
+const voiceBlobCache = new Map();
+const voiceInFlight = new Set();
+
+function preloadVoice(texts) {
+  if (state.voice === "standard") return;
+  if (typeof fetch !== "function" || typeof URL === "undefined" || typeof URL.createObjectURL !== "function") return;
+  if (typeof location !== "undefined" && location.protocol === "file:") return;
+  const list = Array.isArray(texts) ? texts : [texts];
+  for (const raw of list) {
+    const url = anaVoiceUrl(raw);
+    if (!url || voiceBlobCache.has(url) || voiceInFlight.has(url)) continue;
+    voiceInFlight.add(url);
+    fetch(url)
+      .then((res) => (res && res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (!blob) return;
+        const blobUrl = URL.createObjectURL(blob);
+        if (voiceBlobCache.size >= VOICE_CACHE_LIMIT) {
+          const oldestKey = voiceBlobCache.keys().next().value;
+          const oldestUrl = voiceBlobCache.get(oldestKey);
+          voiceBlobCache.delete(oldestKey);
+          if (!activeAudio || activeAudio.src !== oldestUrl) {
+            try { URL.revokeObjectURL(oldestUrl); } catch (e) { /* ignore */ }
+          }
+        }
+        voiceBlobCache.set(url, blobUrl);
+      })
+      .catch(() => { /* 预加载失败静默忽略，播放时自动回退原 URL */ })
+      .finally(() => { voiceInFlight.delete(url); });
+  }
+}
+
 /* 触发音色列表异步加载（Chrome 首次 getVoices 为空，voiceschanged 后可用） */
 if ("speechSynthesis" in window) {
   try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => {}; } catch (e) { /* ignore */ }
@@ -285,8 +319,14 @@ function speak(text) {
         audio.onended = null;
         audio.onerror = null;
         audio.onloadedmetadata = applyRate;
+        let playSrc = url;
+        if (voiceBlobCache.has(url)) {
+          playSrc = voiceBlobCache.get(url);
+          voiceBlobCache.delete(url);
+          voiceBlobCache.set(url, playSrc);
+        }
         audio.pause();
-        audio.src = url;
+        audio.src = playSrc;
         applyRate();
         activeAudio = audio;
         let settled = false;

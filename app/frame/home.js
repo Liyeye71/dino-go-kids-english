@@ -108,7 +108,7 @@ function tasksData(lv, streak) {
   return [
     { done: !!state.tasks.level, color: "orange", icon: I.flag, title: "完成 1 次闯关", sub: state.tasks.level ? "今日目标已达成" : "还差 1 次，约 3 分钟", reward: "+60 成长值" },
     { done: lv >= 1, color: "blue", icon: I.book, title: "学会 5 个新单词", sub: `已掌握 ${Math.min(5, lv * 5)} / 5 个`, reward: "+40 成长值" },
-    { done: streak >= 7, color: "coral", icon: I.flame, title: "连续学习 7 天", sub: streak ? `已连续 ${streak} 天` : "今天开始计数", reward: "+20 星星" },
+    { done: streak >= 3, color: "coral", icon: I.flame, title: "连续学习 3 天", sub: streak ? `已连续 ${streak} 天` : "今天开始计数", reward: "+10 星星" },
   ];
 }
 

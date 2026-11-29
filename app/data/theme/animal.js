@@ -1,14 +1,14 @@
 /* ============================================================
    DinoGo · 恐龙英语 — 动物乐园：主题词表、地图与玩法配置
-   神奇动物园：20 关（可随词库扩充），横向绘本长卷路线图
+   神奇动物园：16 关（可随词库扩充），横向绘本长卷路线图
    题库共 127 词（仅神奇动物园）：核心动物名词 59 + 动作动词 49 + 身体部位 19
-   每关 5 道题；第 11~19 关末题为情景对话；第 20 关为最终 BOSS（5 道纯情景对话）
+   每关 5 道题；第 9~15 关末题为情景对话；第 16 关为最终 BOSS（5 道纯情景对话）
    闯关只使用当前场景的 words，并按关卡比例自动分阶解锁 Tier 1/2/3
    ============================================================ */
 
-const ANIMAL_ZOO_LEVEL_COUNT = 20;
+const ANIMAL_ZOO_LEVEL_COUNT = 16;
 
-/* 关卡编号 1~50，按固定顺序连续排列 */
+/* 关卡编号 1~16，按固定顺序连续排列 */
 /* ============================================================
    动物乐园题库（127 词，仅神奇动物园）
    1. 核心动物名词 59 个（含 16 个海洋/极地动物）：看图选词 / 听音戳泡泡 / 动物喂食
@@ -289,9 +289,9 @@ const ANIMAL_SCENES = [
       roadDash: "#D8B982",
       accent: "#4F9E62",
       zones: [
-        { name: "萌宠草地", emoji: "🌿", from: 1, to: 7, deco: ["lion", "panda", "rabbit", "giraffe"] },
-        { name: "热带密林", emoji: "🌴", from: 8, to: 14, deco: ["elephant", "monkey", "parrot", "tiger"] },
-        { name: "极地海洋", emoji: "🌊", from: 15, to: 20, deco: ["penguin", "dolphin", "whale", "polar bear"] },
+        { name: "萌宠草地", emoji: "🌿", from: 1, to: 6, deco: ["lion", "panda", "rabbit", "giraffe"] },
+        { name: "热带密林", emoji: "🌴", from: 7, to: 11, deco: ["elephant", "monkey", "parrot", "tiger"] },
+        { name: "极地海洋", emoji: "🌊", from: 12, to: 16, deco: ["penguin", "dolphin", "whale", "polar bear"] },
       ],
     },
     words: ANIMAL_ZOO_WORDS,

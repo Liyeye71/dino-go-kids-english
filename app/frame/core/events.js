@@ -8,18 +8,20 @@ function renderAndResetScroll() {
   const sc = $(".scroll");
   if (sc) sc.scrollTop = 0;
 }
-/* 喇叭按钮点击抖动反馈（支持连续点击立即重放） */
+/* 喇叭按钮点击抖动反馈（支持连续点击立即重放；用 rAF 避免长列表同步回流卡顿） */
 function shakeBtn(el) {
   if (!el) return;
   if (el._shakeTimer) clearTimeout(el._shakeTimer);
+  if (el._shakeRaf) cancelAnimationFrame(el._shakeRaf);
   el.classList.remove("is-shaking");
-  /* 强制 reflow 让动画可重放 */
-  void el.offsetWidth;
-  el.classList.add("is-shaking");
-  el._shakeTimer = setTimeout(() => {
-    el.classList.remove("is-shaking");
-    el._shakeTimer = null;
-  }, 600);
+  el._shakeRaf = requestAnimationFrame(() => {
+    el._shakeRaf = 0;
+    el.classList.add("is-shaking");
+    el._shakeTimer = setTimeout(() => {
+      el.classList.remove("is-shaking");
+      el._shakeTimer = null;
+    }, 600);
+  });
 }
 
 /* 家长角长按 + 浮空岛左右滑动 + 营地脚印彩蛋：合并为统一 pointer 监听 */
@@ -37,6 +39,13 @@ function clearParentGate() {
 document.addEventListener("pointerdown", (e) => {
   const target = e.target;
   if (!target || !target.closest) return;
+
+  /* 0. 词汇/朗读按钮按下瞬间提前预拉取该词语音，抢跑 click 前的 ~100ms 窗口 */
+  const speakEl = target.closest('[data-action="speak-word"], [data-action="speak-text"]');
+  if (speakEl && typeof preloadVoice === "function") {
+    const txt = speakEl.dataset.word || speakEl.dataset.text;
+    if (txt) preloadVoice(txt);
+  }
 
   /* 1. 家长角：右上角钥匙需长按 1.5 秒才进入，避免幼儿误触 */
   const gate = target.closest('[data-action="parent-gate"]');
@@ -165,7 +174,6 @@ const ACTIONS = {
   },
   "buy-ultra"(el) { openBuyUltra(el.dataset.id || el.dataset.skin); },
   "confirm-ultra"() { confirmBuyUltra(); },
-  "locked-ultra"() { toast(`成长值达到 ${ULTRA_MIN} 后，用 ${ULTRA_PRICE} 星星兑换究极体`); },
   "open-ultra-dex"() {
     collectTab = "dex";
     dexFilter = "ultra";
@@ -196,7 +204,6 @@ const ACTIONS = {
     render();
   },
   "open-scene"(el) { sfx("tap"); openThemeScene(el.dataset.theme || state.theme, el.dataset.scene); },
-  "open-animal-scene"(el) { sfx("tap"); openThemeScene("animal", el.dataset.scene); },
   "route-node"(el) {
     /* 通用路线图抽屉里的关卡节点 */
     const level = Number(el.dataset.level) || 1;
@@ -246,7 +253,7 @@ const ACTIONS = {
     render(); /* 更新地图上的宝箱计数 */
   },
   /* 🍎 动物喂食 Feed Animal */
-  "fd-pick"(el) { feedPick(el.dataset.food, el); },
+  "fd-pick"(el) { selectOption(el.dataset.food, el); },
   settings() { openSettings(); },
   "wheel-open"() { LuckyWheel.open(); },
   "wheel-spin"() { LuckyWheel.spin(); },
@@ -280,20 +287,15 @@ const ACTIONS = {
     toast("已重置演示进度");
   },
   "close-overlay"() { resetVoice(); closeOverlay(); },
-  "speak-word"(el) { shakeBtn(el); speak(el.dataset.word); },
+  "speak-word"(el) { speak(el.dataset.word); shakeBtn(el); },
   /* 动作猜猜：点击舞台重播卡通动作拟声 */
   "action-sfx"(el) { if (typeof actionSfx === "function") actionSfx(el.dataset.word); },
   /* 情景对话：朗读 A 提问框里的完整句子 */
-  "speak-text"(el) { shakeBtn(el); speak(el.dataset.text); },
+  "speak-text"(el) { speak(el.dataset.text); shakeBtn(el); },
   "open-review"() { openReview(); },
   "record-say"() { recordSay(); },
   "play-voice"() { playVoice(); },
   "poke-dino"(el) { pokeDinoInteraction(el); },
-  "next-home-word"() {
-    sfx("tap");
-    reviewWord = randomWord();
-    render();
-  },
   "island-prev"() { shiftIsland(-1); },
   "island-next"() { shiftIsland(1); },
   "island-jump"(el) { jumpIsland(el.dataset.idx); },
@@ -324,31 +326,43 @@ window.addEventListener("popstate", (e) => {
 document.addEventListener("gesturestart", (e) => e.preventDefault());
 /* iPad / iOS Safari 防边缘上下拉动整页（橡皮筋回弹）：
    仅放行内部确实可滚动容器在边界内的正常滑动，其余区域一律拦截默认滚动 */
+let _touchStartX = 0;
 let _touchStartY = 0;
 let _touchScroller = null;
-function findVerticalScroller(node) {
+let _touchHScroller = null;
+function findScrollers(node) {
   let el = node && node.nodeType === 1 ? node : (node && node.parentElement);
+  let v = null;
+  let h = null;
   while (el && el !== document.body && el !== document.documentElement) {
     const style = window.getComputedStyle(el);
-    if ((style.overflowY === "auto" || style.overflowY === "scroll") && el.scrollHeight > el.clientHeight + 1) {
-      return el;
-    }
+    if (!v && (style.overflowY === "auto" || style.overflowY === "scroll") && el.scrollHeight > el.clientHeight + 1) v = el;
+    if (!h && (style.overflowX === "auto" || style.overflowX === "scroll") && el.scrollWidth > el.clientWidth + 1) h = el;
+    if (v && h) break;
     el = el.parentElement;
   }
-  return null;
+  return { v, h };
 }
 document.addEventListener("touchstart", (e) => {
-  if (e.touches.length !== 1) { _touchScroller = null; return; }
+  if (e.touches.length !== 1) { _touchScroller = null; _touchHScroller = null; return; }
+  _touchStartX = e.touches[0].clientX;
   _touchStartY = e.touches[0].clientY;
-  _touchScroller = findVerticalScroller(e.target);
+  const sc = findScrollers(e.target);
+  _touchScroller = sc.v;
+  _touchHScroller = sc.h;
 }, { passive: true });
 document.addEventListener("touchmove", (e) => {
   if (e.touches.length !== 1) return;
+  const dx = e.touches[0].clientX - _touchStartX;
+  const dy = e.touches[0].clientY - _touchStartY;
+  /* 轻微手指抖动（<8px）不拦截，避免触屏点击被取消 click 合成事件 */
+  if (Math.hypot(dx, dy) < 8) return;
+  /* 放行横向滚动容器（如主题路线图 .rs-viewport / 区域胶囊栏）的左右滑动 */
+  if (_touchHScroller && Math.abs(dx) >= Math.abs(dy)) return;
   if (!_touchScroller) {
     if (e.cancelable) e.preventDefault();
     return;
   }
-  const dy = e.touches[0].clientY - _touchStartY;
   const atTop = _touchScroller.scrollTop <= 0 && dy > 0;
   const atBottom = _touchScroller.scrollTop + _touchScroller.clientHeight >= _touchScroller.scrollHeight - 1 && dy < 0;
   if ((atTop || atBottom) && e.cancelable) e.preventDefault();

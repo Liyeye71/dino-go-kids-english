@@ -1,30 +1,5 @@
 /* ============================================================
-   DinoGo · 恐龙英语 — 扩展题型（动物喂食 / 进阶题）与 BOSS 关
-   ============================================================ */
-
-/* ============================================================
-   🔥 BOSS 关专属样式
-   ============================================================ */
-
-.chip.boss-chip{background:linear-gradient(135deg,#FF6B35,#FF3D00);color:#fff;
-  box-shadow:0 0.25rem 0.625rem rgba(255,61,0,.35);animation:boss-chip-pulse 1.4s ease-in-out infinite}
-@keyframes boss-chip-pulse{0%,100%{box-shadow:0 0.25rem 0.625rem rgba(255,61,0,.35)}50%{box-shadow:0 0.375rem 1rem rgba(255,61,0,.55)}}
-
-.result-head .boss-banner{display:inline-flex;align-items:center;gap:0.5rem;margin-bottom:0.375rem;padding:0.375rem 0.875rem;
-  border-radius:6.1875rem;background:linear-gradient(135deg,#FF6B35,#FFB64D);color:#fff;font-size:0.8125rem;font-weight:var(--w-black);
-  letter-spacing:0.0375rem;box-shadow:0 0.25rem 0.75rem rgba(255,107,53,.4);
-  animation:boss-banner-pop .6s cubic-bezier(.2,1.5,.4,1) both}
-@keyframes boss-banner-pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
-
-.result-head .boss-chest-reward{display:flex;align-items:center;justify-content:center;gap:0.375rem;margin-top:0.5rem;padding:0.375rem 0.75rem;
-  border-radius:0.625rem;background:linear-gradient(135deg,#FFE477,#FFC84D);color:var(--sticker-ink);font-size:0.75rem;font-weight:var(--w-bold);
-  box-shadow:0 0.125rem 0.375rem rgba(255,152,0,.25);
-  animation:chest-reward-pop .8s cubic-bezier(.2,1.5,.4,1) .3s both}
-.result-head .boss-chest-reward b{font-size:1rem;color:#8A3D00}
-@keyframes chest-reward-pop{0%{transform:translateY(-0.5rem);opacity:0}100%{transform:translateY(0);opacity:1}}
-
-/* ============================================================
-   DinoGo · 恐龙英语 — 参考题型：动物园贴纸风（看图 / 听音 / 对话 / 喂食）
+   DinoGo · 恐龙英语 — 扩展题型：动物园贴纸风（看图 / 听音 / 对话 / 喂食）
    ============================================================ */
 
 /* ============================================================
@@ -57,7 +32,6 @@
 .ref-scene-svg{position:absolute;inset:0;width:100%;height:100%}
 .quiz-ref-page .quiz-top,.quiz-ref-page .quiz-body,.quiz-ref-page .quiz-foot{position:relative;z-index:1}
 .quiz-ref-page .quiz-top{padding-top:0.5rem}
-.quiz-ref-page .qbar{background:rgba(255,255,255,.75);border:0.09375rem solid #E8D5AE}
 .quiz-ref-page .circle-btn{background:#FFFDF6;border-color:#E8D5AE;box-shadow:0 0.1875rem 0 #D9C49C;color:var(--sticker-ink)}
 .quiz-ref-page .qcount{color:#6A4C2D}
 .ref-quiz-body{padding:0.75rem 1.25rem 0.25rem;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior-y:contain;touch-action:pan-y}
@@ -80,10 +54,6 @@
 .quiz-ref-page .option.wrong{border-color:var(--opt-bad-line);background:var(--opt-bad-hi),var(--opt-bad-fill);
   box-shadow:inset 0 0 0 var(--opt-rim-w) var(--opt-bad-rim),0 var(--opt-base-h) 0 var(--opt-bad-base),0 0.5rem 0.75rem var(--opt-shadow)}
 .quiz-ref-page .option.dim{opacity:.55}
-.ref-drag-ghost{position:fixed;z-index:1000;pointer-events:none;display:grid;place-items:center;min-width:3rem;min-height:3rem;padding:0.5rem;
-  border:0.125rem solid var(--sticker-ink);border-radius:1rem;background:#FFF3C9;color:#4B3626;box-shadow:0 0.5rem 1.25rem rgba(75,54,38,.22);
-  font-size:1.25rem;font-weight:var(--w-black);transform:translate(-50%,-50%)}
-.ref-drag-ghost svg{width:3.5rem;height:3.5rem;display:block}
 
 /* 统一图片框模板：看图 / 听音 / 喂食 / 进阶题共用同一外框 */
 .ref-picture-frame,
@@ -189,7 +159,6 @@
 .ref-dialog-reply.pending{color:#9C8666;letter-spacing:0.08em}
 /* 结算卡：整句正确答案换行展示，右侧喇叭保持垂直居中 */
 .zoo-answer-box.is-sentence{align-items:center}
-.zoo-answer-box.is-sentence .zoo-answer-label{padding-top:0.1875rem}
 .zoo-answer-box.is-sentence .zoo-answer-word{flex:0 1 auto;min-width:0;font-size:clamp(1rem,3.6vw,1.25rem);line-height:1.35;white-space:normal;overflow-wrap:anywhere}
 /* 整句答案：英文与中文分列两行展示 */
 .zoo-answer-box.is-sentence .zoo-meaning-text{padding-top:0.125rem;font-size:0.9375rem;line-height:1.35}
@@ -198,11 +167,10 @@
 .quiz-ref-page .ref-feed-wrap{flex:1;min-height:0;justify-content:center;gap:1rem}
 .ref-feed-animal{flex:none;padding:1rem 1.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.5rem;
   cursor:pointer;transition:background .15s ease,transform .15s ease}
-.ref-feed-animal.drop-ready{background:#FFF0C9;transform:scale(1.03)}
 .ref-hint{flex:none;margin:0;min-height:3.4rem;display:flex;align-items:center;justify-content:center;color:#806039;text-align:center;line-height:1.35;font-size:clamp(1.22rem,4.2vw,1.41rem);font-weight:var(--w-bold)}
 .quiz-ref-page .fd-foods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.75rem;width:min(100%,24rem);margin-top:0}
-.quiz-ref-page .fd-food{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.125rem;width:auto;height:7.2rem;padding:0.375rem;
-  border:0.125rem solid var(--sticker-line);border-radius:1.25rem;background:var(--sticker-paper);box-shadow:0 0.25rem 0 var(--sticker-shade);touch-action:none;user-select:none}
+.quiz-ref-page .fd-food{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.125rem;width:auto;height:7.2rem;padding:0.375rem;
+  border:0.125rem solid var(--sticker-line);border-radius:1.25rem;background:var(--sticker-paper);box-shadow:0 0.25rem 0 var(--sticker-shade);touch-action:manipulation;user-select:none}
 .quiz-ref-page .fd-food.selected{border-color:#D8A646;background:#FFF5D9;box-shadow:0 0 0 0.1875rem rgba(216,166,70,.2),0 0.25rem 0 var(--sticker-shade)}
 .quiz-ref-page .fd-food.correct{border-color:#68A873;background:#EAF7E3;box-shadow:0 0.25rem 0 #9AC78B}
 .ref-food-art{width:5.4rem;height:5.4rem;display:grid;place-items:center}
@@ -223,24 +191,6 @@
   .ref-food-art{width:4.5rem;height:4.5rem}
 }
 
-/* ===== 情景对话 A：整句选项外的独立点读喇叭 ===== */
-.quiz-ref-page .ref-dialog-opt-row{display:flex;align-items:stretch;gap:0.5rem}
-.quiz-ref-page .ref-dialog-opt-row .option{flex:1 1 auto;min-width:0}
-.dlg-opt-say{
-  flex:0 0 auto;align-self:center;
-  display:inline-flex;align-items:center;justify-content:center;
-  width:2.6rem;height:2.6rem;border-radius:50%;
-  background:#FFE9A8;border:0.125rem solid #5C411D;
-  box-shadow:0 0.2rem 0 #C9A24A;
-  cursor:pointer;transition:transform .12s ease,box-shadow .12s ease;
-}
-.dlg-opt-say:active{transform:translateY(0.14rem);box-shadow:0 0.06rem 0 #C9A24A}
-.dlg-opt-say.is-shaking{animation:dlgSayShake .5s ease-in-out}
-@keyframes dlgSayShake{
-  0%,100%{transform:rotate(0)}
-  25%{transform:rotate(-12deg)}
-  75%{transform:rotate(12deg)}
-}
 /* ===== 情景对话 B：玩家小恐龙（纯展示） ===== */
 .ref-dialog-person.person--player .ref-dialog-dino{
   width:100%;height:100%;display:block;

@@ -140,7 +140,6 @@ function screenQuiz() {
   const game = gameForTask(q);
   const selected = quiz.selected;
   const revealed = quiz.revealed;
-  const letters = ["A", "B", "C", "D"];
   const optionClass = (opt, base = "option") => {
     if (revealed) {
       if (opt === q.word) return `${base} correct`;
@@ -150,7 +149,7 @@ function screenQuiz() {
     return opt === selected ? `${base} sel` : base;
   };
   const choiceButton = () => (revealed ? quizNextButton() : "");
-  const options = (list) => list.map((opt, i) => {
+  const options = (list) => list.map((opt) => {
     const cls = optionClass(opt);
     let mark = "";
     if (revealed) {
@@ -163,7 +162,7 @@ function screenQuiz() {
       <span class="word">${opt}</span>${mark}
     </button>`;
   }).join("");
-  const view = game.render({ q, quiz, total, optionClass, choiceButton, options, letters, artOf });
+  const view = game.render({ q, quiz, choiceButton, options, artOf });
 
   const meta = answerMetaOf(q, game);
   const answerWord = meta.word;
@@ -245,12 +244,38 @@ function screenQuiz() {
   </section>`;
 }
 
+/* 进题时预加载当前题选项与提示语音 MP3，消除点击时的网络等待 */
+function preloadTaskVoices(q, game) {
+  if (!q || typeof preloadVoice !== "function") return;
+  const list = [];
+  if (q.word) list.push(q.word);
+  if (Array.isArray(q.options)) list.push(...q.options);
+  if (Array.isArray(q.foods)) {
+    q.foods.forEach((f) => { if (f) list.push(f.id || f.word); });
+  }
+  if (q.correctFood) list.push(q.correctFood);
+  if (q.dialog) {
+    if (q.dialog.ask) list.push(String(q.dialog.ask).replace(/<[^>]*>/g, ""));
+    if (q.dialog.answerValue) list.push(q.dialog.answerValue);
+    if (q.dialog.answerText) list.push(q.dialog.answerText);
+    if (Array.isArray(q.dialog.options)) {
+      q.dialog.options.forEach((o) => { if (o && o.value) list.push(o.value); });
+    }
+  }
+  if (game && typeof game.getPromptLines === "function") {
+    const lines = game.getPromptLines(q);
+    if (Array.isArray(lines)) list.push(...lines);
+  }
+  preloadVoice(list);
+}
+
 /* 进题提醒：仅听力题（autoSpeak）自动读单词；其余题型改用轻提示音效 + 视觉引导，点喇叭仍可手动听题 */
 function speakTask(delay = 260, opts = {}) {
   cancelTaskPrompt();
   const q = quiz && quiz.order[quiz.index];
   if (!q) return;
   const game = gameForTask(q);
+  preloadTaskVoices(q, game);
   if (game && game.autoSpeak) {
     const lines = typeof game.getPromptLines === "function" ? game.getPromptLines(q) : [];
     if (lines.length) {
@@ -306,25 +331,22 @@ function needsConfirmSelect(q) {
 function syncConfirmUI(q, word) {
   const root = document.querySelector(".quiz-ref-page");
   if (!root) return;
-  if (q.type === "feed_animal") {
-    root.querySelectorAll(".fd-food[data-food]").forEach((btn) => {
-      btn.classList.toggle("selected", btn.dataset.food === word);
-    });
-  } else {
-    root.querySelectorAll('.option[data-action="select"]').forEach((btn) => {
-      const on = btn.dataset.word === word;
-      btn.classList.toggle("sel", on);
-      let radio = btn.querySelector(".mark.radio");
-      if (on && !radio) {
-        radio = document.createElement("span");
-        radio.className = "mark radio";
-        radio.innerHTML = "<i></i>";
-        btn.appendChild(radio);
-      } else if (!on && radio) {
-        radio.remove();
-      }
-    });
-  }
+  const isFeed = q.type === "feed_animal";
+  const selector = isFeed ? ".fd-food[data-food]" : '.option[data-action="select"]';
+  const activeCls = isFeed ? "selected" : "sel";
+  root.querySelectorAll(selector).forEach((btn) => {
+    const on = (isFeed ? btn.dataset.food : btn.dataset.word) === word;
+    btn.classList.toggle(activeCls, on);
+    let radio = btn.querySelector(".mark.radio");
+    if (on && !radio) {
+      radio = document.createElement("span");
+      radio.className = "mark radio";
+      radio.innerHTML = "<i></i>";
+      btn.appendChild(radio);
+    } else if (!on && radio) {
+      radio.remove();
+    }
+  });
   if (q.type === "dialog") {
     const bubble = root.querySelector(".ref-dialog-row.reply .ref-dialog-bubble");
     if (bubble) {
@@ -353,13 +375,13 @@ function syncConfirmUI(q, word) {
   }
 }
 
-function selectOption(word, el, opts = {}) {
+function selectOption(word, el) {
   if (!quiz || quiz.revealed || settleLock) return;
   cancelTaskPrompt();
   const q = quiz.order[quiz.index];
   quiz.selected = word;
   quiz.selectedEl = el || null;
-  if (!opts.direct && needsConfirmSelect(q)) {
+  if (needsConfirmSelect(q)) {
     sfx("tap");
     syncConfirmUI(q, word);
     speak(word);
@@ -377,11 +399,6 @@ function confirmSelection() {
   const correctValue = correctValueOf(q);
   sfx("tap");
   beginSettlement(q, quiz.selected === correctValue, quiz.selectedEl || null);
-}
-
-/* 动物喂食点选 / 拖拽入口：点选先读音+确认按钮，拖拽进嘴直接喂食 */
-function feedPick(food, el = null, opts = {}) {
-  selectOption(food, el, opts);
 }
 /* 答对后解锁当前单词：写入存档并加入本次新解锁列表，词汇页立即可见 */
 function unlockTaskWord(q) {
@@ -459,3 +476,23 @@ function nextQuestion() {
   render();
   speakTask();
 }
+
+/* 题型的视图层挂载与清理（供 boot.js 渲染后调用） */
+window.QuizView = {
+  abort: null,
+
+  afterRender() {
+    this.cleanup();
+    const root = document.querySelector(".quiz-ref-page");
+    if (!root || !quiz) return;
+    const q = quiz.order[quiz.index];
+    this.abort = new AbortController();
+    const game = gameForTask(q);
+    if (game && typeof game.onMount === "function") game.onMount(root, q, this);
+  },
+
+  cleanup() {
+    if (this.abort) this.abort.abort();
+    this.abort = null;
+  },
+};

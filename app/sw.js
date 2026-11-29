@@ -1,5 +1,5 @@
 /* DinoGo · offline cache */
-const VERSION = "1.8";
+const VERSION = "1.9";
 const ASSETS = [
   "./",
   "./index.html",

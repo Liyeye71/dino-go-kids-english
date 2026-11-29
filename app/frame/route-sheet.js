@@ -45,10 +45,14 @@ function routeFocusLevel(level, smooth = false) {
   }
 }
 
-/* 桌面端辅助：鼠标拖拽横滑 + 垂直滚轮转为横向滚动 */
+/* 桌面端辅助：鼠标拖拽横滑 + 垂直滚轮转为横向滚动（用 AbortController 避免重复打开抽屉泄漏 window 监听） */
+let _routeScrollAbort = null;
 function bindRouteScrollInteractions() {
   const viewport = routeViewportEl();
   if (!viewport || viewport.dataset.scrollBound) return;
+  if (_routeScrollAbort) _routeScrollAbort.abort();
+  _routeScrollAbort = new AbortController();
+  const { signal } = _routeScrollAbort;
   viewport.dataset.scrollBound = "1";
 
   let dragging = false;
@@ -63,20 +67,20 @@ function bindRouteScrollInteractions() {
     startX = e.clientX;
     startLeft = viewport.scrollLeft;
     viewport.classList.add("is-dragging");
-  });
+  }, { signal });
 
   window.addEventListener("pointermove", (e) => {
     if (!dragging) return;
     const dx = e.clientX - startX;
     if (Math.abs(dx) > 5) moved = true;
     viewport.scrollLeft = startLeft - dx;
-  });
+  }, { signal });
 
   window.addEventListener("pointerup", () => {
     if (!dragging) return;
     dragging = false;
     viewport.classList.remove("is-dragging");
-  });
+  }, { signal });
 
   viewport.addEventListener("click", (e) => {
     if (moved) {
@@ -84,22 +88,20 @@ function bindRouteScrollInteractions() {
       e.stopPropagation();
       moved = false;
     }
-  }, true);
+  }, { capture: true, signal });
 
   viewport.addEventListener("wheel", (e) => {
     if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
       e.preventDefault();
       viewport.scrollLeft += e.deltaY;
     }
-  }, { passive: false });
+  }, { passive: false, signal });
 }
 
 window.RouteSheetView = {
   focusCurrent(smooth = false) { routeFocusLevel(0, smooth); },
   focusLevel: routeFocusLevel,
 };
-/* 兼容旧别名 */
-window.ZooRouteView = window.RouteSheetView;
 
 /* ============================================================
    1. 路径曲折算法（各主题不同节奏，均限制在安全纵坐标带内）

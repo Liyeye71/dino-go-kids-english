@@ -45,11 +45,6 @@ function boot() {
     if (current === "home" || current === "collect") render();
   }, 60000);
 
-  // Warm up the audio graph on the first touch (iOS requirement).
-  const wake = () => { ensureAudio(); document.removeEventListener("touchstart", wake); document.removeEventListener("click", wake); };
-  document.addEventListener("touchstart", wake, { passive: true });
-  document.addEventListener("click", wake);
-
   // iOS install hint — only once, and only in Safari (not standalone).
   const ios = isIOSDevice();
   const standalone = isStandaloneMode();

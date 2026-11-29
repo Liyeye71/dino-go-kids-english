@@ -141,6 +141,20 @@ function allWordsAlpha() {
 function screenWords() {
   const { groups, letterSet, total, learned } = allWordsAlpha();
   const shown = wordsLetter === "all" ? groups : groups.filter((g) => g.letter === wordsLetter);
+  /* 进页或切字母时预加载首屏可见的最多 12 个已解锁单词语音，减少首次点击等待 */
+  if (typeof preloadVoice === "function") {
+    const initialVoices = [];
+    for (const g of shown) {
+      for (const item of g.words) {
+        if (item.unlocked && item.w && item.w.word) {
+          initialVoices.push(item.w.word);
+          if (initialVoices.length >= 12) break;
+        }
+      }
+      if (initialVoices.length >= 12) break;
+    }
+    if (initialVoices.length) preloadVoice(initialVoices);
+  }
   const index = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
     .map((L) => `<button class="wl ${wordsLetter === L ? "on" : ""} ${letterSet.has(L) ? "" : "off"}" data-action="filter-word" data-letter="${L}">${L}</button>`).join("");
   return `<section class="screen has-tab" data-screen="words">

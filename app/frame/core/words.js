@@ -153,7 +153,7 @@ function allThemeWords() {
   _allThemeWordsCache = out;
   return out;
 }
-/* 当前主题（多场景主题为当前场景）的关卡总数：动物乐园 20 关，其余主题 10 关 */
+/* 当前主题（多场景主题为当前场景）的关卡总数：动物乐园 16 关，其余主题 10 关 */
 function levelsPerTheme(id) {
   const theme = THEME_BY_ID.get(id) || currentTheme();
   const scene = sceneOf(theme, state && state.scene);

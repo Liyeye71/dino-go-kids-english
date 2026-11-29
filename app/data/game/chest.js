@@ -124,11 +124,6 @@
       if (s.bossCleared && s.bossCleared[tid]) return true;
       return tid === "animal" && Boolean(s.allCleared);
     },
-
-    /* 兼容旧接口 */
-    isAllCleared() {
-      return this.isBossCleared();
-    },
   };
 
   /* ============================================================
@@ -141,23 +136,24 @@
     const s = _state();
     return s.spinDay === dateKey() ? Math.max(0, Number(s.spinCount) || 0) : 0;
   }
-  /* 统一奖励池（12 种 · 面向 3-6 岁小朋友）：weight 总和 100，日常亲子陪伴与小奖励为主，小玩具/动物园/冰淇淋为低概率大奖
+  /* 统一奖励池（12 种 · 面向 3-6 岁小朋友）：weight 总和 100，日常亲子陪伴与小奖励为主，小玩具/去公园/冰淇淋为低概率大奖
      配色统一为项目奶油+水彩体系：低饱和底色 + 深色墨水字，相邻扇区冷暖交替 */
   const REWARD_POOL = [
-    { id: "story",    label: "睡前多讲1个故事", short: "讲故事",   color: "#CFE9C8", ink: "#2F5B3A", weight: 14, icon: "📚" },
-    { id: "cartoon",  label: "看动画片10分钟",  short: "动画10分", color: "#FBEBC8", ink: "#6B4E1E", weight: 12, icon: "📺" },
-    { id: "sticker",  label: "恐龙小贴纸1张",   short: "小贴纸",   color: "#E7D9F3", ink: "#51406E", weight: 13, icon: "🌈" },
-    { id: "snack",    label: "挑1个小零食",     short: "小零食",   color: "#FAD9C2", ink: "#7A4526", weight: 8,  icon: "🍪" },
-    { id: "game",     label: "一起玩积木20分",  short: "玩积木",   color: "#D4E4F2", ink: "#31536E", weight: 9,  icon: "🧩" },
-    { id: "hug",      label: "骑大马举高高",    short: "骑大马",   color: "#F8DDE4", ink: "#7A4052", weight: 11, icon: "🐎" },
-    { id: "park",     label: "去公园玩滑滑梯",  short: "去公园",   color: "#CFE9DE", ink: "#2A5747", weight: 7,  icon: "🌳" },
-    { id: "craft",    label: "一起画画做手工",  short: "画画手工", color: "#F7EBC0", ink: "#6C5A20", weight: 10, icon: "🎨" },
-    { id: "toy",      label: "买1个小玩具",     short: "小玩具",   color: "#F5CFC7", ink: "#7A3A31", weight: 3,  icon: "🧸" },
-    { id: "zoo",      label: "周末去动物园",    short: "动物园",   color: "#DFEAC8", ink: "#46603A", weight: 4,  icon: "🦁" },
-    { id: "book",     label: "挑1本新绘本",     short: "新绘本",   color: "#DCE0F5", ink: "#3B4473", weight: 5,  icon: "📖" },
-    { id: "icecream", label: "吃1个小冰淇淋",   short: "冰淇淋",   color: "#FBE2CE", ink: "#7A4B2A", weight: 4,  icon: "🍦" },
+    { id: "story",    label: "睡前多讲1个故事",     short: "讲故事",   color: "#CFE9C8", ink: "#2F5B3A", weight: 14, icon: "📚" },
+    { id: "cartoon",  label: "看动画片15分钟",      short: "动画15分", color: "#FBEBC8", ink: "#6B4E1E", weight: 12, icon: "📺" },
+    { id: "sticker",  label: "恐龙小贴纸1张",       short: "小贴纸",   color: "#E7D9F3", ink: "#51406E", weight: 13, icon: "🦕" },
+    { id: "snack",    label: "挑1个小零食",         short: "小零食",   color: "#FAD9C2", ink: "#7A4526", weight: 8,  icon: "🍪" },
+    { id: "game",     label: "一起玩玩具20分",      short: "玩玩具",   color: "#D4E4F2", ink: "#31536E", weight: 10,  icon: "🧩" },
+    { id: "sleep",    label: "今晚自由选择跟谁睡觉", short: "选谁陪睡", color: "#F8DDE4", ink: "#7A4052", weight: 9, icon: "🌙" },
+    { id: "bike",     label: "小区骑车1圈",         short: "去骑车",   color: "#CFE9DE", ink: "#2A5747", weight: 8,  icon: "🚲" },
+    { id: "craft",    label: "一起画画做手工",      short: "画画手工", color: "#F7EBC0", ink: "#6C5A20", weight: 10, icon: "🎨" },
+    { id: "toy",      label: "买1个小玩具",         short: "小玩具",   color: "#F5CFC7", ink: "#7A3A31", weight: 3,  icon: "🧸" },
+    { id: "park",     label: "周末去公园",          short: "去公园",   color: "#DFEAC8", ink: "#46603A", weight: 4,  icon: "🌳" },
+    { id: "book",     label: "挑1本新绘本",         short: "新绘本",   color: "#DCE0F5", ink: "#3B4473", weight: 5,  icon: "📖" },
+    { id: "icecream", label: "吃1个小冰淇淋",       short: "冰淇淋",   color: "#FBE2CE", ink: "#7A4B2A", weight: 4,  icon: "🍦" },
   ];
-  const PRIZE_ICON = {};
+  /* 兼容历史已抽中记录的旧 id 图标 */
+  const PRIZE_ICON = { hug: "🐎", zoo: "🦁" };
   REWARD_POOL.forEach((p) => { PRIZE_ICON[p.id] = p.icon; });
 
   /* 按 weight 随机抽取索引 */
