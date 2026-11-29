@@ -127,8 +127,8 @@ function confirmBuyUltra() {
   state.stars = starBalance() - ULTRA_PRICE;
   state.ultraOwned = [...new Set([...(state.ultraOwned || []), n])];
   let gift = "";
-  /* 兑换超级霸王龙同样计入图鉴收录，补齐珊瑚海湾奖励 */
-  if (n === 1 && !state.dex.includes("ultra")) state.dex = [...state.dex, "ultra"];
+  /* 兑换任意究极体同样计入图鉴收录，补齐珊瑚海湾奖励 */
+  if (!state.dex.includes("ultra")) state.dex = [...state.dex, "ultra"];
   if (state.dex.length >= 6 && !state.bgOwned.includes("night")) {
     state.bgOwned.push("night");
     gift = "，解锁「珊瑚海湾」背景";

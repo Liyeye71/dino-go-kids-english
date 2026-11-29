@@ -4,7 +4,7 @@
    - 打开宝箱 = 获得 1 次免费转盘机会，并直接进入转盘页面；不消耗星星
    - 未使用的转盘机会存入 state.spins，可保留到下次
    - 奖励池统一：宝箱与转盘共用 REWARD_POOL，抽中的奖品券记入 state.coupons
-   - 存档：state.chests = { total, unlocked, claimed: { 进度键: [里程碑星数] } }
+   - 存档：state.chests = { total, claimed: { 进度键: [里程碑星数] } }
    ============================================================ */
 (function () {
   "use strict";
@@ -27,7 +27,7 @@
   function ensureChests() {
     const s = _state();
     if (!s.chests || typeof s.chests !== "object") {
-      s.chests = { total: 0, unlocked: 0, claimed: {} };
+      s.chests = { total: 0, claimed: {} };
     }
     if (!s.chests.claimed || typeof s.chests.claimed !== "object") s.chests.claimed = {};
   }
@@ -84,45 +84,6 @@
       grantSpin(1);
       save();
       return { status: "ok", need: 0 };
-    },
-
-    /* 手动开一个额外宝箱（BOSS 奖励）：成功返回 true 并赠送 1 次免费转盘机会 */
-    openOne() {
-      const s = _state();
-      ensureChests();
-      if (s.chests.unlocked <= 0) return false;
-      s.chests.unlocked -= 1;
-      s.chests.total += 1;
-      grantSpin(1);
-      save();
-      return true;
-    },
-
-    /* 只读：当前有多少个额外宝箱待开 */
-    available() {
-      ensureChests();
-      return _state().chests.unlocked || 0;
-    },
-
-    /* 通关主题最终 BOSS 关：每个主题首次通关各奖励 2 个额外宝箱 */
-    rewardBossClear(themeId) {
-      const s = _state();
-      ensureChests();
-      const tid = themeId || (s && s.theme) || "animal";
-      if (!s.bossCleared || typeof s.bossCleared !== "object") s.bossCleared = {};
-      s.chests.unlocked += 2;
-      s.bossCleared[tid] = true;
-      if (tid === "animal" && !s.allCleared) s.allCleared = true;
-      save();
-      return 2;
-    },
-
-    /* 只读：指定主题是否已首次通关最终 BOSS */
-    isBossCleared(themeId) {
-      const s = _state();
-      const tid = themeId || (s && s.theme) || "animal";
-      if (s.bossCleared && s.bossCleared[tid]) return true;
-      return tid === "animal" && Boolean(s.allCleared);
     },
   };
 

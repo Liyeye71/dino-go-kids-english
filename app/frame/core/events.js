@@ -245,13 +245,6 @@ const ACTIONS = {
     LuckyWheel.open({ fromChest: true });
     render();
   },
-  "chest-open"() {
-    /* 🎁 BOSS 奖励的额外宝箱 */
-    if (!ChestManager.openOne()) return;
-    sfx("win");
-    LuckyWheel.open({ fromChest: true });
-    render(); /* 更新地图上的宝箱计数 */
-  },
   /* 🍎 动物喂食 Feed Animal */
   "fd-pick"(el) { selectOption(el.dataset.food, el); },
   settings() { openSettings(); },

@@ -181,7 +181,7 @@
    🎁 旅程进度条上的宝箱节点（30% / 60% / 100% 各一个）
    ============================================================ */
 
-.journey .j-track{position:relative;flex:1;display:flex;align-items:center;min-width:0;max-width:30rem;margin:0 auto}
+.journey .j-track{position:relative;flex:1;display:flex;align-items:center;min-width:0;max-width:30rem;margin:0 0.75rem 0 auto}
 .j-chest{position:absolute;top:50%;z-index:2;display:grid;place-items:center;width:1.625rem;height:1.625rem;padding:0;
   transform:translate(-50%,-50%);border:0.125rem solid var(--sticker-paper);border-radius:50%;
   background:#F1E6D0;color:#9A8763;font-size:0.8125rem;line-height:1;cursor:pointer;font-family:inherit;
@@ -193,11 +193,10 @@
 .j-chest.ready{background:linear-gradient(180deg,#FFE477,#FFC84D);color:var(--sticker-ink);
   box-shadow:0 0.125rem 0 #D89732,0 0 0 0.25rem rgba(255,200,77,.26);animation:j-chest-bob 1.6s ease-in-out infinite}
 @keyframes j-chest-bob{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}
-/* BOSS 额外奖励宝箱：作为独立按钮跟在进度条右侧 */
-.j-chest.bonus{position:relative;left:auto;top:auto;transform:none;flex:none;width:1.75rem;height:1.75rem;animation:none;
-  background:linear-gradient(180deg,#FFE477,#FFC84D);color:var(--sticker-ink);font-size:0.75rem}
-.j-chest.bonus:active{transform:scale(.92)}
-.j-chest.bonus b{position:absolute;right:-0.375rem;top:-0.375rem;min-width:0.875rem;height:0.875rem;padding:0 0.125rem;
-  border-radius:6.1875rem;background:#E2622F;color:#fff;font-size:0.5625rem;line-height:1;display:grid;place-items:center}
+@media (max-width:480px){
+  .journey{gap:0.45rem;padding:0.625rem 0.75rem}
+  .journey .j-track{margin-right:0.625rem}
+  .j-chest{width:1.5rem;height:1.5rem;font-size:0.75rem}
+}
 
 

@@ -41,7 +41,7 @@ function dexBody() {
       ${list.map((d) => {
         const isUltra = d.key === "ultra";
         const found = isUltra ? ultraOwned : state.dex.includes(d.key);
-        const isNow = d.key === state.stage && (!isUltra || state.ultraSkin <= 4);
+        const isNow = d.key === state.stage;
         const bgT = (stageIndex(d.key) % 5) + 1;
         const ultraHint = ultraOpen ? `${ULTRA_PRICE}★ 兑换` : `${ULTRA_MIN} 成长值开放`;
         const nm = found || isUltra ? d.name : "未发现";
@@ -55,7 +55,8 @@ function dexBody() {
         const cls = `dex-card ${found ? "" : "locked"} ${isNow ? "current" : ""}`;
         if (isUltra) {
           const action = found ? "pick-ultra" : "buy-ultra";
-          return `<button class="${cls}" data-action="${action}" data-id="1" data-skin="${state.ultraSkin <= 4 ? state.ultraSkin : 1}" aria-label="${found ? d.name : `${d.name} 兑换`}">${inner}</button>`;
+          const pickSkin = ultraSkinOwned(state.ultraSkin) ? state.ultraSkin : ((state.ultraOwned || [])[0] || 1);
+          return `<button class="${cls}" data-action="${action}" data-id="${pickSkin}" data-skin="${pickSkin}" aria-label="${found ? d.name : `${d.name} 兑换`}">${inner}</button>`;
         }
         return `<div class="${cls}" aria-label="${found ? d.name : "未发现"}">${inner}</div>`;
       }).join("")}
@@ -74,30 +75,18 @@ function dexBody() {
     </div>`;
 }
 
-/* 究极体图鉴：超级霸王龙的 4 种形态 + 10 种机甲恐龙，合并成一个板块展示 */
+/* 究极体图鉴：超级霸王龙的 4 种形态 + 10 种机甲恐龙，均需 10★ 单独解锁 */
 function ultraDexSection() {
   const open = ultraExchangeOpen();
-  const baseOwned = ultraBaseOwned();
-  const total = ULTRA_SKINS.length + ULTRA_DINOS.length;
-  const ownedCount = (baseOwned ? ULTRA_SKINS.length : 0)
-    + ULTRA_DINOS.filter((d) => ultraSkinOwned(d.id)).length;
+  const allUltra = [...ULTRA_SKINS, ...ULTRA_DINOS];
+  const total = allUltra.length;
+  const ownedCount = allUltra.filter((d) => ultraSkinOwned(d.id)).length;
   const head = open
     ? `${ULTRA_PRICE}★/只 · 已兑换 ${ownedCount}/${total}`
     : `成长值达到 ${ULTRA_MIN} 后开放 · 还差 ${Math.max(0, ULTRA_MIN - state.growth)}`;
-  const skinCards = ULTRA_SKINS.map((s) => {
-    const owned = baseOwned;
-    const on = state.ultraSkin === s.id;
-    return `<button class="skin-card form-card ${owned ? "" : "locked"} ${on && owned ? "on" : ""}" data-action="${owned ? "pick-ultra" : "buy-ultra"}" data-id="1" data-skin="${s.id}">
-      <div class="pic">${dino("ultra", { skin: s.id })}</div>
-      <div class="nm">${s.name}</div>
-      <div class="sub">${owned ? s.sub : open ? "兑换超级霸王龙后解锁" : "未解锁"}</div>
-      ${owned && on ? `<span class="cur">使用中</span>` : ""}
-      ${owned ? "" : `<span class="lock-ic">${I.lock(13)}</span>`}
-    </button>`;
-  }).join("");
-  const dinoCards = ULTRA_DINOS.map((d) => {
+  const cards = allUltra.map((d) => {
     const owned = ultraSkinOwned(d.id);
-    const on = state.ultraSkin === d.id;
+    const on = state.stage === "ultra" && state.ultraSkin === d.id;
     return `<button class="skin-card form-card ${owned ? "" : "locked"} ${on && owned ? "on" : ""}" data-action="${owned ? "pick-ultra" : "buy-ultra"}" data-id="${d.id}" data-skin="${d.id}">
       <div class="pic">${dino("ultra", { skin: d.id })}</div>
       <div class="nm">${d.name}</div>
@@ -107,7 +96,7 @@ function ultraDexSection() {
     </button>`;
   }).join("");
   return `<div class="skin-head"><b>究极体图鉴</b><span>${head}</span></div>
-    <div class="skin-grid">${skinCards}${dinoCards}</div>`;
+    <div class="skin-grid">${cards}</div>`;
 }
 
 /* ------------------------------------------------ words */

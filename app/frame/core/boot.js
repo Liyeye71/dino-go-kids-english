@@ -6,8 +6,14 @@
 /* 页面渲染表在 boot() 里装配，保证各屏幕模块都已加载 */
 let SCREEN_FN = {};
 function render() {
+  const prevScreen = $("#view > .screen")?.dataset?.screen;
+  const prevScroll = prevScreen === current ? ($(".scroll")?.scrollTop || 0) : 0;
   const fn = SCREEN_FN[current] || screenHome;
   $("#view").innerHTML = fn();
+  if (prevScroll > 0) {
+    const sc = $(".scroll");
+    if (sc) sc.scrollTop = prevScroll;
+  }
   if (window.QuizView) QuizView.afterRender();
   if (current === "home") fitHomeWord();
 }

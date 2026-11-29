@@ -34,17 +34,16 @@ function stageForGrowth(growth) {
   return out;
 }
 function ultraBaseOwned() {
-  return (state.ultraOwned || []).includes(1) || state.dex.includes("ultra");
+  return (state.ultraOwned || []).length > 0 || state.dex.includes("ultra");
 }
 function ultraSkinOwned(id) {
   const n = Number(id);
-  if (n <= 4) return ultraBaseOwned();
   return (state.ultraOwned || []).includes(n);
 }
 function ultraExchangeOpen() { return state.growth >= ULTRA_MIN; }
 function ultraFormMeta(id) {
   const n = Number(id);
-  if (n <= 4) return { id: n, name: "超级霸王龙", sub: (ULTRA_SKINS[n - 1] || ULTRA_SKINS[0]).sub };
+  if (n <= 4) return ULTRA_SKINS[n - 1] || ULTRA_SKINS[0];
   return ULTRA_DINOS.find((d) => d.id === n) || ULTRA_DINOS[0];
 }
 function fmt(n) { return Number(n).toLocaleString("en-US"); }

@@ -616,7 +616,7 @@ function openGrowth() {
       <h2>成长路径</h2>
       <div class="sheet-sub">答对题目和完成闯关都会攒成长值，攒满就能进化。自动进化到完全体后，究极体可用星星兑换。</div>
       <div class="growth-list">${rows}</div>
-      <div class="ultra-note">究极体 · 已解锁 ${state.dex.includes("ultra") || (state.ultraOwned || []).includes(1) ? "是" : "否"}${ultraLeft ? ` · 还差 ${ultraLeft} 成长值` : " · 已开放星星兑换"}</div>
+      <div class="ultra-note">究极体 · 已解锁 ${ultraBaseOwned() ? "是" : "否"}${ultraLeft ? ` · 还差 ${ultraLeft} 成长值` : " · 已开放星星兑换"}</div>
       <div class="sheet-actions">
         <button class="btn" data-action="close-overlay">知道啦</button>
       </div>

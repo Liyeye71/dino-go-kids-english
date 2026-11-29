@@ -100,12 +100,9 @@
     save();
     sfx(stars >= total ? "win" : "coin");
 
-    /* 🔥 主题最终 BOSS 关通关额外奖励：每个主题首次通关各发放 2 个神秘宝箱 */
-    const tid = state.theme;
-    if (isFinalBossLevel(completedLevel) && window.ChestManager) {
+    /* 主题最终 BOSS 关通关标记（用于结算页标题展示） */
+    if (isFinalBossLevel(completedLevel)) {
       lastResult.bossClear = true;
-      if (!ChestManager.isBossCleared(tid)) lastResult.bossChests = ChestManager.rewardBossClear(tid);
-      lastResult.allCleared = ChestManager.isBossCleared(tid);
     }
 
     go("result", { replace: true });
@@ -283,7 +280,7 @@
 
     <header class="rs2-hero">
       <h1 class="rs2-title${r.bossClear ? " is-boss" : ""}">${titleText}</h1>
-      <div class="rs2-sub">${r.bossClear && r.bossChests ? `🎁 额外获得 ${r.bossChests} 个神秘宝箱 · ` : ""}答对 ${r.correct}/${r.total}</div>
+      <div class="rs2-sub">答对 ${r.correct}/${r.total}</div>
       ${starSlotHtml}
       <div class="rs2-dino">${dino(state.stage)}</div>
     </header>

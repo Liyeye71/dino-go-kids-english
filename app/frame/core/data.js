@@ -22,7 +22,7 @@ const BACKGROUNDS = [
   { id: "night",  name: "珊瑚海湾", sub: "背景 · 史诗",   price: 18,  cls: "night" },
 ];
 
-/* 超级霸王龙（究极体）的四种机甲形态：解锁 ultra 后可在图鉴里自由切换 */
+/* 超级霸王龙（究极体）的四种机甲形态：每种均需 10★ 单独兑换解锁 */
 const ULTRA_SKINS = [
   { id: 1, name: "彩虹能量", sub: "尾巴彩虹能量环" },
   { id: 2, name: "护目炮塔", sub: "护目镜 + 背部炮塔" },
@@ -75,7 +75,7 @@ const DEFAULT_STATE = {
   bg: "jungle",
   bgOwned: ["jungle"],
   ultraSkin: 1,
-  /* 已兑换的究极体形态（1 = 超级霸王龙，5–14 = 究极体图鉴） */
+  /* 已兑换的究极体形态（1–4 = 超级霸王龙 4 种形态，5–14 = 究极体图鉴，均单独解锁） */
   ultraOwned: [],
   dex: ["egg"],
   sound: true,

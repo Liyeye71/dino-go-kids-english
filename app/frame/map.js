@@ -171,9 +171,6 @@ function screenMap() {
           <span class="track"><i style="width:${Math.round((starTotal / starMax) * 100)}%"></i></span>
           ${window.ChestManager ? ChestManager.renderJourneyChests(journeyKey, starTotal, starMax, journeyThemeId) : ""}
         </span>
-        ${window.ChestManager && ChestManager.available() > 0
-          ? `<button type="button" class="j-chest bonus" data-action="chest-open" aria-label="开启额外宝箱，剩 ${ChestManager.available()} 个">🎁<b>${ChestManager.available()}</b></button>`
-          : ""}
       </div>
     </div>
 
