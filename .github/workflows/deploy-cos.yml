@@ -1,26 +1,30 @@
-name: deploy to cos
+name: Deploy to Tencent Cloud COS
+
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
+
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
-      - name: setup node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      # 安装 COS 上传脚本依赖（独立目录，避免安装仓库其它依赖）
-      - name: install cos sdk
-        run: npm install --prefix .cosdeps --no-save --no-audit --no-fund cos-nodejs-sdk-v5
-      # 上传 dist 目录到 COS 根目录（不重新构建）
-      - name: upload to cos
+
+      - name: Install Tencent Cloud COSCMD
+        run: pip install coscmd
+
+      - name: Configure and Incremental Upload to COS
         env:
-          TENCENT_SECRET_ID: ${{ secrets.TENCENT_SECRET_ID }}
-          TENCENT_SECRET_KEY: ${{ secrets.TENCENT_SECRET_KEY }}
-          COS_BUCKET: ${{ secrets.COS_BUCKET }}
-          COS_REGION: ${{ secrets.COS_REGION }}
-          COS_SDK_PATH: ${{ github.workspace }}/.cosdeps/node_modules/cos-nodejs-sdk-v5
-        run: node .github/scripts/upload-cos.cjs
+          SECRET_ID: ${{ secrets.TENCENT_SECRET_ID }}
+          SECRET_KEY: ${{ secrets.TENCENT_SECRET_KEY }}
+          BUCKET: ${{ secrets.COS_BUCKET }}
+          REGION: ${{ secrets.COS_REGION }}
+        run: |
+          coscmd config -a "$SECRET_ID" -s "$SECRET_KEY" -b "$BUCKET" -r "$REGION"
+          # 核心增量上传命令：
+          # -r：递归遍历 dist/ 下所有子文件夹（如素材、音频目录）
+          # -f：遇到同名且内容有变更的文件时强制覆盖
+          # -s：开启增量校验（对比文件大小与 MD5，未修改的文件直接跳过，绝不全量重传）
+          coscmd upload -rfs dist/ /

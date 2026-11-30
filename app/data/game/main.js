@@ -325,7 +325,7 @@ function beginSettlement(q, ok, el, commit) {
 /* 看图 / 动作 / 喂食点选 / 情景对话文字与整句模式：先点选朗读，再点「选好了」确认，防幼儿乱点 */
 function needsConfirmSelect(q) {
   if (!q) return false;
-  if (q.type === "pic" || q.type === "action" || q.type === "feed_animal") return true;
+  if (q.type === "pic" || q.type === "color" || q.type === "action" || q.type === "feed_animal") return true;
   if (q.type === "dialog") return !(q.dialog && q.dialog.mode === "image");
   return false;
 }
@@ -405,8 +405,14 @@ function confirmSelection() {
 }
 /* 答对后解锁当前单词：写入存档并加入本次新解锁列表，词汇页立即可见 */
 function unlockTaskWord(q) {
-  if (!q || !q.word || typeof unlockWord !== "function") return;
-  if (unlockWord(q.word) && quiz && Array.isArray(quiz.newWords)) quiz.newWords.push(q.word);
+  if (!q || !q.word) return;
+  let unlocked = false;
+  if (q.isColor && typeof unlockColorWord === "function") {
+    unlocked = unlockColorWord(q.word);
+  } else if (typeof unlockWord === "function") {
+    unlocked = unlockWord(q.word);
+  }
+  if (unlocked && quiz && Array.isArray(quiz.newWords)) quiz.newWords.push(q.word);
 }
 /* 每日挑战计星：一题一星，答对即得星；答错直接公布答案，不重来 */
 function markDailyStar() {
@@ -433,7 +439,7 @@ function finalizeTask(q, ok, opts = {}) {
     const list = Array.isArray(words) ? words : (q && q.word ? [q.word] : []);
     list.forEach((w) => {
       quiz.words.push(w);
-      if (!isDaily) unlockTaskWord({ word: w });
+      if (!isDaily) unlockTaskWord({ word: w, isColor: Boolean(q && q.isColor && w === q.word) });
     });
     if (okSfx) sfx(okSfx);
     if (speakOnOk) {

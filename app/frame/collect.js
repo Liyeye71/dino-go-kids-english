@@ -43,7 +43,7 @@ function screenCollect() {
         ${skyFx()}
         <div class="wearing">${I.check(9, "#2E8B57")} 今日造型</div>
         <div class="dino ${dinoCls}">${dino(state.stage)}</div>
-        <div class="pet">${I.crownMini(12, "#C98B25")} 小诺 · LV.${stageIndex(state.stage) + 1}</div>
+        <div class="pet">${I.crownMini(12, "#C98B25")} ${dinoName()} · LV.${stageIndex(state.stage) + 1}</div>
       </div>`}
       ${tabs}
       ${panel}
@@ -108,7 +108,7 @@ function openBuyUltra(id) {
     <div class="dialog">
       <div class="dlg-dino">${dino("ultra", { skin: n })}</div>
       <h3>兑换「${meta.name}」？</h3>
-      <p>将花费 ${ULTRA_PRICE} 星星，兑换后立即成为小诺的新形象，并收录进究极体图鉴。</p>
+      <p>将花费 ${ULTRA_PRICE} 星星，兑换后立即成为${dinoName()}的新形象，并收录进究极体图鉴。</p>
       <div class="d-actions">
         <button class="btn ghost" data-action="close-overlay">再想想</button>
         <button class="btn" data-action="confirm-ultra">花 ${ULTRA_PRICE} 星星兑换</button>

@@ -88,7 +88,7 @@
   padding:0.375rem 0 0.5625rem;background:linear-gradient(180deg,var(--cream) 78%,rgba(251,243,227,0))}
 .wl{flex:none;width:1.5625rem;height:1.5625rem;border-radius:0.5rem;display:grid;place-items:center;
   background:#fff;border:0.09375rem solid #EEE2CD;font-size:0.71875rem;font-weight:var(--w-black);color:#8B7B5C}
-.wl.all{width:auto;padding:0 0.625rem}
+.wl.all,.wl.cat{width:auto;padding:0 0.625rem}
 .wl.on{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 0.25rem 0.5rem rgba(46,139,87,.22)}
 .wl.off{opacity:.3}
 .word-group{margin-top:0.8125rem}

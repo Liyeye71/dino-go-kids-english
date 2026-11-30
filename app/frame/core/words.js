@@ -20,7 +20,7 @@ const REVIEW_WORDS = POS_POOL.filter(
   (w) => w.pos === "noun" || (w.pos === "verb" && w.type === "phrase")
 );
 /* 闯关单词分类中文名（词汇页签展示用） */
-const CATEGORY_ZH = { noun: "名词", verb: "动词", part: "身体部位", adj: "形容词" };
+const CATEGORY_ZH = { noun: "名词", verb: "动词", part: "身体部位", adj: "形容词", adv: "副词", num: "数词", color: "颜色" };
 function categoryZh(w) {
   return (w && CATEGORY_ZH[w.category]) || "";
 }
@@ -125,6 +125,42 @@ function unlockWord(word) {
     _unlockedCache.len = state.unlocked.length;
   }
   /* 已学单词数始终与解锁列表保持一致 */
+  state.words = state.unlocked.length;
+  save();
+  return true;
+}
+/* 颜色词：单词本独立分组，数据取自全局词库 type=color，使用 color::<word> 独立解锁键 */
+let _colorDexCache = null;
+function colorWordsForDex() {
+  if (_colorDexCache) return _colorDexCache;
+  const lib = window.DINO_WORD_LIBRARY || {};
+  _colorDexCache = Object.keys(lib)
+    .map((key) => ({ ...lib[key], key }))
+    .filter((w) => w && w.type === "color")
+    .map((w) => ({
+      ...w,
+      category: "color",
+      themeId: "color",
+      themeName: "颜色",
+      sceneId: "",
+      art: wordArt(w),
+      unlockKey: unlockWordKey("color", "", w.word),
+    }));
+  return _colorDexCache;
+}
+/* 颜色题答对后解锁，不写入主题场景的解锁记录 */
+function unlockColorWord(word) {
+  if (!word || !state) return false;
+  if (!colorWordsForDex().some((w) => w.word === word)) return false;
+  const key = unlockWordKey("color", "", word);
+  if (!Array.isArray(state.unlocked)) state.unlocked = [];
+  const set = _unlockedSet();
+  if (set && set.has(key)) return false;
+  state.unlocked.push(key);
+  if (set) {
+    set.add(key);
+    _unlockedCache.len = state.unlocked.length;
+  }
   state.words = state.unlocked.length;
   save();
   return true;

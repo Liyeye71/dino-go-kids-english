@@ -47,6 +47,8 @@ const ULTRA_DINOS = [
 const DEFAULT_STATE = {
   v: 1,
   name: "毛肚",
+  /* 恐龙伙伴名字：可在家长角修改，旧存档缺省回落到「小诺」 */
+  dinoName: "小诺",
   stars: 0,
   /* 宝箱赠送的免费转盘机会，可累积并保留到下次 */
   spins: 0,
@@ -82,3 +84,11 @@ const DEFAULT_STATE = {
   /* 英文读音风格：kids 童趣朗读（默认，更慢更亮）/ standard 标准朗读（教材发音） */
   voice: "kids",
 };
+
+/* 宝宝昵称与恐龙名字：家长角可改，未设置或空值时回落到默认名字 */
+function childName() {
+  return (typeof state !== "undefined" && state && state.name) || DEFAULT_STATE.name;
+}
+function dinoName() {
+  return (typeof state !== "undefined" && state && state.dinoName) || DEFAULT_STATE.dinoName;
+}

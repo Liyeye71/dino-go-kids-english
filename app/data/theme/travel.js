@@ -1,6 +1,6 @@
  /* ============================================================
    DinoGo · 恐龙英语 — 去旅行（未开放主题）
-   19 个交通词表已就绪，仅供每日随机挑战混抽；闯关暂不开放
+   20 个交通词表已就绪，仅供每日随机挑战混抽；闯关暂不开放
    ============================================================ */
 /* 交通词表：插画位于 images/words/transport/，文件名由单词生成 */
 const TRAVEL_TRANSPORT_WORDS = buildThemeWordList([
@@ -14,7 +14,6 @@ const TRAVEL_TRANSPORT_WORDS = buildThemeWordList([
   ["jeep", "吉普车", "/dʒiːp/", "The jeep drives up the hill.", "🚙"],
   ["van", "面包车", "/væn/", "The van is white.", "🚐"],
   ["motorcycle", "摩托车", "/ˈməʊtəsaɪkl/", "He rides a motorcycle.", "🏍️"],
-  ["scooter", "滑板车", "/ˈskuːtə(r)/", "I ride my scooter in the park.", "🛴"],
   ["bicycle", "自行车", "/ˈbaɪsɪkl/", "I ride my bicycle.", "🚲"],
   ["train", "火车", "/treɪn/", "The train is long.", "🚂"],
   ["bullet train", "高铁", "/ˈbʊlɪt treɪn/", "The bullet train is very fast.", "🚄"],

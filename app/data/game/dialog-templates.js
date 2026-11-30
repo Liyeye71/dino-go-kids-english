@@ -239,8 +239,10 @@
     const allOthers = (pool || []).filter(
       (x) => x && x.word && x.word !== w.word && x.category === w.category
     );
+    /* 带子类型的词（如 school 食物）只在同子类里取干扰项，避免出现文具/人物等不合常识的选项 */
+    const sameType = w.subType ? allOthers.filter((x) => x.subType === w.subType) : allOthers;
     /* 人物词优先与人物词同组出干扰项，物品/交通词优先与非人物词同组 */
-    const sameGroup = allOthers.filter((x) => Boolean(x.isPerson) === Boolean(w.isPerson));
+    const sameGroup = sameType.filter((x) => Boolean(x.isPerson) === Boolean(w.isPerson));
     const others = sameGroup.length >= 2 ? sameGroup : allOthers;
     if (others.length < 2) return null;
 

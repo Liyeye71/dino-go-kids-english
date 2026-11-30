@@ -47,6 +47,14 @@ function ultraFormMeta(id) {
   return ULTRA_DINOS.find((d) => d.id === n) || ULTRA_DINOS[0];
 }
 function fmt(n) { return Number(n).toLocaleString("en-US"); }
+/* 属性值转义：名字输入等用户内容写入 HTML 属性前统一处理 */
+function escAttr(v) {
+  return String(v == null ? "" : v)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
 function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {

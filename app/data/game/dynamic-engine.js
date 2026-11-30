@@ -21,6 +21,7 @@
     { role: "noun", count: 1 },
     { role: "verb", count: 1 },
     { role: "feed", count: 1 },
+    { role: "color", count: 1 },
   ];
 
   /* 启蒙模式（3 岁）：2 选项，屏蔽情景对话（enlightenOn 由 shared.js 统一提供） */
@@ -113,12 +114,41 @@
     return { gameType: type, recordWrong: rule.recordWrong, targetWord: target };
   }
 
+  /* 颜色认知词池：复用 library 中 type=color 的词条（emoji 色块 + Ana 音频，无需新增图片） */
+  let _colorWordsCache = null;
+  function colorWords() {
+    if (_colorWordsCache) return _colorWordsCache;
+    const lib = window.DINO_WORD_LIBRARY || {};
+    _colorWordsCache = Object.keys(lib)
+      .map((key) => ({ ...lib[key], key }))
+      .filter((w) => w && w.type === "color")
+      .map((w) => ({
+        ...w,
+        isColor: true,
+        picPrompt: "What color is this?",
+        picHint: "看看颜色，选出正确的单词",
+      }));
+    return _colorWordsCache;
+  }
+  /* 颜色题不计错题、不写入主题词池，避免影响词书 / 满星复习规则 */
+  function makeColorQuestion() {
+    const pool = colorWords();
+    if (!pool.length) return null;
+    return {
+      gameType: "color",
+      recordWrong: false,
+      isColor: true,
+      poolKind: "color",
+      targetWord: pool[Math.floor(Math.random() * pool.length)],
+    };
+  }
+
   /* 组卷策略：
      - 每关固定 5 道题
      - 最终 BOSS 关（最后一关）：普通模式 5 道纯情景对话；启蒙模式降级为 5 道基础题
      - 后 50% 普通关（如 16 关的第 9~15 关、10 关的第 6~9 关）：前 4 道基础/动作题 + 第 5 道为情景对话（启蒙模式跳过对话）
      - 前 50% 普通关（如第 1~8 关 / 第 1~5 关）：5 道基础/动作题，不出情景对话 */
-  function buildSession(level, pool, sceneId, familiarSet, targetPool, totalLevels) {
+  function buildSession(level, pool, sceneId, familiarSet, targetPool, totalLevels, opts) {
     const size = quizSize(level);
     const total = Number(totalLevels) || (typeof levelsPerTheme === "function" ? levelsPerTheme() : 10);
     const usedWords = new Set();
@@ -146,6 +176,14 @@
     for (const slot of NORMAL_MIX) {
       for (let i = 0; i < slot.count; i++) {
         if (questions.length >= nonDialogTarget) break;
+        /* 颜色题：全主题通用；满星复习关跳过，保证只出已解锁词 */
+        if (slot.role === "color") {
+          if (!(opts && opts.skipColor)) {
+            const colorQuestion = makeColorQuestion();
+            if (colorQuestion) questions.push(colorQuestion);
+          }
+          continue;
+        }
         let type = "action";
         if (slot.role === "noun") type = pickType(nounTypesForStep(), usedTypes);
         else if (slot.role === "verb") {
@@ -196,6 +234,8 @@
       art: w.art || (() => UNKNOWN_ART(w.word)),
       phon: w.phon || "",
       category: w.category || "",
+      subType: w.subType || "",
+      isColor: Boolean(question.isColor),
       example: w.example || "",
       picHint: w.picHint || theme.picHint || "",
       picPrompt: w.picPrompt || theme.picPrompt || "",
@@ -222,7 +262,11 @@
     };
     /* 每日挑战可回退到公共题型实现，不受来源主题禁用限制 */
     const game = (theme.games && theme.games[question.gameType]) || getDefaultGame(question.gameType);
-    if (game && game.build) game.build(task, buildPool && buildPool.length ? buildPool : allWords);
+    /* 颜色题选项只从颜色词池取，不混入主题词 */
+    const taskPool = question.poolKind === "color"
+      ? colorWords()
+      : (buildPool && buildPool.length ? buildPool : allWords);
+    if (game && game.build) game.build(task, taskPool);
     return task;
   }
 
@@ -321,7 +365,9 @@
       /* 满星练习模式：选项也只用已解锁词，避免出现未学过的单词 */
       const optionPool = practicePool || allSceneWords;
 
-      const questions = buildSession(level, sessionPool, sceneId, null, targetPool, totalLevels);
+      const questions = buildSession(level, sessionPool, sceneId, null, targetPool, totalLevels, {
+        skipColor: Boolean(practicePool),
+      });
       const tasks = questions
         .filter((q) => theme.games[q.gameType] && theme.games[q.gameType].render)
         .map((q) => toTask(q, optionPool, dlg, sceneId, sessionPool, null, wordMap));
@@ -333,7 +379,7 @@
         : typesForCurrentTheme(IMPLEMENTED_TYPES).filter((t) => level > Math.floor(totalLevels / 2) || t !== "dialog");
       const filled = fillTasks(tasks, size, optionPool, dlg, sceneId, allowed.length ? allowed : IMPLEMENTED_TYPES, sessionPool, targetPool, wordMap).slice(0, size);
       /* 选项图片按本场景词池解析：动作动词取 action 目录，保证听音戳泡泡能显示动词图片 */
-      return filled.map((task) => attachOptionArt(task, allSceneWords, wordMap));
+      return filled.map((task) => (task.isColor ? task : attachOptionArt(task, allSceneWords, wordMap)));
     }
 
     /* ✈️🚌 单场景主题（上学了 / 去旅行）：与动物乐园共用同一套动态出题
@@ -420,9 +466,14 @@
     const others = pool.filter((x) => x.word !== task.word);
     const clean = others.filter((x) => !isAmbiguous(x, task));
     const sameCatClean = clean.filter((x) => x.category && x.category === task.category);
-    const sameSubClean = task.category === "noun"
+    let sameSubClean = task.category === "noun"
       ? sameCatClean.filter((x) => Boolean(x.isPerson) === Boolean(task.isPerson))
       : sameCatClean;
+    /* 带子类型的词（如 school 食物）优先只用同子类做干扰项，避免出现文具/人物等不合常识的选项 */
+    if (task.subType) {
+      const sameType = sameSubClean.filter((x) => x.subType === task.subType);
+      if (sameType.length >= count - 1) sameSubClean = sameType;
+    }
     /* 优先同子类无歧义 → 同词性无歧义 → 全池无歧义 → 兜底放开，保证选项总能凑齐 */
     let source = sameSubClean;
     if (source.length < count - 1) source = sameCatClean;
@@ -441,6 +492,8 @@
   /* 单词主图：优先使用数据层的 img，缺图时按主题目录拼路径并回退 emoji */
   function wordImageSrc(w) {
     if (!w) return "";
+    /* 颜色题没有专门图片，直接走 emoji 色块，避免发起不存在的图片请求 */
+    if (w.isColor) return w.img || "";
     return w.img || wordImgPath(w.word, w.themeId);
   }
   /* 带图片回退的通用插图：复用 shared.js 的 wordArtImg（webp → png → fallback） */
@@ -1073,21 +1126,31 @@
   }
 
   function defaultGames() {
+    const pic = {
+      label: "看图选词",
+      title: "看图，选出正确的单词",
+      prompt: "What is this animal?",
+      pageClass: "pic-page",
+      build: threeChoiceBuild,
+      render: renderPic,
+      getAnswerMeta: defaultAnswerMeta,
+      getPromptLines(q) {
+        const t = typeof currentTheme === "function" ? currentTheme() : null;
+        const prompt = (q && q.picPrompt) || (t && t.picPrompt) || this.prompt;
+        return prompt ? [prompt] : [];
+      },
+      getFeedbackOpts: wordOptionFeedback,
+    };
     return {
-      pic: {
-        label: "看图选词",
-        title: "看图，选出正确的单词",
-        prompt: "What is this animal?",
-        pageClass: "pic-page",
-        build: threeChoiceBuild,
-        render: renderPic,
-        getAnswerMeta: defaultAnswerMeta,
-        getPromptLines(q) {
-          const t = typeof currentTheme === "function" ? currentTheme() : null;
-          const prompt = (q && q.picPrompt) || (t && t.picPrompt) || this.prompt;
-          return prompt ? [prompt] : [];
-        },
-        getFeedbackOpts: wordOptionFeedback,
+      pic,
+      /* 颜色认知题：复用看图选词布局，题目来自 library 颜色词（emoji 色块） */
+      color: {
+        ...pic,
+        label: "认识颜色",
+        title: "看颜色，选出正确的单词",
+        prompt: "What color is this?",
+        /* 颜色题只做认知练习，不写主题错题库 */
+        getFeedbackOpts: (q) => ({ ...wordOptionFeedback(q), wrongBank: false }),
       },
       listen: {
         label: "听音戳泡泡",

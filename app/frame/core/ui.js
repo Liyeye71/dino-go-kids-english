@@ -60,6 +60,13 @@ function openSettings() {
           <div class="s-txt"><b>美音童声 Ana</b><span>${state.voice === "standard" ? "已关闭 · 当前为标准系统朗读" : "已开启 · 活泼自然的美音小女孩童声"}</span></div>
           <button class="switch ${state.voice !== "standard" ? "on" : ""}" data-action="toggle-voice" aria-label="美音童声开关"></button>
         </div>
+        <div class="name-block">
+          <div class="name-block-title">名字设置</div>
+          <div class="name-block-sub">改成宝宝和恐龙自己的名字，全站文案会同步更新</div>
+          <label class="name-field"><span>宝宝昵称</span><input id="set-child-name" type="text" maxlength="12" value="${escAttr(childName())}" placeholder="${DEFAULT_STATE.name}" autocomplete="off"></label>
+          <label class="name-field"><span>恐龙名字</span><input id="set-dino-name" type="text" maxlength="12" value="${escAttr(dinoName())}" placeholder="${DEFAULT_STATE.dinoName}" autocomplete="off"></label>
+          <button class="btn yellow name-save" data-action="save-names">保存名字</button>
+        </div>
         <div class="setting-row" data-action="install-guide" role="button">
           <div class="s-ic">${I.share(18)}</div>
           <div class="s-txt"><b>安装到主屏幕</b><span>全屏运行，像原生 App 一样</span></div>

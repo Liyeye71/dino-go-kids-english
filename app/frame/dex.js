@@ -5,14 +5,14 @@
    ============================================================ */
 
 let dexFilter = "all";
-let wordsLetter = "all";
+let wordsPos = "all";
 
 /* ------------------------------------------------ dex */
 const DEX_FILTERS = [["all", "全部"], ["baby", "幼年期"], ["teen", "成长期"], ["adult", "成熟期"], ["super", "完全体"], ["ultra", "究极体"]];
 const DEX_FILTER_PHASES = { baby: "幼年期", teen: "成长期", adult: "成熟期", super: "完全体", ultra: "究极体" };
 
 function dexRewardInfo() {
-  if (state.dex.length >= 6) return { title: "图鉴全收集 · 珊瑚海湾", note: "所有形态都已收录，小诺为你骄傲", cur: 6, max: 6, reward: "全部完成" };
+  if (state.dex.length >= 6) return { title: "图鉴全收集 · 珊瑚海湾", note: `所有形态都已收录，${dinoName()}为你骄傲`, cur: 6, max: 6, reward: "全部完成" };
   if (state.dex.length >= 4) return { title: "收集奖励 · 珊瑚海湾", note: `再发现 ${6 - state.dex.length} 种形态，解锁「珊瑚海湾」背景`, cur: state.dex.length, max: 6, reward: "珊瑚海湾" };
   return { title: "收集奖励 · 静谧湖畔", note: `再发现 ${4 - state.dex.length} 种形态，解锁「静谧湖畔」背景`, cur: state.dex.length, max: 4, reward: "静谧湖畔" };
 }
@@ -100,37 +100,50 @@ function ultraDexSection() {
 }
 
 /* ------------------------------------------------ words */
-/* 词汇本：只展示闯关答对后解锁的单词，未解锁的灰化占位 */
+/* 词汇本：只展示闯关答对后解锁的单词，未解锁的灰化占位；按词性分组 */
+const WORD_POS_ORDER = ["noun", "verb", "part", "adj", "adv", "num", "other"];
+/* 颜色归入名词组，但行内标签仍显示“颜色” */
+function wordGroupKey(w) {
+  if (!w) return "other";
+  return w.category === "color" ? "noun" : (w.category || "other");
+}
 function allWordsAlpha() {
   const byWord = new Map();
-  allThemeWords().forEach((w) => {
-    const unlocked = isWordUnlocked(w.word, w.themeId, w.sceneId);
-    const exist = byWord.get(w.word);
-    /* 同一拼写只保留一条，优先展示已解锁的那条 */
-    if (!exist || (!exist.unlocked && unlocked)) {
-      byWord.set(w.word, { wordObj: w, unlocked });
-    }
-  });
+  const add = (w, unlocked) => {
+    /* 同拼写 + 同词性只保留一条，优先展示已解锁的那条；颜色与同拼写名词分开 */
+    const key = `${w.word}|${w.category || ""}`;
+    const exist = byWord.get(key);
+    if (!exist || (!exist.unlocked && unlocked)) byWord.set(key, { w, unlocked });
+  };
+  allThemeWords().forEach((w) => add(w, isWordUnlocked(w.word, w.themeId, w.sceneId)));
+  if (typeof colorWordsForDex === "function") {
+    colorWordsForDex().forEach((w) => add(w, isWordUnlocked(w.word, "color", "")));
+  }
   const groupMap = new Map();
   let total = 0;
   let learned = 0;
   [...byWord.values()]
-    .sort((a, b) => a.wordObj.word.localeCompare(b.wordObj.word, "en"))
-    .forEach(({ wordObj: w, unlocked }) => {
+    .sort((a, b) => a.w.word.localeCompare(b.w.word, "en"))
+    .forEach(({ w, unlocked }) => {
       total += 1;
       if (unlocked) learned += 1;
-      const L = w.word[0].toUpperCase();
-      let g = groupMap.get(L);
-      if (!g) groupMap.set(L, (g = { letter: L, words: [] }));
+      const pos = wordGroupKey(w);
+      let g = groupMap.get(pos);
+      if (!g) groupMap.set(pos, (g = { pos, label: CATEGORY_ZH[pos] || "其他", words: [] }));
       g.words.push({ w, unlocked });
     });
-  return { groups: [...groupMap.values()], letterSet: new Set(groupMap.keys()), total, learned };
+  const rank = (pos) => {
+    const i = WORD_POS_ORDER.indexOf(pos);
+    return i < 0 ? WORD_POS_ORDER.length : i;
+  };
+  const groups = [...groupMap.values()].sort((a, b) => rank(a.pos) - rank(b.pos));
+  return { groups, total, learned };
 }
 
 function screenWords() {
-  const { groups, letterSet, total, learned } = allWordsAlpha();
-  const shown = wordsLetter === "all" ? groups : groups.filter((g) => g.letter === wordsLetter);
-  /* 进页或切字母时预加载首屏可见的最多 12 个已解锁单词语音，减少首次点击等待 */
+  const { groups, total, learned } = allWordsAlpha();
+  const shown = wordsPos === "all" ? groups : groups.filter((g) => g.pos === wordsPos);
+  /* 进页或切词性时预加载首屏可见的最多 12 个已解锁单词语音，减少首次点击等待 */
   if (typeof preloadVoice === "function") {
     const initialVoices = [];
     for (const g of shown) {
@@ -144,8 +157,9 @@ function screenWords() {
     }
     if (initialVoices.length) preloadVoice(initialVoices);
   }
-  const index = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
-    .map((L) => `<button class="wl ${wordsLetter === L ? "on" : ""} ${letterSet.has(L) ? "" : "off"}" data-action="filter-word" data-letter="${L}">${L}</button>`).join("");
+  const posBar = groups
+    .map((g) => `<button class="wl cat ${wordsPos === g.pos ? "on" : ""}" data-action="filter-word" data-pos="${g.pos}">${g.label}</button>`)
+    .join("");
   return `<section class="screen has-tab" data-screen="words">
     <div class="scroll">
       <div class="words-head">
@@ -154,12 +168,12 @@ function screenWords() {
       </div>
 
       <div class="wl-bar">
-        <button class="wl all ${wordsLetter === "all" ? "on" : ""}" data-action="filter-word" data-letter="all">ALL</button>
-        ${index}
+        <button class="wl all ${wordsPos === "all" ? "on" : ""}" data-action="filter-word" data-pos="all">ALL</button>
+        ${posBar}
       </div>
 
       ${shown.map((g) => `<div class="word-group">
-        <div class="wg-letter">${g.letter}<span>${g.words.length}</span></div>
+        <div class="wg-letter">${g.label}<span>${g.words.length}</span></div>
         <div class="wg-list">
           ${g.words.map(({ w, unlocked }) => {
             if (!unlocked) {

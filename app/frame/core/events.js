@@ -181,7 +181,7 @@ const ACTIONS = {
     go("collect", { replace: true });
   },
   "filter-dex"(el) { dexFilter = el.dataset.filter; sfx("tap"); render(); },
-  "filter-word"(el) { wordsLetter = el.dataset.letter; sfx("tap"); renderAndResetScroll(); },
+  "filter-word"(el) { wordsPos = el.dataset.pos; sfx("tap"); renderAndResetScroll(); },
   theme(el) { state.theme = el.dataset.theme; save(); sfx("tap"); render(); },
   "enlighten-toggle"() {
     /* 启蒙模式：2 选项，屏蔽情景对话 */
@@ -272,6 +272,20 @@ const ACTIONS = {
     toast(state.voice === "kids" ? "已开启美音童声 Ana" : "已切换标准系统朗读");
   },
   "install-guide"() { openInstallGuide(); },
+  "save-names"() {
+    /* 家长角：宝宝昵称与恐龙名字，空值回落到默认名，全站文案同步刷新 */
+    const childEl = $("#set-child-name");
+    const dinoEl = $("#set-dino-name");
+    const child = ((childEl && childEl.value) || "").trim().slice(0, 12) || DEFAULT_STATE.name;
+    const buddy = ((dinoEl && dinoEl.value) || "").trim().slice(0, 12) || DEFAULT_STATE.dinoName;
+    state.name = child;
+    state.dinoName = buddy;
+    save();
+    sfx("tap");
+    render();
+    openSettings();
+    toast("名字已保存");
+  },
   "reset-confirm"() { openResetConfirm(); },
   "confirm-reset"() {
     resetState();

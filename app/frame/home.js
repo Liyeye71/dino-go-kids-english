@@ -148,7 +148,7 @@ const DINO_GREETINGS = [
   "肚子咕噜噜，快去闯关!",
   "Let's go! 冒险开始!",
   "今天也要开心学单词!",
-  "Roar~ 我是最勇敢的小诺!",
+  "Roar~ 我是最勇敢的{name}!",
 ];
 let dinoGreetIdx = 0;
 
@@ -339,7 +339,7 @@ function screenHome() {
           <span class="bc-ring-ava"><img src="${avatarArtSrc()}" alt=""></span>
         </span>
         <span class="bc-evo-info">
-          <span class="bc-evo-stage">小诺 · ${st.name}</span>
+          <span class="bc-evo-stage">${dinoName()} · ${st.name}</span>
           <span class="bc-evo-sub">${evoSub}</span>
         </span>
       </button>
@@ -357,10 +357,10 @@ function screenHome() {
         ${HOME_WORDS_BAG_SVG}<span class="bc-prop-label">单词本</span>
       </button>
       <div class="bc-dino-stage">
-        <div class="bc-bubble">${DINO_GREETINGS[dinoGreetIdx]}</div>
+        <div class="bc-bubble">${DINO_GREETINGS[dinoGreetIdx].replace("{name}", dinoName())}</div>
         <div class="bc-dino-pad"></div>
         <div class="bc-dino-shadow"></div>
-        <button class="bc-dino-btn ${dinoCls}" data-action="poke-dino" aria-label="和小恐龙小诺互动">${dino(state.stage)}</button>
+        <button class="bc-dino-btn ${dinoCls}" data-action="poke-dino" aria-label="和小恐龙${dinoName()}互动">${dino(state.stage)}</button>
       </div>
       <button class="bc-prop bc-prop-nest ${hasReward ? "has-reward" : ""}" data-action="nest-open" aria-label="恐龙蛋巢奖励与今日任务">
         ${nestSvg}
@@ -521,14 +521,14 @@ function screenProfile() {
     <div class="scroll profile-scroll">
       <div class="profile-head">
         <button class="circle-btn" data-action="home" aria-label="返回">${I.back(18)}</button>
-        <div class="t"><h1>成长档案</h1><p>${state.name} · 和小诺一起长大的第 1 天</p></div>
+        <div class="t"><h1>成长档案</h1><p>${childName()} · 和${dinoName()}一起长大的第 1 天</p></div>
         <button class="circle-btn" data-action="settings" aria-label="设置">${I.gear(19)}</button>
       </div>
 
       <div class="profile-card">
         <svg class="leaf" viewBox="0 0 100 100"><path d="M96 96C92 52 68 20 24 6c8 34 24 58 48 70-18-12-32-26-40-44 24 20 44 42 64 64z" fill="#8FC47A"/></svg>
         <div class="pc-ava"><img class="ava-icon" src="${avatarArtSrc()}" alt=""></div>
-        <div class="pc-main"><b>${state.name}</b><span class="lv">LV.${stageIndex(state.stage) + 1}</span><p>加入 1 天 · 累计闯关 ${totalLevelsDone()} 次</p></div>
+        <div class="pc-main"><b>${childName()}</b><span class="lv">LV.${stageIndex(state.stage) + 1}</span><p>加入 1 天 · 累计闯关 ${totalLevelsDone()} 次</p></div>
         <div class="pc-stage"><span class="chip">${I.leaf(11)} ${st.name}</span><p>图鉴 No.${String(stageIndex(state.stage) + 1).padStart(3, "0")}</p></div>
       </div>
 
@@ -556,10 +556,10 @@ function screenProfile() {
 
       <div class="quote-card">
         <div class="qi">${I.flame(18, "#E2A62E")}</div>
-        <div class="q">小诺说：「今天也一起学 10 分钟吧，我离超级霸王龙又近了一步！」</div>
+        <div class="q">${dinoName()}说：「今天也一起学 10 分钟吧，我离超级霸王龙又近了一步！」</div>
       </div>
 
-      <div class="profile-cta"><button class="btn" data-action="start-quiz">去闯关，帮小诺进化 <span class="hint">+120 EXP</span></button></div>
+      <div class="profile-cta"><button class="btn" data-action="start-quiz">去闯关，帮${dinoName()}进化 <span class="hint">+120 EXP</span></button></div>
     </div>
   </section>`;
 }

@@ -56,6 +56,8 @@ function loadState() {
       ...initialState(),
       ...parsed,
       v: DEFAULT_STATE.v,
+      name: parsed.name || DEFAULT_STATE.name,
+      dinoName: parsed.dinoName || DEFAULT_STATE.dinoName,
       stars: Number(parsed.stars) || 0,
       tasks: { ...DEFAULT_STATE.tasks, ...(parsed.tasks || {}) },
       scene: parsed.scene || DEFAULT_STATE.scene,

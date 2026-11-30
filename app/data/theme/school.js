@@ -51,6 +51,7 @@ const SCHOOL_FOOD_WORDS = buildThemeWordList([
   ["carrot", "胡萝卜", "/ˈkærət/", "I eat a carrot at lunch.", "🥕"],
 ], "food").map((w) => ({
   ...w,
+  subType: "food",
   picHint: "猜猜这是什么食物",
 }));
 
