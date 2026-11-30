@@ -181,7 +181,7 @@ const ACTIONS = {
     go("collect", { replace: true });
   },
   "filter-dex"(el) { dexFilter = el.dataset.filter; sfx("tap"); render(); },
-  "filter-word"(el) { wordsPos = el.dataset.pos; sfx("tap"); renderAndResetScroll(); },
+  "filter-word"(el) { wordsLetter = el.dataset.letter || "all"; sfx("tap"); renderAndResetScroll(); },
   theme(el) { state.theme = el.dataset.theme; save(); sfx("tap"); render(); },
   "enlighten-toggle"() {
     /* 启蒙模式：2 选项，屏蔽情景对话 */
@@ -247,7 +247,16 @@ const ACTIONS = {
   },
   /* 🍎 动物喂食 Feed Animal */
   "fd-pick"(el) { selectOption(el.dataset.food, el); },
-  settings() { openSettings(); },
+  settings() { openSettings({ tab: "general" }); },
+  "settings-tab"(el) { sfx("tap"); openSettings({ tab: el.dataset.tab }); },
+  "rw-step"(el) { SettingsRewards.step(Number(el.dataset.idx), Number(el.dataset.delta)); },
+  "rw-icon-toggle"(el) { SettingsRewards.toggleIcon(Number(el.dataset.idx)); },
+  "rw-icon-pick"(el) { SettingsRewards.pickIcon(Number(el.dataset.idx), el.dataset.icon); },
+  "rw-add"() { SettingsRewards.add(); },
+  "rw-del"(el) { SettingsRewards.remove(Number(el.dataset.idx)); },
+  "rw-balance"() { SettingsRewards.balance(); },
+  "rw-reset"() { SettingsRewards.reset(); },
+  "rw-save"() { SettingsRewards.save(); },
   "wheel-open"() { LuckyWheel.open(); },
   "wheel-spin"() { LuckyWheel.spin(); },
   "wheel-win-ok"() { LuckyWheel.closeWinPop(); },
@@ -259,7 +268,7 @@ const ACTIONS = {
     state.sound = !state.sound;
     save();
     if (state.sound) { ensureAudio(); sfx("tap"); }
-    openSettings();
+    openSettings({ tab: "general", keepScroll: true });
     toast(state.sound ? "音效已开启" : "音效已关闭");
   },
   "toggle-voice"() {
@@ -268,7 +277,7 @@ const ACTIONS = {
     sfx("tap");
     stopSpeak();
     speak("Hello! Let's learn English together!");
-    openSettings();
+    openSettings({ tab: "general", keepScroll: true });
     toast(state.voice === "kids" ? "已开启美音童声 Ana" : "已切换标准系统朗读");
   },
   "install-guide"() { openInstallGuide(); },
@@ -283,7 +292,7 @@ const ACTIONS = {
     save();
     sfx("tap");
     render();
-    openSettings();
+    openSettings({ tab: "general", keepScroll: true });
     toast("名字已保存");
   },
   "reset-confirm"() { openResetConfirm(); },
@@ -303,6 +312,7 @@ const ACTIONS = {
   "record-say"() { recordSay(); },
   "play-voice"() { playVoice(); },
   "poke-dino"(el) { pokeDinoInteraction(el); },
+  "cheer-result-dino"(el) { if (window.ResultView) ResultView.cheerDino(el); },
   "island-prev"() { shiftIsland(-1); },
   "island-next"() { shiftIsland(1); },
   "island-jump"(el) { jumpIsland(el.dataset.idx); },
@@ -311,6 +321,13 @@ const ACTIONS = {
     toast(`${el.dataset.name || "新岛屿"}正在云雾中建造，先去每日飞艇抢先体验单词吧！`);
   },
 };
+
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t && t.dataset && t.dataset.rwLabel !== undefined) {
+    SettingsRewards.setLabel(Number(t.dataset.rwLabel), t.value);
+  }
+});
 
 document.addEventListener("click", (e) => {
   /* 长按进门后的同一次点击可能是从旧元素冒泡来的，直接吞掉避免误触新页面 */

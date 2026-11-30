@@ -1,5 +1,5 @@
 /* ============================================================
-   通用界面：底部导航、状态胶囊、场景、弹层与提示
+   通用界面：底部导航、状态胶囊、场景、家长设置弹层与提示
    ============================================================ */
 
 /* ------------------------------------------------ common UI */
@@ -38,54 +38,276 @@ function heroSkyClass() {
   return `${bgClass(state.bg)} sky-${skyPhase()}`;
 }
 
-
 function openOverlay(html) { $("#overlay-root").innerHTML = html; }
-function closeOverlay() { $("#overlay-root").innerHTML = ""; }
+function closeOverlay() {
+  rewardDraft = null;
+  rewardIconPickIdx = -1;
+  $("#overlay-root").innerHTML = "";
+}
 
-function openSettings() {
+/* ------------------------------------------------ parent settings */
+let settingsTab = "general";
+let rewardDraft = null;
+let rewardIconPickIdx = -1;
+
+function ensureRewardDraft() {
+  if (!rewardDraft) {
+    rewardDraft = window.LuckyWheel && LuckyWheel.getRewards
+      ? LuckyWheel.getRewards()
+      : [];
+  }
+  return rewardDraft;
+}
+
+function rewardDraftSum() {
+  return ensureRewardDraft().reduce((acc, it) => acc + (Math.max(0, Number(it.weight) || 0)), 0);
+}
+
+function renderGeneralSettingsTab() {
   const standalone = isStandaloneMode();
-  openOverlay(`<div class="overlay">
-    <div class="sheet">
-      <div class="grab"></div>
-      <h2>设置</h2>
-      <div class="sheet-sub">${standalone ? "当前已从主屏幕运行，体验和 App 一样。" : "调整声音、安装到主屏幕，或重置演示进度。"}</div>
-      <div style="margin-top:0.625rem">
-        <div class="setting-row">
-          <div class="s-ic">${I.volume(18)}</div>
-          <div class="s-txt"><b>音效与发音</b><span>答对 / 答错 / 翻页的提示音</span></div>
-          <button class="switch ${state.sound ? "on" : ""}" data-action="toggle-sound" aria-label="音效开关"></button>
+  const ava = typeof avatarArtSrc === "function" ? avatarArtSrc() : dinoArtSrc(state.stage, state.ultraSkin);
+  return `
+    <div class="set-sec-title">宝宝与伙伴</div>
+    <div class="set-card set-profile-card">
+      <div class="set-profile-head">
+        <span class="set-ava"><img src="${ava}" alt=""></span>
+        <div class="set-profile-meta">
+          <b>${esc(childName())} &amp; ${esc(dinoName())}</b>
+          <span>修改后全站称呼会同步更新</span>
         </div>
-        <div class="setting-row">
-          <div class="s-ic">${I.volume(18)}</div>
-          <div class="s-txt"><b>美音童声 Ana</b><span>${state.voice === "standard" ? "已关闭 · 当前为标准系统朗读" : "已开启 · 活泼自然的美音小女孩童声"}</span></div>
-          <button class="switch ${state.voice !== "standard" ? "on" : ""}" data-action="toggle-voice" aria-label="美音童声开关"></button>
+        <button type="button" class="set-save-pill" data-action="save-names">保存</button>
+      </div>
+      <div class="set-name-grid">
+        <label class="set-name-box">
+          <span>👶 宝宝昵称</span>
+          <input id="set-child-name" type="text" maxlength="12" value="${escAttr(childName())}" placeholder="${DEFAULT_STATE.name}" autocomplete="off">
+        </label>
+        <label class="set-name-box">
+          <span>🦕 恐龙名字</span>
+          <input id="set-dino-name" type="text" maxlength="12" value="${escAttr(dinoName())}" placeholder="${DEFAULT_STATE.dinoName}" autocomplete="off">
+        </label>
+      </div>
+    </div>
+
+    <div class="set-sec-title">声音与朗读</div>
+    <div class="set-card">
+      <div class="setting-row">
+        <div class="s-ic tone-gold">${I.volume(18)}</div>
+        <div class="s-txt"><b>音效与发音</b><span>答对 / 答错 / 翻页的互动提示音</span></div>
+        <button type="button" class="switch ${state.sound ? "on" : ""}" data-action="toggle-sound" aria-label="音效开关"></button>
+      </div>
+      <div class="setting-row">
+        <div class="s-ic tone-sky">${I.speaker(18)}</div>
+        <div class="s-txt"><b>美音童声 Ana</b><span>${state.voice === "standard" ? "已关闭 · 当前为标准系统朗读" : "已开启 · 活泼自然的美音童声"}</span></div>
+        <button type="button" class="switch ${state.voice !== "standard" ? "on" : ""}" data-action="toggle-voice" aria-label="美音童声开关"></button>
+      </div>
+    </div>
+
+    <div class="set-sec-title">应用与数据</div>
+    <div class="set-card">
+      <div class="setting-row is-link" data-action="install-guide" role="button">
+        <div class="s-ic tone-green">${I.share(18)}</div>
+        <div class="s-txt"><b>安装到主屏幕</b><span>${standalone ? "已从主屏幕运行" : "全屏运行，像原生 App 一样"}</span></div>
+        <span class="s-chev">${I.chevron(12)}</span>
+      </div>
+      <div class="setting-row is-link" data-action="reset-confirm" role="button">
+        <div class="s-ic tone-danger">${I.refresh(18)}</div>
+        <div class="s-txt"><b class="is-danger">清空学习数据</b><span>星星、成长值与闯关进度全部归零</span></div>
+        <span class="s-chev">${I.chevron(12)}</span>
+      </div>
+    </div>
+
+    <div class="set-foot-ver">DinoGo · 恐龙英语 · 离线可用</div>`;
+}
+
+function renderRewardsSettingsTab() {
+  const list = ensureRewardDraft();
+  const sum = rewardDraftSum();
+  const diff = 100 - sum;
+  const statusCls = sum === 100 ? "is-ok" : (sum < 100 ? "is-low" : "is-over");
+  const statusText = sum === 100
+    ? `总比重 100% ✓`
+    : sum < 100
+      ? `总比重 ${sum}% · 还差 ${diff}%`
+      : `总比重 ${sum}% · 超出 ${-diff}%`;
+  const icons = (window.LuckyWheel && LuckyWheel.REWARD_ICONS) || ["🎁", "📚", "📺", "🦕", "🍪", "🧩", "🌙", "🚲", "🎨", "🧸", "🌳", "📖", "🍦", "⭐"];
+  const palette = (window.LuckyWheel && LuckyWheel.WHEEL_PALETTE) || [{ color: "#CFE9C8" }];
+
+  const rows = list.map((item, i) => {
+    const bg = item.color || palette[i % palette.length].color;
+    const showPicker = rewardIconPickIdx === i;
+    const pickerHtml = showPicker ? `<div class="rw-icon-picker">${icons.map((ic) =>
+      `<button type="button" class="rw-ico-opt${ic === item.icon ? " on" : ""}" data-action="rw-icon-pick" data-idx="${i}" data-icon="${ic}">${ic}</button>`
+    ).join("")}</div>` : "";
+    return `<div class="rw-item">
+      <div class="rw-item-main">
+        <button type="button" class="rw-ico" style="background:${bg}" data-action="rw-icon-toggle" data-idx="${i}" aria-label="更换图标">${item.icon || "🎁"}</button>
+        <input class="rw-name" type="text" maxlength="16" value="${escAttr(item.label)}" data-rw-label="${i}" placeholder="输入奖励名称" autocomplete="off">
+        <div class="rw-stepper" aria-label="比重调节">
+          <button type="button" class="rw-step-btn" data-action="rw-step" data-idx="${i}" data-delta="-1" aria-label="减少比重"${item.weight <= 1 ? " disabled" : ""}>−</button>
+          <span class="rw-step-val num">${item.weight}%</span>
+          <button type="button" class="rw-step-btn" data-action="rw-step" data-idx="${i}" data-delta="1" aria-label="增加比重"${item.weight >= 99 ? " disabled" : ""}>+</button>
         </div>
-        <div class="name-block">
-          <div class="name-block-title">名字设置</div>
-          <div class="name-block-sub">改成宝宝和恐龙自己的名字，全站文案会同步更新</div>
-          <label class="name-field"><span>宝宝昵称</span><input id="set-child-name" type="text" maxlength="12" value="${escAttr(childName())}" placeholder="${DEFAULT_STATE.name}" autocomplete="off"></label>
-          <label class="name-field"><span>恐龙名字</span><input id="set-dino-name" type="text" maxlength="12" value="${escAttr(dinoName())}" placeholder="${DEFAULT_STATE.dinoName}" autocomplete="off"></label>
-          <button class="btn yellow name-save" data-action="save-names">保存名字</button>
-        </div>
-        <div class="setting-row" data-action="install-guide" role="button">
-          <div class="s-ic">${I.share(18)}</div>
-          <div class="s-txt"><b>安装到主屏幕</b><span>全屏运行，像原生 App 一样</span></div>
-          <span style="color:#B3A78E">${I.chevron(12)}</span>
-        </div>
-        <div class="setting-row" data-action="reset-confirm" role="button">
-          <div class="s-ic">${I.refresh(18)}</div>
-          <div class="s-txt"><b>清空学习数据</b><span>星星、成长值与闯关进度全部归零</span></div>
-          <span style="color:#B3A78E">${I.chevron(12)}</span>
-        </div>
-        <div class="setting-row">
-          <div class="s-ic">${I.info(18)}</div>
-          <div class="s-txt"><b>DinoGo · 恐龙英语</b><span>交互概念版 v1.0 · 离线可用</span></div>
+        <button type="button" class="rw-del" data-action="rw-del" data-idx="${i}" aria-label="删除奖励"${list.length <= 2 ? " disabled" : ""}>${I.close(12)}</button>
+      </div>
+      ${pickerHtml}
+    </div>`;
+  }).join("");
+
+  return `
+    <div class="rw-summary ${statusCls}">
+      <div class="rw-sum-top">
+        <span class="rw-sum-badge">${statusText}</span>
+        <div class="rw-sum-ops">
+          <button type="button" class="rw-mini-btn" data-action="rw-add">＋ 新增</button>
+          <button type="button" class="rw-mini-btn ghost" data-action="rw-reset">恢复默认</button>
         </div>
       </div>
-      <div class="sheet-actions"><button class="btn ghost" data-action="close-overlay">完成</button></div>
+      <div class="rw-sum-bar"><i style="width:${Math.min(100, sum)}%"></i></div>
+    </div>
+
+    <div class="rw-list">${rows}</div>
+
+    <div class="rw-footer">
+      ${sum !== 100 ? `<button type="button" class="btn ghost rw-balance-btn" data-action="rw-balance">一键配平到 100%</button>` : ""}
+      <button type="button" class="btn rw-save-btn" data-action="rw-save"${sum !== 100 ? " disabled" : ""}>${sum === 100 ? "保存转盘配置" : `总比重需满 100%（当前 ${sum}%）`}</button>
+    </div>`;
+}
+
+function openSettings(opts) {
+  if (opts && opts.tab) settingsTab = opts.tab;
+  const keepScroll = Boolean(opts && opts.keepScroll);
+  const prevSheet = keepScroll ? $(".settings-sheet") : null;
+  const prevScrollTop = prevSheet ? prevSheet.scrollTop : 0;
+
+  if (settingsTab === "rewards") ensureRewardDraft();
+
+  openOverlay(`<div class="overlay">
+    <div class="sheet settings-sheet">
+      <div class="grab"></div>
+      <div class="set-head">
+        <div>
+          <h2>家长设置</h2>
+          <div class="sheet-sub">${settingsTab === "rewards" ? "自定义转盘奖品与中奖比重，总和需为 100%" : "管理宝宝档案、声音朗读与应用数据"}</div>
+        </div>
+        <button type="button" class="set-close" data-action="close-overlay" aria-label="关闭设置">${I.close(16)}</button>
+      </div>
+      <div class="set-seg" role="tablist">
+        <button type="button" class="set-seg-btn${settingsTab === "general" ? " on" : ""}" data-action="settings-tab" data-tab="general" role="tab" aria-selected="${settingsTab === "general"}">常规设置</button>
+        <button type="button" class="set-seg-btn${settingsTab === "rewards" ? " on" : ""}" data-action="settings-tab" data-tab="rewards" role="tab" aria-selected="${settingsTab === "rewards"}">转盘奖励</button>
+      </div>
+      <div class="set-body">
+        ${settingsTab === "rewards" ? renderRewardsSettingsTab() : renderGeneralSettingsTab()}
+      </div>
     </div>
   </div>`);
+
+  if (keepScroll && prevScrollTop > 0) {
+    const nextSheet = $(".settings-sheet");
+    if (nextSheet) nextSheet.scrollTop = prevScrollTop;
+  }
 }
+
+/* 家长设置 · 转盘奖励草稿操作 */
+const SettingsRewards = {
+  setLabel(idx, val) {
+    const list = ensureRewardDraft();
+    if (!list[idx]) return;
+    list[idx].label = String(val || "").slice(0, 16);
+    list[idx].short = list[idx].label.trim().slice(0, 4);
+  },
+  step(idx, delta) {
+    const list = ensureRewardDraft();
+    if (!list[idx]) return;
+    const next = clamp((Number(list[idx].weight) || 1) + delta, 1, 99);
+    if (next === list[idx].weight) return;
+    list[idx].weight = next;
+    sfx("tap");
+    openSettings({ tab: "rewards", keepScroll: true });
+  },
+  toggleIcon(idx) {
+    rewardIconPickIdx = rewardIconPickIdx === idx ? -1 : idx;
+    sfx("tap");
+    openSettings({ tab: "rewards", keepScroll: true });
+  },
+  pickIcon(idx, icon) {
+    const list = ensureRewardDraft();
+    if (list[idx]) list[idx].icon = icon;
+    rewardIconPickIdx = -1;
+    sfx("tap");
+    openSettings({ tab: "rewards", keepScroll: true });
+  },
+  add() {
+    const list = ensureRewardDraft();
+    if (list.length >= 16) { toast("最多添加 16 项转盘奖励"); return; }
+    const palette = (window.LuckyWheel && LuckyWheel.WHEEL_PALETTE) || [{ color: "#CFE9C8", ink: "#2F5B3A" }];
+    const pal = palette[list.length % palette.length];
+    const remain = Math.max(1, 100 - rewardDraftSum());
+    list.push({
+      id: `custom_${Date.now().toString(36)}`,
+      label: "新奖励",
+      short: "新奖励",
+      color: pal.color,
+      ink: pal.ink,
+      weight: Math.min(10, remain),
+      icon: "🎁",
+    });
+    sfx("tap");
+    openSettings({ tab: "rewards", keepScroll: true });
+    const sh = $(".settings-sheet");
+    if (sh) sh.scrollTop = sh.scrollHeight;
+  },
+  remove(idx) {
+    const list = ensureRewardDraft();
+    if (list.length <= 2) { toast("至少保留 2 项转盘奖励"); return; }
+    list.splice(idx, 1);
+    if (rewardIconPickIdx === idx) rewardIconPickIdx = -1;
+    else if (rewardIconPickIdx > idx) rewardIconPickIdx -= 1;
+    sfx("tap");
+    openSettings({ tab: "rewards", keepScroll: true });
+  },
+  balance() {
+    const list = ensureRewardDraft();
+    if (!list.length) return;
+    const sum = rewardDraftSum();
+    if (sum === 100) return;
+    /* 按当前相对比例把总比重配平到精确 100%（每项至少 1%） */
+    const baseTotal = sum > 0 ? sum : list.length;
+    const raw = list.map((it) => Math.max(1, Math.floor(((it.weight || 1) / baseTotal) * 100)));
+    let cur = raw.reduce((a, b) => a + b, 0);
+    let i = 0;
+    while (cur < 100) { raw[i % raw.length] += 1; cur += 1; i += 1; }
+    i = 0;
+    while (cur > 100) {
+      const idx = i % raw.length;
+      if (raw[idx] > 1) { raw[idx] -= 1; cur -= 1; }
+      i += 1;
+    }
+    list.forEach((it, idx) => { it.weight = raw[idx]; });
+    sfx("tap");
+    openSettings({ tab: "rewards", keepScroll: true });
+    toast("已按比例配平到 100%");
+  },
+  reset() {
+    if (window.LuckyWheel && LuckyWheel.resetRewards) LuckyWheel.resetRewards();
+    rewardDraft = window.LuckyWheel && LuckyWheel.getDefaultRewards ? LuckyWheel.getDefaultRewards() : [];
+    rewardIconPickIdx = -1;
+    sfx("tap");
+    openSettings({ tab: "rewards", keepScroll: true });
+    toast("已恢复默认 12 项转盘奖励");
+  },
+  save() {
+    if (!window.LuckyWheel || !LuckyWheel.saveRewards) return;
+    const res = LuckyWheel.saveRewards(ensureRewardDraft());
+    if (!res.ok) { toast(res.msg); return; }
+    rewardDraft = LuckyWheel.getRewards();
+    rewardIconPickIdx = -1;
+    sfx("coin");
+    openSettings({ tab: "rewards", keepScroll: true });
+    toast(res.msg);
+  },
+};
+
 function openInstallGuide() {
   const ios = isIOSDevice();
   openOverlay(`<div class="overlay">

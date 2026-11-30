@@ -97,15 +97,30 @@
     const s = _state();
     return s.spinDay === dateKey() ? Math.max(0, Number(s.spinCount) || 0) : 0;
   }
-  /* 统一奖励池（12 种 · 面向 3-6 岁小朋友）：weight 总和 100，日常亲子陪伴与小奖励为主，小玩具/去公园/冰淇淋为低概率大奖
+  /* 统一奖励池（默认 12 种 · 面向 3-6 岁小朋友）：weight 总和 100
      配色统一为项目奶油+水彩体系：低饱和底色 + 深色墨水字，相邻扇区冷暖交替 */
-  const REWARD_POOL = [
+  const WHEEL_PALETTE = [
+    { color: "#CFE9C8", ink: "#2F5B3A" },
+    { color: "#FBEBC8", ink: "#6B4E1E" },
+    { color: "#E7D9F3", ink: "#51406E" },
+    { color: "#FAD9C2", ink: "#7A4526" },
+    { color: "#D4E4F2", ink: "#31536E" },
+    { color: "#F8DDE4", ink: "#7A4052" },
+    { color: "#CFE9DE", ink: "#2A5747" },
+    { color: "#F7EBC0", ink: "#6C5A20" },
+    { color: "#F5CFC7", ink: "#7A3A31" },
+    { color: "#DFEAC8", ink: "#46603A" },
+    { color: "#DCE0F5", ink: "#3B4473" },
+    { color: "#FBE2CE", ink: "#7A4B2A" },
+  ];
+  const REWARD_ICONS = ["📚", "📺", "🦕", "🍪", "🧩", "🌙", "🚲", "🎨", "🧸", "🌳", "📖", "🍦", "🎁", "⭐", "🎈", "🍓"];
+  const DEFAULT_REWARD_POOL = [
     { id: "story",    label: "睡前多讲1个故事",     short: "讲故事",   color: "#CFE9C8", ink: "#2F5B3A", weight: 14, icon: "📚" },
     { id: "cartoon",  label: "看动画片15分钟",      short: "动画15分", color: "#FBEBC8", ink: "#6B4E1E", weight: 12, icon: "📺" },
     { id: "sticker",  label: "恐龙小贴纸1张",       short: "小贴纸",   color: "#E7D9F3", ink: "#51406E", weight: 13, icon: "🦕" },
     { id: "snack",    label: "挑1个小零食",         short: "小零食",   color: "#FAD9C2", ink: "#7A4526", weight: 8,  icon: "🍪" },
-    { id: "game",     label: "一起玩玩具20分",      short: "玩玩具",   color: "#D4E4F2", ink: "#31536E", weight: 10,  icon: "🧩" },
-    { id: "sleep",    label: "今晚自由选择跟谁睡觉", short: "选谁陪睡", color: "#F8DDE4", ink: "#7A4052", weight: 9, icon: "🌙" },
+    { id: "game",     label: "一起玩玩具20分",      short: "玩玩具",   color: "#D4E4F2", ink: "#31536E", weight: 10, icon: "🧩" },
+    { id: "sleep",    label: "今晚自由选择跟谁睡觉", short: "选谁陪睡", color: "#F8DDE4", ink: "#7A4052", weight: 9,  icon: "🌙" },
     { id: "bike",     label: "小区骑车1圈",         short: "去骑车",   color: "#CFE9DE", ink: "#2A5747", weight: 8,  icon: "🚲" },
     { id: "craft",    label: "一起画画做手工",      short: "画画手工", color: "#F7EBC0", ink: "#6C5A20", weight: 10, icon: "🎨" },
     { id: "toy",      label: "买1个小玩具",         short: "小玩具",   color: "#F5CFC7", ink: "#7A3A31", weight: 3,  icon: "🧸" },
@@ -115,7 +130,50 @@
   ];
   /* 兼容历史已抽中记录的旧 id 图标 */
   const PRIZE_ICON = { hug: "🐎", zoo: "🦁" };
-  REWARD_POOL.forEach((p) => { PRIZE_ICON[p.id] = p.icon; });
+  function syncPrizeIcons(list) {
+    DEFAULT_REWARD_POOL.forEach((p) => { PRIZE_ICON[p.id] = p.icon; });
+    (list || []).forEach((p) => { if (p && p.id && p.icon) PRIZE_ICON[p.id] = p.icon; });
+  }
+  syncPrizeIcons(DEFAULT_REWARD_POOL);
+
+  function shortLabelOf(label, short) {
+    const s = String(short || "").trim();
+    if (s) return s.slice(0, 4);
+    const l = String(label || "").trim();
+    return l.length <= 4 ? l : l.slice(0, 4);
+  }
+
+  /* 规范化奖品列表：补齐颜色、短名与图标 */
+  function normalizeRewards(raw) {
+    return raw.map((item, i) => {
+      const pal = WHEEL_PALETTE[i % WHEEL_PALETTE.length];
+      const label = String((item && item.label) || "").trim().slice(0, 18);
+      return {
+        id: (item && item.id) || `custom_${i + 1}`,
+        label: label || `自定义奖励${i + 1}`,
+        short: shortLabelOf(label || `奖励${i + 1}`, item && item.short),
+        color: (item && item.color) || pal.color,
+        ink: (item && item.ink) || pal.ink,
+        weight: Math.max(1, Math.round(Number(item && item.weight) || 0)),
+        icon: (item && item.icon) || "🎁",
+      };
+    });
+  }
+
+  /* 当前生效的转盘奖励池（优先使用家长自定义配置，未配置或无效时回落默认池） */
+  function activeRewardPool() {
+    const s = _state();
+    const custom = s && Array.isArray(s.wheelRewards) ? s.wheelRewards : null;
+    if (custom && custom.length >= 2) {
+      const sum = custom.reduce((acc, it) => acc + (Number(it && it.weight) || 0), 0);
+      if (sum > 0) {
+        const list = normalizeRewards(custom);
+        syncPrizeIcons(list);
+        return list;
+      }
+    }
+    return DEFAULT_REWARD_POOL;
+  }
 
   /* 按 weight 随机抽取索引 */
   function pickWeightedIndex(list) {
@@ -128,19 +186,22 @@
     return 0;
   }
 
-  /* 构建并缓存 12 扇区 SVG 盘面（0 号扇区正对顶部指针） */
+  /* 构建并缓存多扇区 SVG 盘面（0 号扇区正对顶部指针） */
   let _wheelSvgCache = "";
+  function invalidateWheelCache() { _wheelSvgCache = ""; }
   function buildWheelSVG() {
     if (_wheelSvgCache) return _wheelSvgCache;
+    const pool = activeRewardPool();
     const cx = 200, cy = 200, r = 196;
-    const sliceDeg = 360 / REWARD_POOL.length;
-    const slices = REWARD_POOL.map((p, i) => {
+    const sliceDeg = 360 / pool.length;
+    const slices = pool.map((p, i) => {
       const a1 = (-90 - sliceDeg / 2 + i * sliceDeg) * Math.PI / 180;
       const a2 = (-90 + sliceDeg / 2 + i * sliceDeg) * Math.PI / 180;
       const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
       const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+      const largeArc = sliceDeg > 180 ? 1 : 0;
       return `<g>
-        <path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z"
+        <path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${largeArc} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z"
           fill="${p.color}" stroke="#5C411D" stroke-width="2.4" stroke-linejoin="round" stroke-opacity=".55"/>
         <g transform="translate(${cx},${cy}) rotate(${i * sliceDeg})">
           <text x="0" y="-150" text-anchor="middle" fill="${p.ink}" font-size="12.5" font-weight="800">${p.short}</text>
@@ -334,8 +395,9 @@
     if (state.spinDay !== dateKey()) { state.spinDay = dateKey(); state.spinCount = 0; }
     state.spinCount = (Number(state.spinCount) || 0) + 1;
 
-    const winIdx = pickWeightedIndex(REWARD_POOL);
-    const prize = REWARD_POOL[winIdx];
+    const pool = activeRewardPool();
+    const winIdx = pickWeightedIndex(pool);
+    const prize = pool[winIdx];
     if (!Array.isArray(state.coupons)) state.coupons = [];
     const now = new Date();
     const pad = (n) => String(n).padStart(2, "0");
@@ -360,7 +422,7 @@
     if (rimEl) rimEl.classList.add("spinning-fast");
 
     /* 3. requestAnimationFrame 物理缓动 + 跨扇区指针滴答声 */
-    const sliceDeg = 360 / REWARD_POOL.length;
+    const sliceDeg = 360 / pool.length;
     const targetMod = (360 - winIdx * sliceDeg) % 360;
     const jitter = (Math.random() - 0.5) * (sliceDeg * 0.55);
     const curMod = ((currentDeg % 360) + 360) % 360;
@@ -443,6 +505,42 @@
     refreshHistoryList();
   }
 
+  function getDefaultRewards() {
+    return DEFAULT_REWARD_POOL.map((p) => ({ ...p }));
+  }
+
+  function getRewards() {
+    return activeRewardPool().map((p) => ({ ...p }));
+  }
+
+  function saveRewards(list) {
+    if (!Array.isArray(list) || list.length < 2) {
+      return { ok: false, msg: "至少保留 2 项转盘奖励" };
+    }
+    const clean = normalizeRewards(list);
+    if (clean.some((it) => !it.label)) {
+      return { ok: false, msg: "奖品名称不能为空" };
+    }
+    const sum = clean.reduce((acc, it) => acc + it.weight, 0);
+    if (sum !== 100) {
+      return { ok: false, msg: `所有奖励比重之和必须为 100%（当前 ${sum}%）` };
+    }
+    const s = _state();
+    s.wheelRewards = clean;
+    syncPrizeIcons(clean);
+    invalidateWheelCache();
+    save();
+    return { ok: true, msg: "转盘奖励已保存" };
+  }
+
+  function resetRewards() {
+    const s = _state();
+    delete s.wheelRewards;
+    syncPrizeIcons(DEFAULT_REWARD_POOL);
+    invalidateWheelCache();
+    save();
+  }
+
   window.LuckyWheel = {
     open,
     spin,
@@ -450,6 +548,12 @@
     askRedeem,
     cancelRedeem,
     redeem,
+    getRewards,
+    getDefaultRewards,
+    saveRewards,
+    resetRewards,
+    REWARD_ICONS,
+    WHEEL_PALETTE,
     isSpinning: () => spinning,
   };
 })();

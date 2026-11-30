@@ -15,6 +15,7 @@ function render() {
     if (sc) sc.scrollTop = prevScroll;
   }
   if (window.QuizView) QuizView.afterRender();
+  if (current === "result" && window.ResultView) ResultView.afterRender();
   if (current === "home") fitHomeWord();
 }
 

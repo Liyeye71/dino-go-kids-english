@@ -5,7 +5,7 @@
    ============================================================ */
 
 let dexFilter = "all";
-let wordsPos = "all";
+let wordsLetter = "all";
 
 /* ------------------------------------------------ dex */
 const DEX_FILTERS = [["all", "全部"], ["baby", "幼年期"], ["teen", "成长期"], ["adult", "成熟期"], ["super", "完全体"], ["ultra", "究极体"]];
@@ -102,11 +102,8 @@ function ultraDexSection() {
 /* ------------------------------------------------ words */
 /* 词汇本：只展示闯关答对后解锁的单词，未解锁的灰化占位；按词性分组 */
 const WORD_POS_ORDER = ["noun", "verb", "part", "adj", "adv", "num", "other"];
-/* 颜色归入名词组，但行内标签仍显示“颜色” */
-function wordGroupKey(w) {
-  if (!w) return "other";
-  return w.category === "color" ? "noun" : (w.category || "other");
-}
+/* ------------------------------------------------ words */
+/* 词汇本：按 A–Z 字母分组的贴纸收集册；已解锁排前、未解锁紧凑折叠 */
 function allWordsAlpha() {
   const byWord = new Map();
   const add = (w, unlocked) => {
@@ -127,29 +124,26 @@ function allWordsAlpha() {
     .forEach(({ w, unlocked }) => {
       total += 1;
       if (unlocked) learned += 1;
-      const pos = wordGroupKey(w);
-      let g = groupMap.get(pos);
-      if (!g) groupMap.set(pos, (g = { pos, label: CATEGORY_ZH[pos] || "其他", words: [] }));
-      g.words.push({ w, unlocked });
+      const L = (w.word && w.word[0] ? w.word[0] : "#").toUpperCase();
+      let g = groupMap.get(L);
+      if (!g) groupMap.set(L, (g = { letter: L, unlocked: [], locked: [] }));
+      if (unlocked) g.unlocked.push(w);
+      else g.locked.push(w);
     });
-  const rank = (pos) => {
-    const i = WORD_POS_ORDER.indexOf(pos);
-    return i < 0 ? WORD_POS_ORDER.length : i;
-  };
-  const groups = [...groupMap.values()].sort((a, b) => rank(a.pos) - rank(b.pos));
-  return { groups, total, learned };
+  const groups = [...groupMap.values()].sort((a, b) => a.letter.localeCompare(b.letter, "en"));
+  return { groups, letterSet: new Set(groupMap.keys()), total, learned };
 }
 
 function screenWords() {
-  const { groups, total, learned } = allWordsAlpha();
-  const shown = wordsPos === "all" ? groups : groups.filter((g) => g.pos === wordsPos);
-  /* 进页或切词性时预加载首屏可见的最多 12 个已解锁单词语音，减少首次点击等待 */
+  const { groups, letterSet, total, learned } = allWordsAlpha();
+  const shown = wordsLetter === "all" ? groups : groups.filter((g) => g.letter === wordsLetter);
+  /* 进页或切字母时预加载首屏可见的最多 12 个已解锁单词语音，减少首次点击等待 */
   if (typeof preloadVoice === "function") {
     const initialVoices = [];
     for (const g of shown) {
-      for (const item of g.words) {
-        if (item.unlocked && item.w && item.w.word) {
-          initialVoices.push(item.w.word);
+      for (const w of g.unlocked) {
+        if (w && w.word) {
+          initialVoices.push(w.word);
           if (initialVoices.length >= 12) break;
         }
       }
@@ -157,46 +151,96 @@ function screenWords() {
     }
     if (initialVoices.length) preloadVoice(initialVoices);
   }
-  const posBar = groups
-    .map((g) => `<button class="wl cat ${wordsPos === g.pos ? "on" : ""}" data-action="filter-word" data-pos="${g.pos}">${g.label}</button>`)
-    .join("");
+
+  const pct = total ? Math.round((learned / total) * 100) : 0;
+  const ringC = 138.23;
+  const ringOff = (ringC * (1 - pct / 100)).toFixed(2);
+  const heroTip = learned >= total && total > 0
+    ? "全部单词已收集！太棒啦"
+    : learned === 0
+      ? "去闯关答对单词，就能贴进收集册"
+      : `已点亮 ${learned} 张贴纸，再学 ${total - learned} 词集齐`;
+
+  const index = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
+    .map((L) => {
+      const has = letterSet.has(L);
+      return `<button type="button" class="wl${wordsLetter === L ? " on" : ""}${has ? "" : " off"}" data-action="filter-word" data-letter="${L}"${has ? "" : " disabled"}>${L}</button>`;
+    }).join("");
+
+  const groupsHtml = shown.map((g) => {
+    const gTotal = g.unlocked.length + g.locked.length;
+    const gPct = gTotal ? Math.round((g.unlocked.length / gTotal) * 100) : 0;
+    const unlockedHtml = g.unlocked.length
+      ? `<div class="wg-grid">${g.unlocked.map((w, idx) => {
+          const cat = categoryZh(w);
+          const catCls = w.category || "other";
+          return `<button type="button" class="word-card" data-action="speak-word" data-word="${esc(w.word)}" aria-label="朗读 ${w.word} ${w.zh}">
+            <div class="wc-top">
+              ${cat ? `<span class="wc-pos cat-${catCls}">${cat}</span>` : `<span></span>`}
+              <span class="wc-say" aria-hidden="true">${I.speaker(14, "#3B7A4A")}</span>
+            </div>
+            <div class="wc-art t${idx % 4}">${w.art()}</div>
+            <div class="wc-word">${esc(w.word)}</div>
+            <div class="wc-zh">${esc(w.zh || "")}</div>
+            ${w.phon ? `<div class="wc-phon">${esc(w.phon)}</div>` : ""}
+          </button>`;
+        }).join("")}</div>`
+      : "";
+
+    const maxChips = 6;
+    const shownLocked = g.locked.slice(0, maxChips);
+    const moreLocked = g.locked.length - shownLocked.length;
+    const lockedHtml = g.locked.length
+      ? `<div class="wg-locked-grid">
+          ${shownLocked.map((w) => `<div class="word-lock-chip" aria-label="未解锁单词">
+            <span class="wlc-ic">${I.lock(12, "#B9AE99")}</span>
+            <b>???</b>
+            ${categoryZh(w) ? `<em>${categoryZh(w)}</em>` : ""}
+          </div>`).join("")}
+          ${moreLocked > 0 ? `<div class="word-lock-chip is-more">+${moreLocked} 个待解锁</div>` : ""}
+        </div>`
+      : "";
+
+    return `<div class="word-group">
+      <div class="wg-head">
+        <span class="wg-badge">${g.letter}</span>
+        <div class="wg-prog">
+          <span class="wg-cnt"><b>${g.unlocked.length}</b> / ${gTotal} 词</span>
+          <span class="wg-bar"><i style="width:${gPct}%"></i></span>
+        </div>
+      </div>
+      ${unlockedHtml}
+      ${lockedHtml}
+    </div>`;
+  }).join("");
+
   return `<section class="screen has-tab" data-screen="words">
     <div class="scroll">
-      <div class="words-head">
-        <div class="t"><h1>单词本</h1><p>闯关答对就能解锁新单词</p></div>
-        <div class="words-count"><b class="num">${learned}</b><span>/ ${total} 词</span></div>
-      </div>
-
-      <div class="wl-bar">
-        <button class="wl all ${wordsPos === "all" ? "on" : ""}" data-action="filter-word" data-pos="all">ALL</button>
-        ${posBar}
-      </div>
-
-      ${shown.map((g) => `<div class="word-group">
-        <div class="wg-letter">${g.label}<span>${g.words.length}</span></div>
-        <div class="wg-list">
-          ${g.words.map(({ w, unlocked }) => {
-            if (!unlocked) {
-              return `<div class="word-row locked" aria-label="未解锁单词">
-                <span class="wr-pic">${I.lock(16, "#B9AE99")}</span>
-                <span class="wr-main">
-                  <span class="wr-line"><b>???</b><i>待解锁</i></span>
-                  <span class="wr-line sub"><em>闯关答对后解锁</em>${categoryZh(w) ? `<span class="wr-tag pos">${categoryZh(w)}</span>` : ""}</span>
-                </span>
-              </div>`;
-            }
-            return `<button class="word-row" data-action="speak-word" data-word="${esc(w.word)}" aria-label="${w.word} ${w.zh}">
-              <span class="wr-pic">${w.art()}</span>
-              <span class="wr-main">
-                <span class="wr-line"><b>${w.word}</b><i>${w.zh}</i></span>
-                <span class="wr-line sub"><em>${w.phon || ""}</em>${categoryZh(w) ? `<span class="wr-tag pos">${categoryZh(w)}</span>` : ""}</span>
-              </span>
-            </button>`;
-          }).join("")}
+      <div class="words-hero">
+        <div class="wh-ring" aria-hidden="true">
+          <svg viewBox="0 0 52 52">
+            <circle class="wh-ring-bg" cx="26" cy="26" r="22"></circle>
+            <circle class="wh-ring-fg" cx="26" cy="26" r="22" stroke-dasharray="${ringC}" stroke-dashoffset="${ringOff}"></circle>
+          </svg>
+          <span class="num">${pct}%</span>
         </div>
-      </div>`).join("")}
+        <div class="wh-info">
+          <div class="wh-row">
+            <h1>单词本</h1>
+            <span class="words-count"><b class="num">${learned}</b><span>/ ${total} 词</span></span>
+          </div>
+          <p>${heroTip}</p>
+        </div>
+      </div>
 
-      <div class="words-foot">${I.leaf(12)} 点单词可以听发音，闯关答对后新词会自动解锁</div>
+      <div class="wl-bar" role="tablist" aria-label="按字母筛选">
+        <button type="button" class="wl all${wordsLetter === "all" ? " on" : ""}" data-action="filter-word" data-letter="all">ALL</button>
+        ${index}
+      </div>
+
+      ${groupsHtml}
+
+      <div class="words-foot">${I.leaf(12)} 点击单词贴纸听发音，闯关答对自动解锁新贴纸</div>
     </div>
     ${tabbar("words")}
   </section>`;
