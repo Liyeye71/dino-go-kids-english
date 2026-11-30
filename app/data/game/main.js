@@ -90,7 +90,10 @@ function startQuiz(level, opts = {}) {
     return;
   }
   cancelTaskPrompt();
-  quiz = createQuiz({ level: lvl, order: DynamicEngine.buildTasks(lvl, { replay }) });
+  quiz = createQuiz({
+    level: lvl,
+    order: DynamicEngine.buildTasks(lvl, { replay, fromUnlocked: Boolean(opts.fromUnlocked) }),
+  });
   lastResult = null;
   levelCue(currentTheme().id);
   go("quiz");

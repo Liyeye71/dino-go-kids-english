@@ -215,17 +215,17 @@ const ACTIONS = {
     const cleared = Boolean(prog.cleared && prog.cleared[level]);
     const best = (prog.stars && prog.stars[level]) || 0;
     const fullStar = window.STARS_PER_LEVEL || 5;
-    if (cleared && best >= fullStar) {
-      toast("这一关已经满星啦");
-      return;
-    }
     if (level > curLevel) {
       toast(`先完成第 ${curLevel} 关，才能解锁这一关`);
       return;
     }
     sfx("tap");
     closeOverlay();
-    startQuiz(level, { replay: cleared || level < curLevel });
+    /* 满星关也允许重玩：只从已解锁单词出题，不再解锁新单词 */
+    startQuiz(level, {
+      replay: cleared || level < curLevel,
+      fromUnlocked: cleared && best >= fullStar,
+    });
   },
   "route-zone"(el) {
     sfx("tap");

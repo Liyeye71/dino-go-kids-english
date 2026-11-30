@@ -1,6 +1,6 @@
 /* ============================================================
-   DinoGo · 恐龙英语 — 上学了（未开放主题）
-   26 件文具/教室词表已就绪，仅供每日随机挑战混抽；闯关暂不开放
+   DinoGo · 恐龙英语 — 上学了
+   文具/教室词 + 校园人物 + 午餐食物 + 校园动作，15 关横向绘本路线图
    ============================================================ */
 /* 文具词表：插画位于 images/words/tool/，文件名由单词生成 */
 const SCHOOL_WORDS = buildThemeWordList([
@@ -27,6 +27,32 @@ const SCHOOL_WORDS = buildThemeWordList([
   ["lamp", "台灯", "/læmp/", "Turn on the lamp.", "💡"],
   ["glasses", "眼镜", "/ˈɡlɑːsɪz/", "I wear glasses to read.", "👓"],
 ], "tool");
+
+/* 午餐食物词表：插画位于 images/words/food/，文件名由单词生成
+   picHint 单独覆盖，避免看图题沿用到「猜猜这是什么文具」 */
+const SCHOOL_FOOD_WORDS = buildThemeWordList([
+  ["apple", "苹果", "/ˈæpəl/", "I eat an apple at lunch.", "🍎"],
+  ["banana", "香蕉", "/bəˈnɑːnə/", "The banana is yellow.", "🍌"],
+  ["orange", "橙子", "/ˈɒrɪndʒ/", "This orange is sweet.", "🍊"],
+  ["grape", "葡萄", "/ɡreɪp/", "The grape is purple.", "🍇"],
+  ["strawberry", "草莓", "/ˈstrɔːbəri/", "I like this strawberry.", "🍓"],
+  ["watermelon", "西瓜", "/ˈwɔːtəmelən/", "We eat watermelon in summer.", "🍉"],
+  ["bread", "面包", "/bred/", "I eat bread for breakfast.", "🍞"],
+  ["cake", "蛋糕", "/keɪk/", "We share a birthday cake.", "🍰"],
+  ["cupcake", "纸杯蛋糕", "/ˈkʌpkeɪk/", "She has a cupcake.", "🧁"],
+  ["donut", "甜甜圈", "/ˈdəʊnʌt/", "The donut is round.", "🍩"],
+  ["rice", "米饭", "/raɪs/", "We have rice for lunch.", "🍚"],
+  ["milk", "牛奶", "/mɪlk/", "I drink milk at lunch.", "🥛"],
+  ["juice", "果汁", "/dʒuːs/", "This juice is sweet.", "🧃"],
+  ["water", "水", "/ˈwɔːtə(r)/", "I drink water after running.", "💧"],
+  ["hamburger", "汉堡", "/ˈhæmbɜːɡər/", "He orders a hamburger.", "🍔"],
+  ["pizza", "披萨", "/ˈpiːtsə/", "We eat pizza on Friday.", "🍕"],
+  ["ice-cream", "冰淇淋", "/ˌaɪs ˈkriːm/", "The ice-cream is cold.", "🍦"],
+  ["carrot", "胡萝卜", "/ˈkærət/", "I eat a carrot at lunch.", "🥕"],
+], "food").map((w) => ({
+  ...w,
+  picHint: "猜猜这是什么食物",
+}));
 
 /* 校园动作动词 6 个：开启「动作猜猜」题型，插画位于 images/words/action/school-<word>.webp */
 const SCHOOL_ACTION_WORDS = [
@@ -75,14 +101,33 @@ const SCHOOL_SCENE_CLUES = {
   "alarm clock": { ask: "What rings in the morning to wake you up for school?", reply: "It's an ___.", answer: "It's an alarm clock.", zh: "早上叫我们起床的是闹钟。" },
   "water bottle": { ask: "What do you drink water from at school?", reply: "It's a ___.", answer: "It's a water bottle.", zh: "在学校喝水用的是水壶。" },
   blackboard: { ask: "Where does the teacher write in the classroom?", reply: "On the ___.", answer: "On the blackboard.", zh: "老师在教室的黑板上写字。" },
+  /* —— 午餐食物 —— */
+  apple: { ask: "Which lunch fruit is red and crunchy?", reply: "It's an ___.", answer: "It's an apple.", zh: "午餐里红红的脆水果是苹果。" },
+  banana: { ask: "Which fruit is long and yellow?", reply: "It's a ___.", answer: "It's a banana.", zh: "又长又黄的水果是香蕉。" },
+  orange: { ask: "Which round fruit is orange and juicy?", reply: "It's an ___.", answer: "It's an orange.", zh: "圆圆的橙色多汁水果是橙子。" },
+  grape: { ask: "Which small fruit grows in a bunch?", reply: "It's a ___.", answer: "It's a grape.", zh: "一串一串长着的小水果是葡萄。" },
+  strawberry: { ask: "Which small red fruit has tiny seeds outside?", reply: "It's a ___.", answer: "It's a strawberry.", zh: "外面有小籽的红色小水果是草莓。" },
+  watermelon: { ask: "Which big green fruit is red inside?", reply: "It's a ___.", answer: "It's a watermelon.", zh: "外面绿、里面红的大水果是西瓜。" },
+  bread: { ask: "What soft food do we eat for breakfast?", reply: "It's ___.", answer: "It's bread.", zh: "早餐常吃的软软食物是面包。" },
+  cake: { ask: "What sweet food do we eat on a birthday?", reply: "It's a ___.", answer: "It's a cake.", zh: "过生日时吃的甜甜食物是蛋糕。" },
+  cupcake: { ask: "Which small cake has frosting on top?", reply: "It's a ___.", answer: "It's a cupcake.", zh: "上面有奶油的小蛋糕是纸杯蛋糕。" },
+  donut: { ask: "Which round snack has a hole in the middle?", reply: "It's a ___.", answer: "It's a donut.", zh: "中间有个圆孔的圆形点心是甜甜圈。" },
+  rice: { ask: "What white food do we eat with chopsticks?", reply: "It's ___.", answer: "It's rice.", zh: "用筷子吃的白色食物是米饭。" },
+  milk: { ask: "What white drink is good for your bones?", reply: "It's ___.", answer: "It's milk.", zh: "对骨骼好的白色饮品是牛奶。" },
+  juice: { ask: "What sweet drink comes from fruit?", reply: "It's ___.", answer: "It's juice.", zh: "用水果做成的甜饮品是果汁。" },
+  water: { ask: "What clear drink do we need every day?", reply: "It's ___.", answer: "It's water.", zh: "我们每天都需要的透明饮品是水。" },
+  hamburger: { ask: "Which round food has bread, meat and cheese?", reply: "It's a ___.", answer: "It's a hamburger.", zh: "夹着肉和奶酪的圆食物是汉堡。" },
+  pizza: { ask: "Which round food has cheese on top?", reply: "It's a ___.", answer: "It's a pizza.", zh: "上面铺着奶酪的圆食物是披萨。" },
+  "ice-cream": { ask: "What cold sweet food do we like in summer?", reply: "It's ___.", answer: "It's ice-cream.", zh: "夏天爱吃的冰冰甜甜的食物是冰淇淋。" },
+  carrot: { ask: "Which long orange vegetable do rabbits like?", reply: "It's a ___.", answer: "It's a carrot.", zh: "兔子爱吃的橙色长蔬菜是胡萝卜。" },
 };
 
-const SCHOOL_ALL_WORDS = [...SCHOOL_WORDS, ...SCHOOL_PEOPLE_WORDS, ...SCHOOL_ACTION_WORDS].map((w) => (
+const SCHOOL_ALL_WORDS = [...SCHOOL_WORDS, ...SCHOOL_PEOPLE_WORDS, ...SCHOOL_FOOD_WORDS, ...SCHOOL_ACTION_WORDS].map((w) => (
   SCHOOL_SCENE_CLUES[w.word] ? { ...w, sceneClue: SCHOOL_SCENE_CLUES[w.word] } : w
 ));
 
-/* 关卡列表：10 关（可随词库扩充），横向绘本长卷路线图 */
-const SCHOOL_CAMPUS_LEVEL_COUNT = 10;
+/* 关卡列表：15 关（可随词库扩充），横向绘本长卷路线图 */
+const SCHOOL_CAMPUS_LEVEL_COUNT = 15;
 const SCHOOL_CAMPUS_LEVELS = Array.from({ length: SCHOOL_CAMPUS_LEVEL_COUNT }, (_, i) => ({
   level: i + 1,
 }));
@@ -108,13 +153,14 @@ const SCHOOL_SCENES = [
       zones: [
         { name: "书包出发", emoji: "🎒", from: 1, to: 5, deco: ["backpack", "pencil", "book", "crayon"] },
         { name: "魔法课堂", emoji: "🔔", from: 6, to: 10, deco: ["globe", "paint palette", "alarm clock", "bell"] },
+        { name: "午餐时间", emoji: "🍱", from: 11, to: 15, deco: ["apple", "bread", "milk", "pizza"] },
       ],
     },
     words: SCHOOL_ALL_WORDS,
   },
 ];
 
-/* 已开放：28 个文具/教室与动作词 + 10 关横向绘本路线图 */
+/* 已开放：46 个名词（文具/人物/午餐食物）+ 6 个动作词 + 15 关横向绘本路线图 */
 defineDinoTheme({
   id: "school",
   name: "上学了",

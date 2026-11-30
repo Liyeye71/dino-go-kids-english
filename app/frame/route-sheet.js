@@ -561,7 +561,7 @@ function renderRouteSheet(theme, scene, prog) {
     ].filter(Boolean).join(" ");
 
     const stateText = done
-      ? (full ? `，已获得金色徽章 ${fullStar}/${fullStar}` : `，已通关 ${best}/${fullStar} 星，可重玩补星`)
+      ? (full ? `，已获得金色徽章 ${fullStar}/${fullStar}，可重玩复习` : `，已通关 ${best}/${fullStar} 星，可重玩补星`)
       : (isCurrent ? "，当前关卡" : "，未解锁");
 
     const inner = full
@@ -588,7 +588,7 @@ function renderRouteSheet(theme, scene, prog) {
         data-action="route-node" data-theme="${esc(themeId)}" data-scene="${esc(scene.id)}" data-level="${lv}"
         title="第 ${lv} 关${isBoss ? " · 最终 BOSS" : ""}${done ? ` · ★${best}/${fullStar}` : ""}"
         aria-label="第 ${lv} 关${isBoss ? " 最终 BOSS" : ""}${stateText}"
-        ${(locked || full) ? "disabled" : ""}>
+        ${locked ? "disabled" : ""}>
         ${inner}
       </button>
       ${badge}

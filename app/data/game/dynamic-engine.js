@@ -300,6 +300,13 @@
         targetPool = new Set(allSceneWords.filter((w) => wrongWords.has(w.word)).map((w) => w.word));
       }
 
+      /* 满星关重玩：只从当前场景已解锁的单词出题，题干与选项都不引入新词 */
+      let practicePool = null;
+      if (opts.fromUnlocked && typeof isWordUnlocked === "function") {
+        const unlockedWords = allSceneWords.filter((w) => isWordUnlocked(w.word, theme.id, sceneId));
+        if (unlockedWords.length >= 3) practicePool = unlockedWords;
+      }
+
       const wordMap = new Map(allSceneWords.map((w) => [w.word, w]));
       const totalLevels = (scene && scene.levelCount) || levelsPerTheme();
       /* 按关卡比例做词库难度分层：前 35% 为 Tier 1，35%~75% 解锁 Tier 1~2，后 25% 全池综合
@@ -310,19 +317,21 @@
       const tiered = hasTiers
         ? allSceneWords.filter((w) => (w.tier || 3) <= maxTier || (targetPool && targetPool.has(w.word)))
         : allSceneWords;
-      const sessionPool = tiered.length >= 12 ? tiered : allSceneWords;
+      const sessionPool = practicePool || (tiered.length >= 12 ? tiered : allSceneWords);
+      /* 满星练习模式：选项也只用已解锁词，避免出现未学过的单词 */
+      const optionPool = practicePool || allSceneWords;
 
       const questions = buildSession(level, sessionPool, sceneId, null, targetPool, totalLevels);
       const tasks = questions
         .filter((q) => theme.games[q.gameType] && theme.games[q.gameType].render)
-        .map((q) => toTask(q, allSceneWords, dlg, sceneId, sessionPool, null, wordMap));
+        .map((q) => toTask(q, optionPool, dlg, sceneId, sessionPool, null, wordMap));
 
       /* 兜底补题：BOSS 关优先补 dialog，前 50% 关不补 dialog */
       const isBoss = level === totalLevels && !enlightenOn();
       const allowed = isBoss
         ? typesForCurrentTheme(["dialog"])
         : typesForCurrentTheme(IMPLEMENTED_TYPES).filter((t) => level > Math.floor(totalLevels / 2) || t !== "dialog");
-      const filled = fillTasks(tasks, size, allSceneWords, dlg, sceneId, allowed.length ? allowed : IMPLEMENTED_TYPES, sessionPool, targetPool, wordMap).slice(0, size);
+      const filled = fillTasks(tasks, size, optionPool, dlg, sceneId, allowed.length ? allowed : IMPLEMENTED_TYPES, sessionPool, targetPool, wordMap).slice(0, size);
       /* 选项图片按本场景词池解析：动作动词取 action 目录，保证听音戳泡泡能显示动词图片 */
       return filled.map((task) => attachOptionArt(task, allSceneWords, wordMap));
     }

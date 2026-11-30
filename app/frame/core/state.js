@@ -43,6 +43,13 @@ function loadState() {
         : (Array.isArray(theme.scenes) ? theme.scenes[0] : null);
       const maxLv = (scene && scene.levelCount) || theme.levelCount || LEVELS_PER_THEME;
       if (Number(p.level) > maxLv) p.level = maxLv;
+      /* 主题关卡数上调后，旧存档若已通关原末关，自动推进到新关卡，避免卡在满星旧末关无法继续 */
+      if (p.cleared && typeof p.cleared === "object") {
+        const curLv = Math.max(1, Number(p.level) || 1);
+        let nextLv = curLv;
+        while (nextLv < maxLv && p.cleared[nextLv]) nextLv += 1;
+        if (nextLv > curLv) p.level = nextLv;
+      }
     });
     const unlocked = Array.isArray(parsed.unlocked) ? parsed.unlocked : [];
     const next = {
