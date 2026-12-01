@@ -4703,6 +4703,27 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     }));
   };
 
+  /* 从全局词库 DINO_WORD_LIBRARY 按单词名引用，保持唯一事实源；可选覆写 category / subType / picHint / imgMap */
+  window.buildLibraryWords = function buildLibraryWords(words, opts = {}) {
+    const lib = window.DINO_WORD_LIBRARY || {};
+    const imgMap = opts.imgMap || {};
+    return (words || []).map((name) => {
+      const entry = lib[name];
+      if (!entry) return null;
+      const w = entry.word || name;
+      return {
+        ...entry,
+        word: w,
+        category: opts.category || entry.category || "noun",
+        ...(opts.subType ? { subType: opts.subType } : {}),
+        ...(opts.picHint ? { picHint: opts.picHint } : {}),
+        ...(opts.picPrompt ? { picPrompt: opts.picPrompt } : {}),
+        assetKey: entry.assetKey || w,
+        img: imgMap[w] || "",
+      };
+    }).filter(Boolean);
+  };
+
   /* 占位主题：统一「敬请期待」页，主题文件只需传差异文案与配色 */
   window.definePlaceholderTheme = function definePlaceholderTheme(opts) {
     const o = opts || {};
@@ -4858,11 +4879,10 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     buildOptions(task, pool, optionCount());
   }
 
-  /* 单词主图：优先使用数据层的 img，缺图时按主题目录拼路径并回退 emoji */
+  /* 单词主图：优先使用数据层的 img；显式 img: "" 或颜色题直接走 emoji，避免发起无效 404 请求 */
   function wordImageSrc(w) {
     if (!w) return "";
-    /* 颜色题没有专门图片，直接走 emoji 色块，避免发起不存在的图片请求 */
-    if (w.isColor) return w.img || "";
+    if (w.isColor || w.img === "") return w.img || "";
     return w.img || wordImgPath(w.word, w.themeId);
   }
 
@@ -5243,7 +5263,7 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
         .join(" ");
       return `<button type="button" class="${cls}" style="--bubble-x:${p.x};--bubble-y:${p.y};--bubble-dx:${p.dx};--bubble-dy:${p.dy};--bubble-duration:${p.duration}s;--bubble-delay:${p.delay}s;--blow-delay:${(i * 0.11).toFixed(2)}s"
               data-action="select" data-word="${opt}" aria-label="戳破 ${opt} 泡泡"${revealed ? " disabled" : ""}>
-              <span class="listen-bubble-art">${wordArtImg((q.optionImgs && q.optionImgs[opt]) || wordImgPath(opt, q.themeId), "listen-card-img", (q.optionEmojis && q.optionEmojis[opt]) || artOf(opt)(), "listen-card-emoji")}</span>
+              <span class="listen-bubble-art">${wordArtImg(q.optionImgs && opt in q.optionImgs ? q.optionImgs[opt] : wordImgPath(opt, q.themeId), "listen-card-img", (q.optionEmojis && q.optionEmojis[opt]) || artOf(opt)(), "listen-card-emoji")}</span>
               ${isCorrect ? `<i class="ref-listen-mark">✓</i>` : ""}
               ${isWrong ? `<i class="ref-listen-mark bad">✕</i>` : ""}
             </button>`;
@@ -5610,14 +5630,54 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     return SCOPES[s.sceneId] || SCOPES[s.themeId] || SCOPES.default;
   }
 
-  /* 英文冠词与复数词适配（如 an eraser / an airplane / scissors 不加 a） */
-  const PLURAL_WORDS = new Set(["scissors", "glasses", "sunglasses", "shoes", "socks", "pants", "shorts", "jeans", "gloves"]);
+  /* 按词条 subType 分流的精准问句（避免给风景/场所/餐具套用“交通工具/书包”问句） */
+  const SUBTYPE_ASKS = {
+    place: [
+      "Look at the picture. What place is this?",
+      "Where is this? Can you name this place?",
+      "What place do you see in the picture?",
+    ],
+    nature: [
+      "Look outside! What do you see in nature?",
+      "Look at the picture. What is this in nature?",
+      "What do you see in the sky or nature?",
+    ],
+    direction: [
+      "Look at the compass! Which direction is this?",
+      "Look at the arrow. What direction is this?",
+    ],
+    food: [
+      "Yummy! Look at the picture. What food is this?",
+      "Time for lunch! What food do you see?",
+    ],
+    tableware: [
+      "Look at the lunch table. What is this?",
+      "We use this at mealtime. What is it?",
+    ],
+    gear: [
+      "Ready for a trip! What travel thing is this?",
+      "Look at the picture. What travel item is this?",
+    ],
+  };
+
+  /* 英文冠词、复数词与不可数名词适配（如 an eraser / scissors / boots / soup 不加 a） */
+  const PLURAL_WORDS = new Set([
+    "scissors", "glasses", "sunglasses", "shoes", "socks", "pants", "shorts", "jeans", "gloves",
+    "boots", "chopsticks", "noodles",
+  ]);
+  const UNCOUNTABLE_WORDS = new Set([
+    "bread", "rice", "milk", "juice", "water", "ice-cream",
+    "money", "rain", "soup", "salad", "soap",
+  ]);
   function isPluralWord(word) {
     return PLURAL_WORDS.has(String(word || "").trim().toLowerCase());
   }
+  function isUncountableWord(word) {
+    return UNCOUNTABLE_WORDS.has(String(word || "").trim().toLowerCase());
+  }
   function articleOf(word) {
     const clean = String(word || "").trim().toLowerCase();
-    if (!clean || isPluralWord(clean)) return "";
+    if (!clean || isPluralWord(clean) || isUncountableWord(clean)) return "";
     if (/^(uni|use|eur|one\b)/i.test(clean)) return "a";
     return /^[aeiou]/i.test(clean) ? "an" : "a";
   }
@@ -5781,13 +5841,13 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     if (isEnlighten) {
       /* 启蒙轻对话：仅开放免认读的图文判断与听句选图，屏蔽文字/长句选项 */
       modes = ["simpleYesNo"];
-      if (others.every((x) => x.img || x.animal)) modes.push("image");
+      if (others.every((x) => x.img || x.animal || x.emoji)) modes.push("image");
       if (w.animal && food && others.filter((x) => foodEn(x.food) && foodEn(x.food) !== food).length >= needDistractors) {
         modes.push("foodImage");
       }
     } else {
       modes = ["word", "yesno"];
-      if (others.every((x) => x.img || x.animal)) modes.push("image");
+      if (others.every((x) => x.img || x.animal || x.emoji)) modes.push("image");
       if (w.animal && food && altFoods.length >= 2) modes.push("eat", "foodImage");
       if (w.animal && food && altFoods.length >= 3) modes.push("eatYesNo");
       /* 校园/旅行专属：按角色或用途线索问答（文字猜词 + 看描述选图） */
@@ -5984,18 +6044,23 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     const words = shuffle([w, ...distractors].map((x) => x.word));
     const plural = isPluralWord(w.word);
     const art = articleOf(w.word);
+    const subAsk = w.subType && SUBTYPE_ASKS[w.subType];
     const askList = w.isPerson
       ? (ASKS.personWord || ["Look at the picture. Who is this?"])
-      : (w.animal ? (ASKS.word || DEFAULT_ASKS.word) : (ASKS.wordGeneric || DEFAULT_ASKS.wordGeneric));
+      : (subAsk || (w.animal ? (ASKS.word || DEFAULT_ASKS.word) : (ASKS.wordGeneric || DEFAULT_ASKS.wordGeneric)));
     return {
       mode: "word",
       replyMode: "blank",
       askImg: true,
       ask: pick(askList),
-      reply: w.isPerson ? `This is ${art} ___.` : (plural ? "They are ___." : `It's ${art} ___.`),
+      reply: w.isPerson
+        ? (art ? `This is ${art} ___.` : "This is ___.")
+        : (plural ? "They are ___." : (art ? `It's ${art} ___.` : "It's ___.")),
       options: words.map((value) => ({ value, label: value })),
       answerValue: w.word,
-      answerText: w.isPerson ? `This is ${art} ${w.word}.` : (plural ? `They are ${w.word}.` : `It's ${art} ${w.word}.`),
+      answerText: w.isPerson
+        ? `This is ${withArticle(w.word)}.`
+        : (plural ? `They are ${w.word}.` : `It's ${withArticle(w.word)}.`),
     };
   }
 
@@ -6902,9 +6967,9 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     if (rule.key === "feed_animal" && !w.food) return false;
     /* 启蒙模式：杂食动物可吃食物太杂，2 选项容易误伤，改出其他题型 */
     if (rule.key === "feed_animal" && enlightenOn() && w.diet === "omnivore") return false;
-    /* 情景对话：动作词需具备动作插画或生活常识问答；启蒙轻对话要求具备图片或常识图卡 */
+    /* 情景对话：动作词需具备动作插画或生活常识问答；启蒙轻对话要求具备图片/emoji或常识图卡 */
     if (rule.key === "dialog" && w.category === "verb" && !w.img && !w.lifeRule) return false;
-    if (rule.key === "dialog" && enlightenOn() && !w.img && !w.animal && !w.lifeRule) return false;
+    if (rule.key === "dialog" && enlightenOn() && !w.img && !w.animal && !w.emoji && !w.lifeRule) return false;
     return true;
   }
 
@@ -7579,11 +7644,43 @@ const TRAVEL_LIFE_RULES = {
   },
 };
 
+/* 从全局词库 DINO_WORD_LIBRARY 扩充旅途高频词（自带音标、例句与离线 Ana 语音） */
+const TRAVEL_LIB_VEHICLES = buildLibraryWords(
+  ["subway", "ship", "truck"],
+  { picHint: "猜猜这是什么交通工具" }
+);
+const TRAVEL_LIB_PLACES = buildLibraryWords(
+  ["city", "village", "country", "hospital", "supermarket", "cinema", "farm"],
+  { subType: "place", picHint: "猜猜这是什么地方" }
+);
+const TRAVEL_LIB_NATURE = buildLibraryWords(
+  ["road", "mountain", "river", "lake", "forest", "path", "cloud", "rainbow", "sun", "rain"],
+  { subType: "nature", picHint: "猜猜这是什么自然风景" }
+);
+const TRAVEL_LIB_GEAR = buildLibraryWords(
+  ["umbrella", "raincoat", "photo", "phone", "key", "money", "boots"],
+  { subType: "gear", picHint: "猜猜这是什么出行物品", imgMap: { umbrella: "images/words/home/umbrella.webp" } }
+);
+const TRAVEL_LIB_DIRECTIONS = buildLibraryWords(
+  ["north", "south", "east", "west"],
+  { subType: "direction", picHint: "猜猜这是什么方向" }
+);
+const TRAVEL_LIB_ACTIONS = buildLibraryWords(
+  ["go", "buy", "take", "wear", "meet", "walk"],
+  { category: "verb" }
+);
+
 const TRAVEL_WORDS = [
   ...TRAVEL_TRANSPORT_WORDS,
+  ...TRAVEL_LIB_VEHICLES,
   ...TRAVEL_GEAR_WORDS,
+  ...TRAVEL_LIB_GEAR,
+  ...TRAVEL_LIB_PLACES,
+  ...TRAVEL_LIB_NATURE,
+  ...TRAVEL_LIB_DIRECTIONS,
   ...TRAVEL_PEOPLE_WORDS,
   ...TRAVEL_ACTION_WORDS,
+  ...TRAVEL_LIB_ACTIONS,
   ...TRAVEL_SAFETY_WORDS,
   ...TRAVEL_SAFETY_ACTIONS,
 ].map((w) => ({
@@ -8204,11 +8301,44 @@ const SCHOOL_LIFE_RULES = {
   },
 };
 
+/* 从全局词库 DINO_WORD_LIBRARY 扩充校园高频词（自带音标、例句与离线 Ana 语音） */
+const SCHOOL_LIB_PLACES = buildLibraryWords(
+  ["classroom", "school", "library", "playground", "gym", "bathroom"],
+  { subType: "place", picHint: "猜猜这是校园里的哪里" }
+);
+const SCHOOL_LIB_THINGS = buildLibraryWords(
+  ["storybook", "computer", "picture", "shelf", "window", "door", "football", "kite"],
+  {
+    picHint: "猜猜这是什么校园物品",
+    imgMap: {
+      window: "images/words/home/window.webp",
+      door: "images/words/home/door.webp",
+    },
+  }
+);
+const SCHOOL_LIB_TABLEWARE = buildLibraryWords(
+  ["plate", "spoon", "fork", "chopsticks"],
+  { subType: "tableware", picHint: "猜猜这是什么餐具" }
+);
+const SCHOOL_LIB_FOOD = buildLibraryWords(
+  ["noodles", "egg", "sandwich", "dumpling", "soup", "salad", "pear", "tomato"],
+  { subType: "food", picHint: "猜猜这是什么食物", imgMap: { pear: "images/words/food/pear.webp" } }
+);
+const SCHOOL_LIB_ACTIONS = buildLibraryWords(
+  ["learn", "listen", "think", "paint", "fold", "show", "clean", "sweep", "wash", "share", "help", "thank"],
+  { category: "verb" }
+);
+
 const SCHOOL_ALL_WORDS = [
   ...SCHOOL_WORDS,
+  ...SCHOOL_LIB_THINGS,
+  ...SCHOOL_LIB_PLACES,
+  ...SCHOOL_LIB_TABLEWARE,
   ...SCHOOL_PEOPLE_WORDS,
   ...SCHOOL_FOOD_WORDS,
+  ...SCHOOL_LIB_FOOD,
   ...SCHOOL_ACTION_WORDS,
+  ...SCHOOL_LIB_ACTIONS,
   ...SCHOOL_HABIT_WORDS,
   ...SCHOOL_HABIT_ACTIONS,
 ].map((w) => ({
@@ -9440,8 +9570,8 @@ const WORD_TOPICS = [
   { id: "all",    label: "全部", emoji: "✨" },
   { id: "animal", label: "动物", emoji: "🦁" },
   { id: "action", label: "动作", emoji: "🏃" },
-  { id: "travel", label: "交通", emoji: "🚗" },
-  { id: "school", label: "文具", emoji: "✏️" },
+  { id: "travel", label: "出行", emoji: "🚗" },
+  { id: "school", label: "校园", emoji: "🎒" },
   { id: "food",   label: "食物", emoji: "🍎" },
   { id: "part",   label: "身体", emoji: "🐾" },
   { id: "person", label: "人物", emoji: "🧑‍🏫" },

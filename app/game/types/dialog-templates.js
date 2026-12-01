@@ -317,14 +317,54 @@
     return SCOPES[s.sceneId] || SCOPES[s.themeId] || SCOPES.default;
   }
 
-  /* 英文冠词与复数词适配（如 an eraser / an airplane / scissors 不加 a） */
-  const PLURAL_WORDS = new Set(["scissors", "glasses", "sunglasses", "shoes", "socks", "pants", "shorts", "jeans", "gloves"]);
+  /* 按词条 subType 分流的精准问句（避免给风景/场所/餐具套用“交通工具/书包”问句） */
+  const SUBTYPE_ASKS = {
+    place: [
+      "Look at the picture. What place is this?",
+      "Where is this? Can you name this place?",
+      "What place do you see in the picture?",
+    ],
+    nature: [
+      "Look outside! What do you see in nature?",
+      "Look at the picture. What is this in nature?",
+      "What do you see in the sky or nature?",
+    ],
+    direction: [
+      "Look at the compass! Which direction is this?",
+      "Look at the arrow. What direction is this?",
+    ],
+    food: [
+      "Yummy! Look at the picture. What food is this?",
+      "Time for lunch! What food do you see?",
+    ],
+    tableware: [
+      "Look at the lunch table. What is this?",
+      "We use this at mealtime. What is it?",
+    ],
+    gear: [
+      "Ready for a trip! What travel thing is this?",
+      "Look at the picture. What travel item is this?",
+    ],
+  };
+
+  /* 英文冠词、复数词与不可数名词适配（如 an eraser / scissors / boots / soup 不加 a） */
+  const PLURAL_WORDS = new Set([
+    "scissors", "glasses", "sunglasses", "shoes", "socks", "pants", "shorts", "jeans", "gloves",
+    "boots", "chopsticks", "noodles",
+  ]);
+  const UNCOUNTABLE_WORDS = new Set([
+    "bread", "rice", "milk", "juice", "water", "ice-cream",
+    "money", "rain", "soup", "salad", "soap",
+  ]);
   function isPluralWord(word) {
     return PLURAL_WORDS.has(String(word || "").trim().toLowerCase());
   }
+  function isUncountableWord(word) {
+    return UNCOUNTABLE_WORDS.has(String(word || "").trim().toLowerCase());
+  }
   function articleOf(word) {
     const clean = String(word || "").trim().toLowerCase();
-    if (!clean || isPluralWord(clean)) return "";
+    if (!clean || isPluralWord(clean) || isUncountableWord(clean)) return "";
     if (/^(uni|use|eur|one\b)/i.test(clean)) return "a";
     return /^[aeiou]/i.test(clean) ? "an" : "a";
   }
@@ -488,13 +528,13 @@
     if (isEnlighten) {
       /* 启蒙轻对话：仅开放免认读的图文判断与听句选图，屏蔽文字/长句选项 */
       modes = ["simpleYesNo"];
-      if (others.every((x) => x.img || x.animal)) modes.push("image");
+      if (others.every((x) => x.img || x.animal || x.emoji)) modes.push("image");
       if (w.animal && food && others.filter((x) => foodEn(x.food) && foodEn(x.food) !== food).length >= needDistractors) {
         modes.push("foodImage");
       }
     } else {
       modes = ["word", "yesno"];
-      if (others.every((x) => x.img || x.animal)) modes.push("image");
+      if (others.every((x) => x.img || x.animal || x.emoji)) modes.push("image");
       if (w.animal && food && altFoods.length >= 2) modes.push("eat", "foodImage");
       if (w.animal && food && altFoods.length >= 3) modes.push("eatYesNo");
       /* 校园/旅行专属：按角色或用途线索问答（文字猜词 + 看描述选图） */
@@ -691,18 +731,23 @@
     const words = shuffle([w, ...distractors].map((x) => x.word));
     const plural = isPluralWord(w.word);
     const art = articleOf(w.word);
+    const subAsk = w.subType && SUBTYPE_ASKS[w.subType];
     const askList = w.isPerson
       ? (ASKS.personWord || ["Look at the picture. Who is this?"])
-      : (w.animal ? (ASKS.word || DEFAULT_ASKS.word) : (ASKS.wordGeneric || DEFAULT_ASKS.wordGeneric));
+      : (subAsk || (w.animal ? (ASKS.word || DEFAULT_ASKS.word) : (ASKS.wordGeneric || DEFAULT_ASKS.wordGeneric)));
     return {
       mode: "word",
       replyMode: "blank",
       askImg: true,
       ask: pick(askList),
-      reply: w.isPerson ? `This is ${art} ___.` : (plural ? "They are ___." : `It's ${art} ___.`),
+      reply: w.isPerson
+        ? (art ? `This is ${art} ___.` : "This is ___.")
+        : (plural ? "They are ___." : (art ? `It's ${art} ___.` : "It's ___.")),
       options: words.map((value) => ({ value, label: value })),
       answerValue: w.word,
-      answerText: w.isPerson ? `This is ${art} ${w.word}.` : (plural ? `They are ${w.word}.` : `It's ${art} ${w.word}.`),
+      answerText: w.isPerson
+        ? `This is ${withArticle(w.word)}.`
+        : (plural ? `They are ${w.word}.` : `It's ${withArticle(w.word)}.`),
     };
   }
 

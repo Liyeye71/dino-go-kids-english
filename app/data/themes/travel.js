@@ -199,11 +199,43 @@ const TRAVEL_LIFE_RULES = {
   },
 };
 
+/* 从全局词库 DINO_WORD_LIBRARY 扩充旅途高频词（自带音标、例句与离线 Ana 语音） */
+const TRAVEL_LIB_VEHICLES = buildLibraryWords(
+  ["subway", "ship", "truck"],
+  { picHint: "猜猜这是什么交通工具" }
+);
+const TRAVEL_LIB_PLACES = buildLibraryWords(
+  ["city", "village", "country", "hospital", "supermarket", "cinema", "farm"],
+  { subType: "place", picHint: "猜猜这是什么地方" }
+);
+const TRAVEL_LIB_NATURE = buildLibraryWords(
+  ["road", "mountain", "river", "lake", "forest", "path", "cloud", "rainbow", "sun", "rain"],
+  { subType: "nature", picHint: "猜猜这是什么自然风景" }
+);
+const TRAVEL_LIB_GEAR = buildLibraryWords(
+  ["umbrella", "raincoat", "photo", "phone", "key", "money", "boots"],
+  { subType: "gear", picHint: "猜猜这是什么出行物品", imgMap: { umbrella: "images/words/home/umbrella.webp" } }
+);
+const TRAVEL_LIB_DIRECTIONS = buildLibraryWords(
+  ["north", "south", "east", "west"],
+  { subType: "direction", picHint: "猜猜这是什么方向" }
+);
+const TRAVEL_LIB_ACTIONS = buildLibraryWords(
+  ["go", "buy", "take", "wear", "meet", "walk"],
+  { category: "verb" }
+);
+
 const TRAVEL_WORDS = [
   ...TRAVEL_TRANSPORT_WORDS,
+  ...TRAVEL_LIB_VEHICLES,
   ...TRAVEL_GEAR_WORDS,
+  ...TRAVEL_LIB_GEAR,
+  ...TRAVEL_LIB_PLACES,
+  ...TRAVEL_LIB_NATURE,
+  ...TRAVEL_LIB_DIRECTIONS,
   ...TRAVEL_PEOPLE_WORDS,
   ...TRAVEL_ACTION_WORDS,
+  ...TRAVEL_LIB_ACTIONS,
   ...TRAVEL_SAFETY_WORDS,
   ...TRAVEL_SAFETY_ACTIONS,
 ].map((w) => ({

@@ -59,9 +59,9 @@
     if (rule.key === "feed_animal" && !w.food) return false;
     /* 启蒙模式：杂食动物可吃食物太杂，2 选项容易误伤，改出其他题型 */
     if (rule.key === "feed_animal" && enlightenOn() && w.diet === "omnivore") return false;
-    /* 情景对话：动作词需具备动作插画或生活常识问答；启蒙轻对话要求具备图片或常识图卡 */
+    /* 情景对话：动作词需具备动作插画或生活常识问答；启蒙轻对话要求具备图片/emoji或常识图卡 */
     if (rule.key === "dialog" && w.category === "verb" && !w.img && !w.lifeRule) return false;
-    if (rule.key === "dialog" && enlightenOn() && !w.img && !w.animal && !w.lifeRule) return false;
+    if (rule.key === "dialog" && enlightenOn() && !w.img && !w.animal && !w.emoji && !w.lifeRule) return false;
     return true;
   }
 

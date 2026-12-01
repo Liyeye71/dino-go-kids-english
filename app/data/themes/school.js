@@ -249,11 +249,44 @@ const SCHOOL_LIFE_RULES = {
   },
 };
 
+/* 从全局词库 DINO_WORD_LIBRARY 扩充校园高频词（自带音标、例句与离线 Ana 语音） */
+const SCHOOL_LIB_PLACES = buildLibraryWords(
+  ["classroom", "school", "library", "playground", "gym", "bathroom"],
+  { subType: "place", picHint: "猜猜这是校园里的哪里" }
+);
+const SCHOOL_LIB_THINGS = buildLibraryWords(
+  ["storybook", "computer", "picture", "shelf", "window", "door", "football", "kite"],
+  {
+    picHint: "猜猜这是什么校园物品",
+    imgMap: {
+      window: "images/words/home/window.webp",
+      door: "images/words/home/door.webp",
+    },
+  }
+);
+const SCHOOL_LIB_TABLEWARE = buildLibraryWords(
+  ["plate", "spoon", "fork", "chopsticks"],
+  { subType: "tableware", picHint: "猜猜这是什么餐具" }
+);
+const SCHOOL_LIB_FOOD = buildLibraryWords(
+  ["noodles", "egg", "sandwich", "dumpling", "soup", "salad", "pear", "tomato"],
+  { subType: "food", picHint: "猜猜这是什么食物", imgMap: { pear: "images/words/food/pear.webp" } }
+);
+const SCHOOL_LIB_ACTIONS = buildLibraryWords(
+  ["learn", "listen", "think", "paint", "fold", "show", "clean", "sweep", "wash", "share", "help", "thank"],
+  { category: "verb" }
+);
+
 const SCHOOL_ALL_WORDS = [
   ...SCHOOL_WORDS,
+  ...SCHOOL_LIB_THINGS,
+  ...SCHOOL_LIB_PLACES,
+  ...SCHOOL_LIB_TABLEWARE,
   ...SCHOOL_PEOPLE_WORDS,
   ...SCHOOL_FOOD_WORDS,
+  ...SCHOOL_LIB_FOOD,
   ...SCHOOL_ACTION_WORDS,
+  ...SCHOOL_LIB_ACTIONS,
   ...SCHOOL_HABIT_WORDS,
   ...SCHOOL_HABIT_ACTIONS,
 ].map((w) => ({

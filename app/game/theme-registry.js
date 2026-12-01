@@ -113,6 +113,27 @@
     }));
   };
 
+  /* 从全局词库 DINO_WORD_LIBRARY 按单词名引用，保持唯一事实源；可选覆写 category / subType / picHint / imgMap */
+  window.buildLibraryWords = function buildLibraryWords(words, opts = {}) {
+    const lib = window.DINO_WORD_LIBRARY || {};
+    const imgMap = opts.imgMap || {};
+    return (words || []).map((name) => {
+      const entry = lib[name];
+      if (!entry) return null;
+      const w = entry.word || name;
+      return {
+        ...entry,
+        word: w,
+        category: opts.category || entry.category || "noun",
+        ...(opts.subType ? { subType: opts.subType } : {}),
+        ...(opts.picHint ? { picHint: opts.picHint } : {}),
+        ...(opts.picPrompt ? { picPrompt: opts.picPrompt } : {}),
+        assetKey: entry.assetKey || w,
+        img: imgMap[w] || "",
+      };
+    }).filter(Boolean);
+  };
+
   /* 占位主题：统一「敬请期待」页，主题文件只需传差异文案与配色 */
   window.definePlaceholderTheme = function definePlaceholderTheme(opts) {
     const o = opts || {};

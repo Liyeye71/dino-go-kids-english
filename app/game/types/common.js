@@ -89,11 +89,10 @@
     buildOptions(task, pool, optionCount());
   }
 
-  /* 单词主图：优先使用数据层的 img，缺图时按主题目录拼路径并回退 emoji */
+  /* 单词主图：优先使用数据层的 img；显式 img: "" 或颜色题直接走 emoji，避免发起无效 404 请求 */
   function wordImageSrc(w) {
     if (!w) return "";
-    /* 颜色题没有专门图片，直接走 emoji 色块，避免发起不存在的图片请求 */
-    if (w.isColor) return w.img || "";
+    if (w.isColor || w.img === "") return w.img || "";
     return w.img || wordImgPath(w.word, w.themeId);
   }
 
