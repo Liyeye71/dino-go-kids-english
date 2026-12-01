@@ -59,9 +59,9 @@
     if (rule.key === "feed_animal" && !w.food) return false;
     /* 启蒙模式：杂食动物可吃食物太杂，2 选项容易误伤，改出其他题型 */
     if (rule.key === "feed_animal" && enlightenOn() && w.diet === "omnivore") return false;
-    /* 情景对话：动作词需具备动作插画；启蒙轻对话依赖图片展示，要求具备图片资源 */
-    if (rule.key === "dialog" && w.category === "verb" && !w.img) return false;
-    if (rule.key === "dialog" && enlightenOn() && !w.img && !w.animal) return false;
+    /* 情景对话：动作词需具备动作插画或生活常识问答；启蒙轻对话要求具备图片或常识图卡 */
+    if (rule.key === "dialog" && w.category === "verb" && !w.img && !w.lifeRule) return false;
+    if (rule.key === "dialog" && enlightenOn() && !w.img && !w.animal && !w.lifeRule) return false;
     return true;
   }
 
@@ -291,6 +291,7 @@
       animal: !!w.animal,
       isPerson: !!w.isPerson,
       sceneClue: w.sceneClue || null,
+      lifeRule: w.lifeRule || null,
       /* 图片与食物：数据层挂载，缺图时渲染层回退 emoji */
       img: w.img || "",
       food: w.food || null,
@@ -521,7 +522,6 @@
 
   window.DynamicEngine = {
     GAME_RULES,
-    NORMAL_MIX,
     quizSize,
     /* 题型实现（由 data/game/types/ 注册，主题注册时取用） */
     defaultGames,

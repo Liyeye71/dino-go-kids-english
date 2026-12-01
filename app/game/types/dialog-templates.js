@@ -346,6 +346,39 @@
     if (!w || !w.word) return null;
     const T = window.DinoGameTypes;
     const isEnlighten = typeof enlightenOn === "function" && enlightenOn();
+
+    /* 生活/安全常识情景问答（travel 交通安全 / school 课堂与卫生习惯）：优先触发 */
+    if (w.lifeRule && (isEnlighten || !w.img || Math.random() < 0.78)) {
+      const r = w.lifeRule;
+      if (isEnlighten && r.shortAnswer && r.shortWrong) {
+        const okOpt = { value: "ok", emoji: r.shortAnswer.emoji, label: r.shortAnswer.label, zh: r.shortAnswer.zh };
+        const badOpt = { value: "bad", emoji: r.shortWrong.emoji, label: r.shortWrong.label, zh: r.shortWrong.zh };
+        return {
+          mode: "rule",
+          replyMode: "sentence",
+          askImg: true,
+          ask: r.shortAsk || r.ask,
+          options: shuffle([okOpt, badOpt]),
+          answerValue: "ok",
+          answerText: r.shortAnswer.speak || r.answer,
+          answerZh: r.zh || "",
+        };
+      }
+      if (r.ask && r.answer && Array.isArray(r.wrongs) && r.wrongs.length >= 2) {
+        const opts = shuffle([r.answer, ...r.wrongs.slice(0, 2)]).map((v) => ({ value: v, label: v }));
+        return {
+          mode: "sentence",
+          replyMode: "sentence",
+          askImg: true,
+          ask: r.ask,
+          options: opts,
+          answerValue: r.answer,
+          answerText: r.answer,
+          answerZh: r.zh || "",
+        };
+      }
+    }
+
     const optCount = T && typeof T.optionCount === "function" ? T.optionCount() : (isEnlighten ? 2 : 3);
     const needDistractors = Math.max(1, optCount - 1);
     const ASKS = asksFor(scope);

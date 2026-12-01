@@ -6,6 +6,7 @@
 
 let dexFilter = "all";
 let wordsLetter = "all";
+let wordsTopic = "all";
 
 /* ------------------------------------------------ dex */
 const DEX_FILTERS = [["all", "全部"], ["baby", "幼年期"], ["teen", "成长期"], ["adult", "成熟期"], ["super", "完全体"], ["ultra", "究极体"]];
@@ -100,30 +101,31 @@ function ultraDexSection() {
 }
 
 /* ------------------------------------------------ words */
-/* 词汇本：只展示闯关答对后解锁的单词，未解锁的灰化占位；按词性分组 */
-const WORD_POS_ORDER = ["noun", "verb", "part", "adj", "adv", "num", "other"];
-/* ------------------------------------------------ words */
-/* 词汇本：按 A–Z 字母分组的贴纸收集册；已解锁排前、未解锁紧凑折叠 */
-function allWordsAlpha() {
+/* 词汇本：按 8 大生活语义分类筛选 + A–Z 字母分组的贴纸收集册；已解锁排前、未解锁紧凑折叠 */
+function allWordsAlpha(topicFilter = "all") {
   const byWord = new Map();
   const add = (w, unlocked) => {
-    /* 同拼写 + 同词性只保留一条，优先展示已解锁的那条；颜色与同拼写名词分开 */
-    const key = `${w.word}|${w.category || ""}`;
+    /* 同拼写 + 同语义分类只保留一条，优先展示已解锁的那条；颜色与同拼写食物/名词分开 */
+    const tid = wordTopicId(w);
+    const key = `${w.word}|${tid}`;
     const exist = byWord.get(key);
-    if (!exist || (!exist.unlocked && unlocked)) byWord.set(key, { w, unlocked });
+    if (!exist || (!exist.unlocked && unlocked)) byWord.set(key, { w, unlocked, topicId: tid });
   };
   allThemeWords().forEach((w) => add(w, isWordUnlocked(w.word, w.themeId, w.sceneId)));
   if (typeof colorWordsForDex === "function") {
     colorWordsForDex().forEach((w) => add(w, isWordUnlocked(w.word, "color", "")));
   }
   const groupMap = new Map();
+  const topicCounts = {};
   let total = 0;
   let learned = 0;
   [...byWord.values()]
     .sort((a, b) => a.w.word.localeCompare(b.w.word, "en"))
-    .forEach(({ w, unlocked }) => {
+    .forEach(({ w, unlocked, topicId }) => {
       total += 1;
       if (unlocked) learned += 1;
+      topicCounts[topicId] = (topicCounts[topicId] || 0) + 1;
+      if (topicFilter !== "all" && topicId !== topicFilter) return;
       const L = (w.word && w.word[0] ? w.word[0] : "#").toUpperCase();
       let g = groupMap.get(L);
       if (!g) groupMap.set(L, (g = { letter: L, unlocked: [], locked: [] }));
@@ -131,11 +133,12 @@ function allWordsAlpha() {
       else g.locked.push(w);
     });
   const groups = [...groupMap.values()].sort((a, b) => a.letter.localeCompare(b.letter, "en"));
-  return { groups, letterSet: new Set(groupMap.keys()), total, learned };
+  return { groups, letterSet: new Set(groupMap.keys()), topicCounts, total, learned };
 }
 
 function screenWords() {
-  const { groups, letterSet, total, learned } = allWordsAlpha();
+  const { groups, letterSet, topicCounts, total, learned } = allWordsAlpha(wordsTopic);
+  if (wordsLetter !== "all" && !letterSet.has(wordsLetter)) wordsLetter = "all";
   const shown = wordsLetter === "all" ? groups : groups.filter((g) => g.letter === wordsLetter);
   /* 进页或切字母时预加载首屏可见的最多 12 个已解锁单词语音，减少首次点击等待 */
   if (typeof preloadVoice === "function") {
@@ -161,6 +164,13 @@ function screenWords() {
       ? "去闯关答对单词，就能贴进收集册"
       : `已点亮 ${learned} 张贴纸，再学 ${total - learned} 词集齐`;
 
+  const topicBar = WORD_TOPICS.map((t) => {
+    const cnt = t.id === "all" ? total : (topicCounts[t.id] || 0);
+    return `<button type="button" class="wt${wordsTopic === t.id ? " on" : ""}" data-action="filter-word-topic" data-topic="${t.id}">
+      <span class="wt-em" aria-hidden="true">${t.emoji}</span><span>${t.label}</span><em>${cnt}</em>
+    </button>`;
+  }).join("");
+
   const index = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
     .map((L) => {
       const has = letterSet.has(L);
@@ -172,11 +182,10 @@ function screenWords() {
     const gPct = gTotal ? Math.round((g.unlocked.length / gTotal) * 100) : 0;
     const unlockedHtml = g.unlocked.length
       ? `<div class="wg-grid">${g.unlocked.map((w, idx) => {
-          const cat = categoryZh(w);
-          const catCls = w.category || "other";
+          const topic = wordTopicMeta(w);
           return `<button type="button" class="word-card" data-action="speak-word" data-word="${esc(w.word)}" aria-label="朗读 ${w.word} ${w.zh}">
             <div class="wc-top">
-              ${cat ? `<span class="wc-pos cat-${catCls}">${cat}</span>` : `<span></span>`}
+              ${topic.label ? `<span class="wc-pos cat-${topic.id}">${topic.label}</span>` : `<span></span>`}
               <span class="wc-say" aria-hidden="true">${I.speaker(14, "#3B7A4A")}</span>
             </div>
             <div class="wc-art t${idx % 4}">${w.art()}</div>
@@ -231,6 +240,10 @@ function screenWords() {
           </div>
           <p>${heroTip}</p>
         </div>
+      </div>
+
+      <div class="wt-bar" role="tablist" aria-label="按主题分类筛选">
+        ${topicBar}
       </div>
 
       <div class="wl-bar" role="tablist" aria-label="按字母筛选">

@@ -2021,9 +2021,10 @@ h1,h2,h3,h4,p{margin:0}
 .quiz-ref-page .ref-dialog-yn-btn .yn-icon{width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center}
 .quiz-ref-page .ref-dialog-yn-btn.is-yes .yn-icon{background:#E3F6E8;color:#2E8B57}
 .quiz-ref-page .ref-dialog-yn-btn.is-no .yn-icon{background:#FDEAE6;color:#D65643}
-.quiz-ref-page .ref-dialog-yn-btn .yn-en{font-size:1.25rem;font-weight:var(--w-black);line-height:1.15;color:#4B3626}
+.quiz-ref-page .ref-dialog-yn-btn .yn-en{font-size:1.125rem;font-weight:var(--w-black);line-height:1.2;color:#4B3626;text-align:center}
 .quiz-ref-page .ref-dialog-yn-btn .yn-zh{font-size:0.75rem;font-weight:var(--w-bold);color:#8D7558}
 .quiz-ref-page .ref-dialog-yn-btn .mark{position:absolute;top:0.5rem;right:0.5rem}
+.quiz-ref-page .ref-dialog-rule-btn .rule-em{font-size:2rem;line-height:1.1}
 .ref-dialog-reply.pending{color:#9C8666;letter-spacing:0.08em}
 /* 结算卡：整句正确答案换行展示，右侧喇叭保持垂直居中 */
 .zoo-answer-box.is-sentence{align-items:center}
@@ -2383,6 +2384,22 @@ h1,h2,h3,h4,p{margin:0}
   background:#E8F5D8;border:0.0625rem solid #CBE5B2;font-size:0.9rem;font-weight:var(--w-black);color:var(--green-d)}
 .words-count span{font-size:0.65625rem;color:#6E8A63;font-weight:var(--w-bold)}
 
+/* 8 大生活语义分类横滑胶囊筛选条 */
+.wt-bar{display:flex;flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;gap:0.35rem;
+  padding:0.2rem 0.1rem 0.45rem}
+.wt-bar::-webkit-scrollbar{display:none}
+.wt{flex:none;display:inline-flex;align-items:center;gap:0.25rem;height:2rem;padding:0 0.62rem;border-radius:999px;
+  background:#FFFDF8;border:0.09375rem solid #EAE0CA;box-shadow:0 0.125rem 0 #E4D6BA;
+  font-size:0.75rem;font-weight:var(--w-black);color:#6B5A3E;cursor:pointer;white-space:nowrap;
+  transition:transform .12s ease,background .15s ease}
+.wt:active{transform:scale(.94)}
+.wt .wt-em{font-size:0.85rem;line-height:1}
+.wt em{font-style:normal;font-size:0.64rem;font-weight:var(--w-bold);padding:0.05rem 0.34rem;border-radius:999px;
+  background:#F2EAD8;color:#8D7B5E}
+.wt.on{background:linear-gradient(180deg,#49B370,#2E8B57);border-color:#26784A;color:#fff;
+  box-shadow:0 0.16rem 0 #1E643C,0 0.3rem 0.6rem rgba(46,139,87,.22)}
+.wt.on em{background:rgba(255,255,255,.22);color:#FFFDF8}
+
 /* 吸顶 A–Z 横滑胶囊索引条 */
 .wl-bar{display:flex;flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;gap:0.3rem;
   position:sticky;top:0;z-index:4;padding:0.4rem 0.1rem 0.6rem;
@@ -2421,10 +2438,14 @@ h1,h2,h3,h4,p{margin:0}
 .word-card:active{transform:translateY(0.14rem) scale(.97);box-shadow:0 0.08rem 0 #E3D3B4}
 .wc-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:0.25rem;margin-bottom:0.3rem}
 .wc-pos{font-size:0.6rem;font-weight:var(--w-black);padding:0.14rem 0.45rem;border-radius:6.1875rem;line-height:1.2}
-.wc-pos.cat-noun{background:#E8F5DC;color:#2E7A47}
-.wc-pos.cat-verb{background:#FFF0D6;color:#B86B14}
+.wc-pos.cat-animal,.wc-pos.cat-noun{background:#E8F5DC;color:#2E7A47}
+.wc-pos.cat-action,.wc-pos.cat-verb{background:#FFF0D6;color:#B86B14}
+.wc-pos.cat-travel{background:#E3F1FC;color:#266BA6}
+.wc-pos.cat-school{background:#FFF6D1;color:#9A6B12}
+.wc-pos.cat-food{background:#FDEAE5;color:#C44D34}
+.wc-pos.cat-part{background:#E2F5F1;color:#1E7A6D}
+.wc-pos.cat-person{background:#FCE8F1;color:#A83B6D}
 .wc-pos.cat-color{background:#EFE7FA;color:#6C44A8}
-.wc-pos.cat-part{background:#E3F1FC;color:#2C6EA8}
 .wc-pos.cat-adj,.wc-pos.cat-adv,.wc-pos.cat-num,.wc-pos.cat-other{background:#F4EEE2;color:#82725A}
 .wc-say{width:1.65rem;height:1.65rem;border-radius:50%;background:#EEF8E6;border:0.0625rem solid #D4EBC4;
   display:grid;place-items:center;flex:none}
@@ -5618,6 +5639,39 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     if (!w || !w.word) return null;
     const T = window.DinoGameTypes;
     const isEnlighten = typeof enlightenOn === "function" && enlightenOn();
+
+    /* 生活/安全常识情景问答（travel 交通安全 / school 课堂与卫生习惯）：优先触发 */
+    if (w.lifeRule && (isEnlighten || !w.img || Math.random() < 0.78)) {
+      const r = w.lifeRule;
+      if (isEnlighten && r.shortAnswer && r.shortWrong) {
+        const okOpt = { value: "ok", emoji: r.shortAnswer.emoji, label: r.shortAnswer.label, zh: r.shortAnswer.zh };
+        const badOpt = { value: "bad", emoji: r.shortWrong.emoji, label: r.shortWrong.label, zh: r.shortWrong.zh };
+        return {
+          mode: "rule",
+          replyMode: "sentence",
+          askImg: true,
+          ask: r.shortAsk || r.ask,
+          options: shuffle([okOpt, badOpt]),
+          answerValue: "ok",
+          answerText: r.shortAnswer.speak || r.answer,
+          answerZh: r.zh || "",
+        };
+      }
+      if (r.ask && r.answer && Array.isArray(r.wrongs) && r.wrongs.length >= 2) {
+        const opts = shuffle([r.answer, ...r.wrongs.slice(0, 2)]).map((v) => ({ value: v, label: v }));
+        return {
+          mode: "sentence",
+          replyMode: "sentence",
+          askImg: true,
+          ask: r.ask,
+          options: opts,
+          answerValue: r.answer,
+          answerText: r.answer,
+          answerZh: r.zh || "",
+        };
+      }
+    }
+
     const optCount = T && typeof T.optionCount === "function" ? T.optionCount() : (isEnlighten ? 2 : 3);
     const needDistractors = Math.max(1, optCount - 1);
     const ASKS = asksFor(scope);
@@ -6194,6 +6248,16 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
                   <button type="button" class="dlg-opt-say" data-action="speak-text" data-text="${esc(o.label)}" aria-label="朗读选项">${I.speaker(15, "#8D6835")}</button>
                 </div>`;
       }).join("")}</div>`;
+    } else if (d.mode === "rule") {
+      optionHtml = `<div class="ref-dialog-yesno-grid">${d.options.map((o) => {
+        const stateCls = optionState(o.value);
+        return `<button class="option ref-dialog-yn-btn ref-dialog-rule-btn${stateCls ? " " + stateCls : ""}" data-action="select" data-word="${esc(o.value)}" aria-label="${esc(o.label)} ${esc(o.zh || "")}">
+                  <span class="rule-em" aria-hidden="true">${o.emoji || "✨"}</span>
+                  <span class="yn-en">${esc(o.label)}</span>
+                  ${o.zh ? `<span class="yn-zh">${esc(o.zh)}</span>` : ""}
+                  ${markOf(o.value)}
+                </button>`;
+      }).join("")}</div>`;
     } else if (d.mode === "yesno") {
       optionHtml = `<div class="ref-dialog-yesno-grid">${d.options.map((o) => {
         const stateCls = optionState(o.value);
@@ -6278,7 +6342,7 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     render: renderDialog,
     getAnswerMeta(q) {
       const d = q && q.dialog;
-      const isSentence = Boolean(d && (d.mode === "sentence" || d.mode === "yesno"));
+      const isSentence = Boolean(d && (d.mode === "sentence" || d.mode === "yesno" || d.mode === "rule"));
       const word = isSentence
         ? q.answerText
         : (d ? d.answerValue : (q && q.options && q.word ? q.word : null));
@@ -6295,7 +6359,7 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     },
     getFeedbackOpts(q) {
       const d = q && q.dialog;
-      const isWordMode = !d || (d.mode !== "sentence" && d.mode !== "image" && d.mode !== "yesno");
+      const isWordMode = !d || (d.mode !== "sentence" && d.mode !== "image" && d.mode !== "yesno" && d.mode !== "rule");
       if (isWordMode) return T.wordOptionFeedback(q);
       /* eat 类整句题已在 playDialogReply 中朗读回复句，其余子模式答对后补读回答句 */
       const alreadySpoke = Boolean(d && d.mode === "sentence" && d.foodImg);
@@ -6838,9 +6902,9 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     if (rule.key === "feed_animal" && !w.food) return false;
     /* 启蒙模式：杂食动物可吃食物太杂，2 选项容易误伤，改出其他题型 */
     if (rule.key === "feed_animal" && enlightenOn() && w.diet === "omnivore") return false;
-    /* 情景对话：动作词需具备动作插画；启蒙轻对话依赖图片展示，要求具备图片资源 */
-    if (rule.key === "dialog" && w.category === "verb" && !w.img) return false;
-    if (rule.key === "dialog" && enlightenOn() && !w.img && !w.animal) return false;
+    /* 情景对话：动作词需具备动作插画或生活常识问答；启蒙轻对话要求具备图片或常识图卡 */
+    if (rule.key === "dialog" && w.category === "verb" && !w.img && !w.lifeRule) return false;
+    if (rule.key === "dialog" && enlightenOn() && !w.img && !w.animal && !w.lifeRule) return false;
     return true;
   }
 
@@ -7070,6 +7134,7 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
       animal: !!w.animal,
       isPerson: !!w.isPerson,
       sceneClue: w.sceneClue || null,
+      lifeRule: w.lifeRule || null,
       /* 图片与食物：数据层挂载，缺图时渲染层回退 emoji */
       img: w.img || "",
       food: w.food || null,
@@ -7300,7 +7365,6 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
 
   window.DynamicEngine = {
     GAME_RULES,
-    NORMAL_MIX,
     quizSize,
     /* 题型实现（由 data/game/types/ 注册，主题注册时取用） */
     defaultGames,
@@ -7399,9 +7463,134 @@ const TRAVEL_SCENE_CLUES = {
   suitcase: { ask: "Where do we pack our clothes before a trip?", reply: "In a ___.", answer: "In a suitcase.", zh: "出发前把衣服装进行李箱。" },
 };
 
-const TRAVEL_WORDS = [...TRAVEL_TRANSPORT_WORDS, ...TRAVEL_GEAR_WORDS, ...TRAVEL_PEOPLE_WORDS, ...TRAVEL_ACTION_WORDS].map((w) => (
-  TRAVEL_SCENE_CLUES[w.word] ? { ...w, sceneClue: TRAVEL_SCENE_CLUES[w.word] } : w
-));
+/* 交通安全与出行常识词表（暂用 emoji 兜底展示，后续可逐步补插画） */
+const TRAVEL_SAFETY_WORDS = [
+  ["traffic light", "红绿灯", "/ˈtræfɪk laɪt/", "Red means stop, green means go.", "🚦"],
+  ["zebra crossing", "斑马线", "/ˈziːbrə ˈkrɒsɪŋ/", "Walk on the zebra crossing.", "🦓"],
+  ["seatbelt", "安全带", "/ˈsiːtbelt/", "Wear your seatbelt in the car.", "🪢"],
+  ["helmet", "头盔", "/ˈhelmɪt/", "Wear a helmet on your bike.", "⛑️"],
+  ["bus stop", "公交站", "/bʌs stɒp/", "We wait at the bus stop.", "🚏"],
+  ["ticket", "车票", "/ˈtɪkɪt/", "Show your ticket at the gate.", "🎫"],
+].map(([word, zh, phon, example, emoji]) => ({
+  word,
+  zh,
+  phon,
+  example,
+  emoji,
+  category: "noun",
+  assetKey: word,
+  img: "",
+  picHint: "猜猜这个出行常识词",
+}));
+
+const TRAVEL_SAFETY_ACTIONS = [
+  { word: "stop", zh: "停下", phon: "/stɒp/", example: "Stop at the red light.", emoji: "🛑" },
+  { word: "wait", zh: "等待", phon: "/weɪt/", example: "Wait in line at the bus stop.", emoji: "⏳" },
+  { word: "cross", zh: "过马路", phon: "/krɒs/", example: "Look left and right before you cross.", emoji: "🚶" },
+].map((w) => ({
+  ...w,
+  category: "verb",
+  assetKey: `travel-${w.word}`,
+  img: "",
+}));
+
+/* 交通安全与出行常识情景对话（支持启蒙 2 选 1 图卡 + 普通 3 选 1 整句） */
+const TRAVEL_LIFE_RULES = {
+  "traffic light": {
+    ask: "The traffic light is red! What should we do?",
+    answer: "Stop and wait.",
+    wrongs: ["Run across fast.", "Play on the road."],
+    zh: "红灯亮了，我们要停下来等一等。",
+    shortAsk: "Red light! What do we do?",
+    shortAnswer: { emoji: "🛑", label: "Stop", zh: "停下来", speak: "Stop and wait." },
+    shortWrong: { emoji: "🏃", label: "Run", zh: "往前跑", speak: "Run fast." },
+  },
+  "zebra crossing": {
+    ask: "We want to cross the street. Where should we walk?",
+    answer: "Walk on the zebra crossing.",
+    wrongs: ["Run between cars.", "Jump over the fence."],
+    zh: "过马路要走斑马线。",
+    shortAsk: "Where do we cross the road?",
+    shortAnswer: { emoji: "🦓", label: "Zebra crossing", zh: "走斑马线", speak: "Walk on the zebra crossing." },
+    shortWrong: { emoji: "🚗", label: "Between cars", zh: "穿车缝", speak: "Between cars." },
+  },
+  seatbelt: {
+    ask: "You get into the car for a trip. What should you do first?",
+    answer: "Put on the seatbelt.",
+    wrongs: ["Stand on the seat.", "Open the car door."],
+    zh: "坐上汽车要先系好安全带。",
+    shortAsk: "In the car, what do we wear?",
+    shortAnswer: { emoji: "🪢", label: "Seatbelt", zh: "系安全带", speak: "Put on the seatbelt." },
+    shortWrong: { emoji: "🛌", label: "Stand up", zh: "站起来", speak: "Stand up." },
+  },
+  helmet: {
+    ask: "Before riding a bicycle, what keeps your head safe?",
+    answer: "Wear a helmet.",
+    wrongs: ["Hold an umbrella.", "Close your eyes."],
+    zh: "骑自行车前要戴好头盔保护头部。",
+    shortAsk: "Ride a bike! What do we wear?",
+    shortAnswer: { emoji: "⛑️", label: "Helmet", zh: "戴头盔", speak: "Wear a helmet." },
+    shortWrong: { emoji: "😴", label: "Sleep", zh: "闭眼睛", speak: "Close your eyes." },
+  },
+  "bus stop": {
+    ask: "We are waiting for the bus. Where should we stand?",
+    answer: "Wait in line at the bus stop.",
+    wrongs: ["Run onto the street.", "Push our friends."],
+    zh: "等公交车要在公交站排队。",
+    shortAsk: "Wait for the bus! Where?",
+    shortAnswer: { emoji: "🚏", label: "Bus stop", zh: "公交站排队", speak: "Wait at the bus stop." },
+    shortWrong: { emoji: "🛣️", label: "On the road", zh: "跑到马路上", speak: "Run on the road." },
+  },
+  ticket: {
+    ask: "Before getting on the train, what do we show at the gate?",
+    answer: "Show our ticket.",
+    wrongs: ["Show a pillow.", "Throw our bag."],
+    zh: "坐火车进站前要出示车票。",
+    shortAsk: "Get on the train! What do we show?",
+    shortAnswer: { emoji: "🎫", label: "Ticket", zh: "出示车票", speak: "Show our ticket." },
+    shortWrong: { emoji: "🧸", label: "Toy", zh: "丢行李", speak: "Show a toy." },
+  },
+  stop: {
+    ask: "The red man is on at the crossing. What should we do?",
+    answer: "Stop and wait for green.",
+    wrongs: ["Run across right now.", "Play a ball game."],
+    zh: "过马路遇到红灯要停下等绿灯。",
+    shortAsk: "Red light! Stop or go?",
+    shortAnswer: { emoji: "🛑", label: "Stop", zh: "停下等待", speak: "Stop and wait." },
+    shortWrong: { emoji: "🟢", label: "Go", zh: "直接走", speak: "Go now." },
+  },
+  wait: {
+    ask: "The yellow light is blinking. What should we do?",
+    answer: "Wait safely on the side.",
+    wrongs: ["Run fast across.", "Ride a bike fast."],
+    zh: "黄灯闪烁时要在路边安全等待。",
+    shortAsk: "Yellow light! What do we do?",
+    shortAnswer: { emoji: "⏳", label: "Wait", zh: "等一等", speak: "Wait safely." },
+    shortWrong: { emoji: "🏃", label: "Run", zh: "冲过去", speak: "Run fast." },
+  },
+  cross: {
+    ask: "The green light is on! What do we do before crossing?",
+    answer: "Look left and right, then cross.",
+    wrongs: ["Look down at shoes.", "Run without looking."],
+    zh: "绿灯亮了，先左右看一看再过马路。",
+    shortAsk: "Green light! Look left and right?",
+    shortAnswer: { emoji: "👀", label: "Look & cross", zh: "左右看再走", speak: "Look left and right." },
+    shortWrong: { emoji: "🙈", label: "Don't look", zh: "不看直接跑", speak: "Run without looking." },
+  },
+};
+
+const TRAVEL_WORDS = [
+  ...TRAVEL_TRANSPORT_WORDS,
+  ...TRAVEL_GEAR_WORDS,
+  ...TRAVEL_PEOPLE_WORDS,
+  ...TRAVEL_ACTION_WORDS,
+  ...TRAVEL_SAFETY_WORDS,
+  ...TRAVEL_SAFETY_ACTIONS,
+].map((w) => ({
+  ...w,
+  ...(TRAVEL_SCENE_CLUES[w.word] ? { sceneClue: TRAVEL_SCENE_CLUES[w.word] } : {}),
+  ...(TRAVEL_LIFE_RULES[w.word] ? { lifeRule: TRAVEL_LIFE_RULES[w.word] } : {}),
+}));
 
 /* 关卡列表：统一固定 16 关，横向绘本长卷路线图 */
 const TRAVEL_JOURNEY_LEVEL_COUNT = 16;
@@ -7889,9 +8078,144 @@ const SCHOOL_SCENE_CLUES = {
   carrot: { ask: "Which long orange vegetable do rabbits like?", reply: "It's a ___.", answer: "It's a carrot.", zh: "兔子爱吃的橙色长蔬菜是胡萝卜。" },
 };
 
-const SCHOOL_ALL_WORDS = [...SCHOOL_WORDS, ...SCHOOL_PEOPLE_WORDS, ...SCHOOL_FOOD_WORDS, ...SCHOOL_ACTION_WORDS].map((w) => (
-  SCHOOL_SCENE_CLUES[w.word] ? { ...w, sceneClue: SCHOOL_SCENE_CLUES[w.word] } : w
-));
+/* 校园礼仪与生活好习惯词表（暂用 emoji 兜底展示，后续可逐步补插画） */
+const SCHOOL_HABIT_WORDS = [
+  ["soap", "肥皂", "/səʊp/", "Wash hands with soap.", "🧼"],
+  ["towel", "毛巾", "/ˈtaʊəl/", "Dry your hands with a towel.", "🧣"],
+  ["lunchbox", "饭盒", "/ˈlʌntʃbɒks/", "Open your lunchbox for lunch.", "🍱"],
+  ["trash bin", "垃圾桶", "/træʃ bɪn/", "Put paper in the trash bin.", "🗑️"],
+].map(([word, zh, phon, example, emoji]) => ({
+  word,
+  zh,
+  phon,
+  example,
+  emoji,
+  category: "noun",
+  assetKey: word,
+  img: "",
+  picHint: "猜猜这个生活好习惯物品",
+}));
+
+const SCHOOL_HABIT_ACTIONS = [
+  { word: "raise hand", zh: "举手", phon: "/reɪz hænd/", example: "Raise your hand to answer.", emoji: "✋" },
+  { word: "line up", zh: "排队", phon: "/laɪn ʌp/", example: "Line up one by one.", emoji: "👫" },
+  { word: "wash hands", zh: "洗手", phon: "/wɒʃ hændz/", example: "Wash your hands before lunch.", emoji: "🫧" },
+  { word: "take a nap", zh: "睡午觉", phon: "/teɪk ə næp/", example: "Take a nap after lunch.", emoji: "😴" },
+  { word: "wash dishes", zh: "洗碗", phon: "/wɒʃ ˈdɪʃɪz/", example: "Wash the dishes after eating.", emoji: "🍽️" },
+  { word: "tidy up", zh: "收拾整理", phon: "/ˈtaɪdi ʌp/", example: "Tidy up your desk after class.", emoji: "🧹" },
+].map((w) => ({
+  ...w,
+  category: "verb",
+  assetKey: `school-${w.word.replace(/ /g, "-")}`,
+  img: "",
+}));
+
+/* 课堂礼仪与生活好习惯情景对话（支持启蒙 2 选 1 图卡 + 普通 3 选 1 整句） */
+const SCHOOL_LIFE_RULES = {
+  "raise hand": {
+    ask: "You know the answer in class! What should you do?",
+    answer: "Raise my hand.",
+    wrongs: ["Shout out loud.", "Take a nap."],
+    zh: "上课想回答问题，要先举手。",
+    shortAsk: "Answer the teacher! What do we do?",
+    shortAnswer: { emoji: "✋", label: "Raise hand", zh: "举手回答", speak: "Raise my hand." },
+    shortWrong: { emoji: "😴", label: "Sleep", zh: "趴着睡觉", speak: "Go to sleep." },
+  },
+  "line up": {
+    ask: "It's time to go out of the classroom. How should we walk?",
+    answer: "Line up nicely.",
+    wrongs: ["Push our classmates.", "Run everywhere."],
+    zh: "排好队一个个走，不推不挤。",
+    shortAsk: "Walk together! What do we do?",
+    shortAnswer: { emoji: "👫", label: "Line up", zh: "排好队", speak: "Line up nicely." },
+    shortWrong: { emoji: "🏃", label: "Push", zh: "乱跑推挤", speak: "Run everywhere." },
+  },
+  "wash hands": {
+    ask: "Lunch is ready! What should we do before eating?",
+    answer: "Wash our hands.",
+    wrongs: ["Draw on the desk.", "Jump on the chair."],
+    zh: "吃午饭前要先把手洗干净。",
+    shortAsk: "Before lunch! What do we do?",
+    shortAnswer: { emoji: "🫧", label: "Wash hands", zh: "先洗手", speak: "Wash our hands." },
+    shortWrong: { emoji: "🎨", label: "Draw", zh: "先画画", speak: "Draw a picture." },
+  },
+  "take a nap": {
+    ask: "After lunch, it's quiet rest time. What should we do?",
+    answer: "Take a nap.",
+    wrongs: ["Ring the bell loud.", "Run around the room."],
+    zh: "午饭后安静地睡个午觉，下午更有精神。",
+    shortAsk: "Nap time! What do we do?",
+    shortAnswer: { emoji: "😴", label: "Take a nap", zh: "睡午觉", speak: "Take a nap." },
+    shortWrong: { emoji: "🔔", label: "Make noise", zh: "大声吵闹", speak: "Make noise." },
+  },
+  "wash dishes": {
+    ask: "We finished our meal! How can we help keep things clean?",
+    answer: "Wash the dishes.",
+    wrongs: ["Leave food on the floor.", "Hide the bowl."],
+    zh: "吃完饭把碗洗干净，养成爱清洁的好习惯。",
+    shortAsk: "After eating! How do we help?",
+    shortAnswer: { emoji: "🍽️", label: "Wash dishes", zh: "洗碗收拾", speak: "Wash the dishes." },
+    shortWrong: { emoji: "🙈", label: "Leave a mess", zh: "乱丢不管", speak: "Leave a mess." },
+  },
+  "tidy up": {
+    ask: "Class is over and books are everywhere. What should we do?",
+    answer: "Tidy up the desk.",
+    wrongs: ["Throw books away.", "Leave them on the floor."],
+    zh: "下课或玩完后要把书桌收拾整齐。",
+    shortAsk: "Class is over! What do we do?",
+    shortAnswer: { emoji: "🧹", label: "Tidy up", zh: "收拾整理", speak: "Tidy up the desk." },
+    shortWrong: { emoji: "💥", label: "Throw books", zh: "乱扔书本", speak: "Throw books." },
+  },
+  soap: {
+    ask: "Your hands are dirty after painting. What helps wash them clean?",
+    answer: "Use soap and water.",
+    wrongs: ["Use a crayon.", "Use glue."],
+    zh: "画完画手脏了，要用肥皂和水洗干净。",
+    shortAsk: "Hands are dirty! What do we use?",
+    shortAnswer: { emoji: "🧼", label: "Soap", zh: "用肥皂", speak: "Use soap and water." },
+    shortWrong: { emoji: "🖍️", label: "Crayon", zh: "用蜡笔", speak: "Use a crayon." },
+  },
+  towel: {
+    ask: "You just washed your hands. What do you use to dry them?",
+    answer: "Dry them with a towel.",
+    wrongs: ["Wipe them on a book.", "Shake water on friends."],
+    zh: "洗完手要用毛巾把手擦干。",
+    shortAsk: "Hands are wet! What do we use?",
+    shortAnswer: { emoji: "🧣", label: "Towel", zh: "毛巾擦干", speak: "Dry with a towel." },
+    shortWrong: { emoji: "📘", label: "Book", zh: "擦在书上", speak: "Use a book." },
+  },
+  lunchbox: {
+    ask: "It's lunch time! Where is your yummy school meal?",
+    answer: "In my lunchbox.",
+    wrongs: ["In my pencil case.", "In the trash bin."],
+    zh: "美味的午餐装在饭盒里。",
+    shortAsk: "Lunch time! Where is our food?",
+    shortAnswer: { emoji: "🍱", label: "Lunchbox", zh: "在饭盒里", speak: "In my lunchbox." },
+    shortWrong: { emoji: "✏️", label: "Pencil case", zh: "在铅笔盒里", speak: "In my pencil case." },
+  },
+  "trash bin": {
+    ask: "You finished cutting paper and have scraps. Where do they go?",
+    answer: "Put them in the trash bin.",
+    wrongs: ["Drop them on the floor.", "Put them in the lunchbox."],
+    zh: "剪纸剩下的碎纸屑要放进垃圾桶。",
+    shortAsk: "Paper trash! Where does it go?",
+    shortAnswer: { emoji: "🗑️", label: "Trash bin", zh: "扔垃圾桶", speak: "In the trash bin." },
+    shortWrong: { emoji: "🪑", label: "On the floor", zh: "丢在地上", speak: "On the floor." },
+  },
+};
+
+const SCHOOL_ALL_WORDS = [
+  ...SCHOOL_WORDS,
+  ...SCHOOL_PEOPLE_WORDS,
+  ...SCHOOL_FOOD_WORDS,
+  ...SCHOOL_ACTION_WORDS,
+  ...SCHOOL_HABIT_WORDS,
+  ...SCHOOL_HABIT_ACTIONS,
+].map((w) => ({
+  ...w,
+  ...(SCHOOL_SCENE_CLUES[w.word] ? { sceneClue: SCHOOL_SCENE_CLUES[w.word] } : {}),
+  ...(SCHOOL_LIFE_RULES[w.word] ? { lifeRule: SCHOOL_LIFE_RULES[w.word] } : {}),
+}));
 
 /* 关卡列表：统一固定 16 关，横向绘本长卷路线图 */
 const SCHOOL_CAMPUS_LEVEL_COUNT = 16;
@@ -7947,7 +8271,7 @@ defineDinoTheme({
   <!-- 声音：语音清单 + 交互音效 / 单词朗读引擎 -->
   <script>
 /* 自动生成：美音童声 Ana（en-US-AnaNeural）可用本地音频索引，由 tools/generate-ana-voice.mjs 产出 */
-window.ANA_VOICE_FILES = new Set(["active","actor","air","airplane","alarm-clock","ambulance","angry","ant","apple","april","arm","artist","at-the-zoo-we-can-see-many-animals-what-is-this-one","at-the-zoo-what-do-you-see-in-the-picture","august","aunt","baboon","baby","backpack","bag","ball","balloon","bamboo","banana","bark","bathroom","beak","bear","beautiful","bed","bedroom","beef","beep-beep-look-on-the-road-what-is-this","bell","belly","bicycle","big","bike","bird","bite","black","blackboard","blue","blueberry","board","boat","bone","book","bookstore","boots","box","boy","bread","breakfast","brother","brown","bullet-train","bus","busy","buy","cabbage","cake","camel","camera","camp","can-you-tell-me-what-this-is","cap","car","carrot","carry","cat","catch","chair","chase","cheetah","cherry","chicken","chopsticks","cinema","city","classmate","classroom","claw","clean","cleaner","climb","close","cloud","clown","clownfish","coat","coconut","coffee","cola","cold","colorful","computer","cook","cool","corn","count","country","cow","crab","crayon","crocodile","crow","cry","cupcake","cut","cute","dad","dance","december","deer","desk","dig","dinner","dirty","do","do-you-know-this-animal-what-is-it","do-you-know-this-word-what-is-it","do-you-know-this-zoo-word-what-is-it","doctor","dog","doll","dolphin","donkey","donut","door","draw","dress","drink","drive","driver","duck","dumpling","eagle","ear","east","easy","eat","egg","eggplant","eight","eighty","elephant","eleven","eraser","excavator","eye","face","fall","fan","farm","farmer","fast","fat","father","favorite","feather","february","feed","feel","fever","fifteen","fifty","fight","find","fine","finger","fire-truck","first","fish","five","flamingo","floor","flower","fly","fold","foot","football","forest","fork","forty","four","fourteen","fox","fresh","friday","fridge","friend","full","funny","fur","garbage-truck","garden","gift","giraffe","girl","give","glasses","globe","gloves","glue","go","goat","good","goose","gorilla","grandma","grandpa","grape","grass","green","guess","gym","hair","hamburger","hand","happy","hat","have","head","healthy","heavy","helicopter","hello-let-s-learn-english-together","help","hen","hide","high","hike","hippo","hold","hole","home","honey","horn","horse","hospital","hot","house","how","hug","hungry","hunt","hurt","ice-cream","it-eats-apple","it-eats-bamboo","it-eats-banana","it-eats-bone","it-eats-carrot","it-eats-corn","it-eats-fish","it-eats-grass","it-eats-honey","it-eats-leaves","it-eats-meat","it-eats-nut","it-eats-watermelon","it-eats-worm","jacket","jam","january","jeans","jeep","jellyfish","juice","juicy","july","jump","june","kangaroo","key","kick","kid","kind","kitchen","kite","kiwi","knife","koala","lake","lamb","lamp","laugh","leaf","learn","leaves","leg","lemon","let-s-draw-and-learn-what-school-thing-is-this","let-s-go-on-a-trip-look-at-the-picture-what-is-this","library","lick","light","like","lion","listen","little","live","lizard","lock","long","look","look-at-the-classroom-table-do-you-know-what-this-is","look-at-the-picture-what-animal-is-this","look-at-the-picture-what-is-this","look-at-the-zoo-sign-can-you-tell-me-this-animal-s-name","look-carefully-what-is-in-the-picture","look-carefully-what-is-this","look-out-the-window-do-you-know-what-this-is","love","lovely","lunch","make","man","mango","map","march","marker","may","meat","meet","melon","milk","mirror","mom","monday","money","monkey","mother","motorcycle","mountain","mouse","mouth","nap","neck","nest","new","nice","nine","ninety","no-it-doesn-t-it-eats-apple","no-it-doesn-t-it-eats-bamboo","no-it-doesn-t-it-eats-banana","no-it-doesn-t-it-eats-bone","no-it-doesn-t-it-eats-carrot","no-it-doesn-t-it-eats-corn","no-it-doesn-t-it-eats-fish","no-it-doesn-t-it-eats-grass","no-it-doesn-t-it-eats-honey","no-it-doesn-t-it-eats-leaves","no-it-doesn-t-it-eats-meat","no-it-doesn-t-it-eats-nut","no-it-doesn-t-it-eats-watermelon","no-it-doesn-t-it-eats-worm","no-it-isn-t","no-they-aren-t","noisy","noodles","north","nose","notebook","november","nurse","nut","october","octopus","old","one","onion","open","orange","otter","owl","pack","paint","paint-palette","panda","pants","parents","parrot","pass","path","paw","peach","peacock","pear","pen","pencil","pencil-case","penguin","phone","photo","picture","pig","pineapple","pink","pizza","plane","plant","plate","play","playground","polar-bear","police-car","policeman","pork","pot","potato","pretty","pull","pumpkin","purple","push","put","queen","quiet","rabbit","raccoon","rain","rainbow","raincoat","read","ready-to-go-what-is-in-this-travel-picture","red","rhino","rice","ride","right","river","road","roar","robot","rocket","room","rose","ruler","run","sad","sail","salad","salty","sandals","sandwich","saturday","scared","scarf","school","school-bus","schoolbag","scissors","scooter","sea-lion","seal","second","see","seed","send","september","seven","seventy","share","shark","sheep","shelf","shine","ship","shirt","shoes","short","shorts","show","shrimp","sing","singer","sister","sit","six","sixty","skate","skirt","sky","sleep","sloth","slow","small","smart","smell","smile","snake","sniff","socks","sofa","son","soup","sour","south","splash","spoon","spring","squid","squirrel","stand","starfish","stop","storybook","strawberry","stream","stretch","strong","student","study","subway","suitcase","summer","sun","sunday","sunglasses","supermarket","sweep","sweet","swim","t-shirt","table","tail","take","tall","taste","taxi","tea","teacher","tell","ten","thank","the-teacher-holds-up-a-picture-what-is-this","the-zookeeper-points-at-the-picture-what-animal-is-this","the-zookeeper-shows-you-a-picture-what-is-this","thin","think","third","thirteen","thirty","this-animal-lives-in-the-zoo-do-you-know-what-it-is","three","thursday","tie","tiger","time-for-class-what-is-in-your-schoolbag","tired","tomato","tongue","tooth","toothbrush","touch","toy","tractor","train","tree","truck","trunk","tuesday","turkey","turtle","twelve","twenty","two","umbrella","uncle","use","van","vegetable","village","violin","wag","wait","walk","wall","warm","wash","watch","water","water-bottle","watermelon","wave","we-are-going-to-travel-what-vehicle-do-you-see","wear","weather","wednesday","weekend","welcome","welcome-to-the-classroom-look-on-the-desk-what-is-this","welcome-to-the-zoo-look-at-the-picture-what-animal-is-this","welcome-to-the-zoo-look-at-the-picture-what-is-this","west","whale","what-do-you-see-in-the-picture","when","where","white","why","wind","window","wing","winter","wolf","woman","work","worm","write","writer","yellow","yes-it-does","yes-it-is","yes-they-are","you-are-visiting-the-zoo-what-do-you-see-in-this-picture","young","zebra"]);
+window.ANA_VOICE_FILES = new Set(["active","actor","after-eating-how-do-we-help","after-lunch-it-s-quiet-rest-time-what-should-we-do","air","airplane","alarm-clock","ambulance","angry","answer-the-teacher-what-do-we-do","ant","apple","april","arm","artist","at-the-zoo-we-can-see-many-animals-what-is-this-one","at-the-zoo-what-do-you-see-in-the-picture","august","aunt","baboon","baby","backpack","bag","ball","balloon","bamboo","banana","bark","bathroom","beak","bear","beautiful","bed","bedroom","beef","beep-beep-look-on-the-road-what-is-this","before-getting-on-the-train-what-do-we-show-at-the-gate","before-lunch-what-do-we-do","before-riding-a-bicycle-what-keeps-your-head-safe","bell","belly","between-cars","bicycle","big","bike","bird","bite","black","blackboard","blue","blueberry","board","boat","bone","book","bookstore","boots","box","boy","bread","breakfast","brother","brown","bullet-train","bus","bus-stop","busy","buy","cabbage","cake","camel","camera","camp","can-you-tell-me-what-this-is","cap","car","carrot","carry","cat","catch","chair","chase","cheetah","cherry","chicken","chopsticks","cinema","city","class-is-over-and-books-are-everywhere-what-should-we-do","class-is-over-what-do-we-do","classmate","classroom","claw","clean","cleaner","climb","close","close-your-eyes","cloud","clown","clownfish","coat","coconut","coffee","cola","cold","colorful","computer","cook","cool","corn","count","country","cow","crab","crayon","crocodile","cross","crow","cry","cupcake","cut","cute","dad","dance","december","deer","desk","dig","dinner","dirty","do","do-you-know-this-animal-what-is-it","do-you-know-this-word-what-is-it","do-you-know-this-zoo-word-what-is-it","doctor","dog","doll","dolphin","donkey","donut","door","draw","draw-a-picture","draw-on-the-desk","dress","drink","drive","driver","drop-them-on-the-floor","dry-them-with-a-towel","dry-with-a-towel","duck","dumpling","eagle","ear","east","easy","eat","egg","eggplant","eight","eighty","elephant","eleven","eraser","excavator","eye","face","fall","fan","farm","farmer","fast","fat","father","favorite","feather","february","feed","feel","fever","fifteen","fifty","fight","find","fine","finger","fire-truck","first","fish","five","flamingo","floor","flower","fly","fold","foot","football","forest","fork","forty","four","fourteen","fox","fresh","friday","fridge","friend","full","funny","fur","garbage-truck","garden","get-on-the-train-what-do-we-show","gift","giraffe","girl","give","glasses","globe","gloves","glue","go","go-now","go-to-sleep","goat","good","goose","gorilla","grandma","grandpa","grape","grass","green","green-light-look-left-and-right","guess","gym","hair","hamburger","hand","hands-are-dirty-what-do-we-use","hands-are-wet-what-do-we-use","happy","hat","have","head","healthy","heavy","helicopter","hello-let-s-learn-english-together","helmet","help","hen","hide","hide-the-bowl","high","hike","hippo","hold","hold-an-umbrella","hole","home","honey","horn","horse","hospital","hot","house","how","hug","hungry","hunt","hurt","ice-cream","in-a-suitcase","in-my-lunchbox","in-my-pencil-case","in-our-classroom-who-do-you-see","in-the-car-what-do-we-wear","in-the-trash-bin","it-eats-apple","it-eats-bamboo","it-eats-banana","it-eats-bone","it-eats-carrot","it-eats-corn","it-eats-fish","it-eats-grass","it-eats-honey","it-eats-leaves","it-eats-meat","it-eats-nut","it-eats-watermelon","it-eats-worm","it-s-a-backpack","it-s-a-banana","it-s-a-boat","it-s-a-bullet-train","it-s-a-cake","it-s-a-camera","it-s-a-carrot","it-s-a-cupcake","it-s-a-donut","it-s-a-fire-truck","it-s-a-globe","it-s-a-grape","it-s-a-hamburger","it-s-a-map","it-s-a-pizza","it-s-a-police-car","it-s-a-rocket","it-s-a-ruler","it-s-a-school-bus","it-s-a-strawberry","it-s-a-student","it-s-a-train","it-s-a-water-bottle","it-s-a-watermelon","it-s-an-airplane","it-s-an-alarm-clock","it-s-an-ambulance","it-s-an-apple","it-s-an-eraser","it-s-an-orange","it-s-bread","it-s-ice-cream","it-s-juice","it-s-lunch-time-where-is-your-yummy-school-meal","it-s-milk","it-s-my-classmate","it-s-my-friend","it-s-rice","it-s-the-doctor","it-s-the-driver","it-s-the-nurse","it-s-the-policeman","it-s-the-teacher","it-s-time-to-go-out-of-the-classroom-how-should-we-walk","it-s-water","jacket","jam","january","jeans","jeep","jellyfish","juice","juicy","july","jump","jump-on-the-chair","jump-over-the-fence","june","kangaroo","key","kick","kid","kind","kitchen","kite","kiwi","knife","koala","lake","lamb","lamp","laugh","leaf","learn","leave-a-mess","leave-food-on-the-floor","leave-them-on-the-floor","leaves","leg","lemon","let-s-draw-and-learn-what-school-thing-is-this","let-s-go-on-a-trip-look-at-the-picture-what-is-this","library","lick","light","like","line-up","line-up-nicely","lion","listen","little","live","lizard","lock","long","look","look-at-the-action-what-can-it-do","look-at-the-classroom-table-do-you-know-what-this-is","look-at-the-picture-what-animal-is-this","look-at-the-picture-what-is-it-doing","look-at-the-picture-what-is-this","look-at-the-picture-who-is-this","look-at-the-zoo-sign-can-you-tell-me-this-animal-s-name","look-carefully-what-is-in-the-picture","look-carefully-what-is-this","look-down-at-shoes","look-left-and-right","look-left-and-right-then-cross","look-on-the-street-who-do-you-see","look-out-the-window-do-you-know-what-this-is","look-what-is-our-friend-doing","love","lovely","lunch","lunch-is-ready-what-should-we-do-before-eating","lunch-time-where-is-our-food","lunchbox","make","make-noise","man","mango","map","march","marker","may","meat","meet","melon","milk","mirror","mom","monday","money","monkey","mother","motorcycle","mountain","mouse","mouth","nap","nap-time-what-do-we-do","neck","nest","new","nice","nine","ninety","no-it-doesn-t-it-eats-apple","no-it-doesn-t-it-eats-bamboo","no-it-doesn-t-it-eats-banana","no-it-doesn-t-it-eats-bone","no-it-doesn-t-it-eats-carrot","no-it-doesn-t-it-eats-corn","no-it-doesn-t-it-eats-fish","no-it-doesn-t-it-eats-grass","no-it-doesn-t-it-eats-honey","no-it-doesn-t-it-eats-leaves","no-it-doesn-t-it-eats-meat","no-it-doesn-t-it-eats-nut","no-it-doesn-t-it-eats-watermelon","no-it-doesn-t-it-eats-worm","no-it-isn-t","no-they-aren-t","no-this-isn-t","noisy","noodles","north","nose","notebook","november","nurse","nut","october","octopus","old","on-our-trip-we-meet-someone-helpful-who-is-this","on-the-blackboard","on-the-floor","one","onion","open","open-the-car-door","orange","otter","owl","pack","paint","paint-palette","panda","pants","paper-trash-where-does-it-go","parents","parrot","pass","path","paw","peach","peacock","pear","pen","pencil","pencil-case","penguin","phone","photo","picture","pig","pineapple","pink","pizza","plane","plant","plate","play","play-a-ball-game","play-on-the-road","playground","polar-bear","police-car","policeman","pork","pot","potato","pretty","pull","pumpkin","purple","push","push-our-classmates","push-our-friends","put","put-on-the-seatbelt","put-them-in-the-lunchbox","put-them-in-the-trash-bin","queen","quiet","rabbit","raccoon","rain","rainbow","raincoat","raise-hand","raise-my-hand","read","ready-to-go-what-is-in-this-travel-picture","red","red-light-stop-or-go","red-light-what-do-we-do","rhino","rice","ride","ride-a-bike-fast","ride-a-bike-what-do-we-wear","right","ring-the-bell-loud","river","road","roar","robot","rocket","room","rose","ruler","run","run-across-fast","run-across-right-now","run-around-the-room","run-between-cars","run-everywhere","run-fast","run-fast-across","run-on-the-road","run-onto-the-street","run-without-looking","sad","sail","salad","salty","sandals","sandwich","saturday","say-hello-who-is-helping-everyone","say-hello-who-is-in-this-school-picture","scared","scarf","school","school-bus","schoolbag","scissors","scooter","sea-lion","seal","seatbelt","second","see","seed","send","september","seven","seventy","shake-water-on-friends","share","shark","sheep","shelf","shine","ship","shirt","shoes","short","shorts","shout-out-loud","show","show-a-pillow","show-a-toy","show-our-ticket","shrimp","sing","singer","sister","sit","six","sixty","skate","skirt","sky","sleep","sloth","slow","small","smart","smell","smile","snake","sniff","soap","socks","sofa","son","soup","sour","south","splash","spoon","spring","squid","squirrel","stand","stand-on-the-seat","stand-up","starfish","stop","stop-and-wait","stop-and-wait-for-green","storybook","strawberry","stream","stretch","strong","student","study","subway","suitcase","summer","sun","sunday","sunglasses","supermarket","sweep","sweet","swim","t-shirt","table","tail","take","take-a-nap","tall","taste","taxi","tea","teacher","tell","ten","thank","the-green-light-is-on-what-do-we-do-before-crossing","the-red-man-is-on-at-the-crossing-what-should-we-do","the-teacher-holds-up-a-picture-what-is-this","the-traffic-light-is-red-what-should-we-do","the-yellow-light-is-blinking-what-should-we-do","the-zookeeper-points-at-the-picture-what-animal-is-this","the-zookeeper-shows-you-a-picture-what-is-this","thin","think","third","thirteen","thirty","this-animal-lives-in-the-zoo-do-you-know-what-it-is","three","throw-books","throw-books-away","throw-our-bag","thursday","ticket","tidy-up","tidy-up-the-desk","tie","tiger","time-for-class-what-is-in-your-schoolbag","tired","tomato","tongue","tooth","toothbrush","touch","towel","toy","tractor","traffic-light","train","trash-bin","tree","truck","trunk","tuesday","turkey","turtle","twelve","twenty","two","umbrella","uncle","use","use-a-book","use-a-crayon","use-glue","use-soap-and-water","van","vegetable","village","violin","wag","wait","wait-at-the-bus-stop","wait-for-the-bus-where","wait-in-line-at-the-bus-stop","wait-safely","wait-safely-on-the-side","walk","walk-on-the-zebra-crossing","walk-together-what-do-we-do","wall","warm","wash","wash-dishes","wash-hands","wash-our-hands","wash-the-dishes","watch","watch-carefully-what-is-happening-here","watch-this-move-what-action-is-this","water","water-bottle","watermelon","wave","we-are-going-to-travel-what-vehicle-do-you-see","we-are-waiting-for-the-bus-where-should-we-stand","we-finished-our-meal-how-can-we-help-keep-things-clean","we-use-a-crayon","we-use-a-pencil","we-use-glue","we-use-scissors","we-want-to-cross-the-street-where-should-we-walk","wear","wear-a-helmet","weather","wednesday","weekend","welcome","welcome-to-school-look-at-the-picture-who-is-this","welcome-to-the-classroom-look-on-the-desk-what-is-this","welcome-to-the-zoo-look-at-the-picture-what-animal-is-this","welcome-to-the-zoo-look-at-the-picture-what-is-this","west","whale","what-clear-drink-do-we-need-every-day","what-cold-sweet-food-do-we-like-in-summer","what-do-we-look-at-to-find-the-right-way","what-do-we-wear-on-our-back-to-carry-books-to-school","what-do-you-drink-water-from-at-school","what-do-you-see-in-the-picture","what-rings-in-the-morning-to-wake-you-up-for-school","what-soft-food-do-we-eat-for-breakfast","what-sweet-drink-comes-from-fruit","what-sweet-food-do-we-eat-on-a-birthday","what-travel-gear-do-we-use-to-take-happy-photos","what-white-drink-is-good-for-your-bones","what-white-food-do-we-eat-with-chopsticks","when","where","where-do-we-cross-the-road","where-do-we-pack-our-clothes-before-a-trip","where-does-the-teacher-write-in-the-classroom","which-big-green-fruit-is-red-inside","which-car-does-the-policeman-drive-on-the-street","which-classroom-thing-shows-the-whole-world","which-fruit-is-long-and-yellow","which-long-orange-vegetable-do-rabbits-like","which-long-vehicle-runs-on-the-railway-track","which-lunch-fruit-is-red-and-crunchy","which-red-truck-has-a-ladder-and-puts-out-fires","which-round-food-has-bread-meat-and-cheese","which-round-food-has-cheese-on-top","which-round-fruit-is-orange-and-juicy","which-round-snack-has-a-hole-in-the-middle","which-school-thing-cleans-a-pencil-mistake","which-school-thing-do-we-use-to-color-a-rainbow","which-school-thing-do-we-use-to-cut-paper","which-school-thing-do-we-use-to-stick-paper-together","which-school-thing-do-we-use-to-write-and-draw","which-school-thing-helps-us-draw-a-straight-line","which-small-cake-has-frosting-on-top","which-small-fruit-grows-in-a-bunch","which-small-red-fruit-has-tiny-seeds-outside","which-super-fast-train-takes-us-to-another-city","which-vehicle-flies-all-the-way-into-space","which-vehicle-flies-high-in-the-sky","which-vehicle-helps-the-doctor-carry-sick-people","which-vehicle-sails-on-the-lake-or-sea","which-yellow-bus-takes-students-to-school","white","who-carries-a-backpack-and-learns-at-school","who-drives-the-bus-carefully-on-the-road","who-drives-the-police-car-and-keeps-the-street-safe","who-helps-sick-people-get-better","who-helps-us-learn-in-the-classroom","who-is-gentle-and-takes-care-of-sick-people-with-the-doctor","who-plays-games-and-shares-toys-with-you","who-sits-beside-you-and-studies-together-in-class","why","wind","window","wing","winter","wipe-them-on-a-book","wolf","woman","work","worm","write","writer","yellow","yellow-light-what-do-we-do","yes-it-does","yes-it-is","yes-they-are","you-are-visiting-the-zoo-what-do-you-see-in-this-picture","you-finished-cutting-paper-and-have-scraps-where-do-they-go","you-get-into-the-car-for-a-trip-what-should-you-do-first","you-just-washed-your-hands-what-do-you-use-to-dry-them","you-know-the-answer-in-class-what-should-you-do","young","your-hands-are-dirty-after-painting-what-helps-wash-them-clean","zebra","zebra-crossing"]);
 
 </script>
   <script>
@@ -9110,10 +9434,38 @@ const POS_POOL = (window.DINO_WORD_SETS || [])
 const REVIEW_WORDS = POS_POOL.filter(
   (w) => w.pos === "noun" || (w.pos === "verb" && w.type === "phrase")
 );
-/* 闯关单词分类中文名（词汇页签展示用） */
-const CATEGORY_ZH = { noun: "名词", verb: "动词", part: "身体部位", adj: "形容词", adv: "副词", num: "数词", color: "颜色" };
+/* 闯关单词分类：按儿童易懂的 8 大生活语义分类（替代抽象的「名词/动词」语法词性） */
+const CATEGORY_ZH = { noun: "名词", verb: "动作", part: "身体", adj: "形容词", adv: "副词", num: "数词", color: "颜色" };
+const WORD_TOPICS = [
+  { id: "all",    label: "全部", emoji: "✨" },
+  { id: "animal", label: "动物", emoji: "🦁" },
+  { id: "action", label: "动作", emoji: "🏃" },
+  { id: "travel", label: "交通", emoji: "🚗" },
+  { id: "school", label: "文具", emoji: "✏️" },
+  { id: "food",   label: "食物", emoji: "🍎" },
+  { id: "part",   label: "身体", emoji: "🐾" },
+  { id: "person", label: "人物", emoji: "🧑‍🏫" },
+  { id: "color",  label: "颜色", emoji: "🎨" },
+];
+const WORD_TOPIC_BY_ID = new Map(WORD_TOPICS.map((t) => [t.id, t]));
+function wordTopicId(w) {
+  if (!w) return "other";
+  if (w.category === "color") return "color";
+  if (w.category === "verb") return "action";
+  if (w.category === "part") return "part";
+  if (w.animal) return "animal";
+  if (w.isPerson) return "person";
+  if (w.subType === "food") return "food";
+  if (w.themeId === "school") return "school";
+  if (w.themeId === "travel") return "travel";
+  return "other";
+}
+function wordTopicMeta(w) {
+  const id = wordTopicId(w);
+  return WORD_TOPIC_BY_ID.get(id) || { id: "other", label: (w && CATEGORY_ZH[w.category]) || "其他", emoji: "🏷️" };
+}
 function categoryZh(w) {
-  return (w && CATEGORY_ZH[w.category]) || "";
+  return wordTopicMeta(w).label;
 }
 /* 关卡主题：每个主题自带独立词表，不再从词库按类型筛选；多场景主题每个场景一套词 */
 function themeWordList(list) {
@@ -10073,6 +10425,7 @@ const ACTIONS = {
   },
   "filter-dex"(el) { dexFilter = el.dataset.filter; sfx("tap"); render(); },
   "filter-word"(el) { wordsLetter = el.dataset.letter || "all"; sfx("tap"); renderAndResetScroll(); },
+  "filter-word-topic"(el) { wordsTopic = el.dataset.topic || "all"; wordsLetter = "all"; sfx("tap"); renderAndResetScroll(); },
   theme(el) { state.theme = el.dataset.theme; save(); sfx("tap"); render(); },
   "enlighten-toggle"() {
     /* 启蒙模式：2 选项 + 轻对话 */
@@ -12012,7 +12365,7 @@ function beginSettlement(q, ok, el, commit) {
 function needsConfirmSelect(q) {
   if (!q) return false;
   if (q.type === "pic" || q.type === "feed_animal") return true;
-  if (q.type === "dialog") return !(q.dialog && (q.dialog.mode === "image" || q.dialog.mode === "yesno"));
+  if (q.type === "dialog") return !(q.dialog && (q.dialog.mode === "image" || q.dialog.mode === "yesno" || q.dialog.mode === "rule"));
   return false;
 }
 
@@ -13686,6 +14039,7 @@ function screenMap() {
 
 let dexFilter = "all";
 let wordsLetter = "all";
+let wordsTopic = "all";
 
 /* ------------------------------------------------ dex */
 const DEX_FILTERS = [["all", "全部"], ["baby", "幼年期"], ["teen", "成长期"], ["adult", "成熟期"], ["super", "完全体"], ["ultra", "究极体"]];
@@ -13780,30 +14134,31 @@ function ultraDexSection() {
 }
 
 /* ------------------------------------------------ words */
-/* 词汇本：只展示闯关答对后解锁的单词，未解锁的灰化占位；按词性分组 */
-const WORD_POS_ORDER = ["noun", "verb", "part", "adj", "adv", "num", "other"];
-/* ------------------------------------------------ words */
-/* 词汇本：按 A–Z 字母分组的贴纸收集册；已解锁排前、未解锁紧凑折叠 */
-function allWordsAlpha() {
+/* 词汇本：按 8 大生活语义分类筛选 + A–Z 字母分组的贴纸收集册；已解锁排前、未解锁紧凑折叠 */
+function allWordsAlpha(topicFilter = "all") {
   const byWord = new Map();
   const add = (w, unlocked) => {
-    /* 同拼写 + 同词性只保留一条，优先展示已解锁的那条；颜色与同拼写名词分开 */
-    const key = `${w.word}|${w.category || ""}`;
+    /* 同拼写 + 同语义分类只保留一条，优先展示已解锁的那条；颜色与同拼写食物/名词分开 */
+    const tid = wordTopicId(w);
+    const key = `${w.word}|${tid}`;
     const exist = byWord.get(key);
-    if (!exist || (!exist.unlocked && unlocked)) byWord.set(key, { w, unlocked });
+    if (!exist || (!exist.unlocked && unlocked)) byWord.set(key, { w, unlocked, topicId: tid });
   };
   allThemeWords().forEach((w) => add(w, isWordUnlocked(w.word, w.themeId, w.sceneId)));
   if (typeof colorWordsForDex === "function") {
     colorWordsForDex().forEach((w) => add(w, isWordUnlocked(w.word, "color", "")));
   }
   const groupMap = new Map();
+  const topicCounts = {};
   let total = 0;
   let learned = 0;
   [...byWord.values()]
     .sort((a, b) => a.w.word.localeCompare(b.w.word, "en"))
-    .forEach(({ w, unlocked }) => {
+    .forEach(({ w, unlocked, topicId }) => {
       total += 1;
       if (unlocked) learned += 1;
+      topicCounts[topicId] = (topicCounts[topicId] || 0) + 1;
+      if (topicFilter !== "all" && topicId !== topicFilter) return;
       const L = (w.word && w.word[0] ? w.word[0] : "#").toUpperCase();
       let g = groupMap.get(L);
       if (!g) groupMap.set(L, (g = { letter: L, unlocked: [], locked: [] }));
@@ -13811,11 +14166,12 @@ function allWordsAlpha() {
       else g.locked.push(w);
     });
   const groups = [...groupMap.values()].sort((a, b) => a.letter.localeCompare(b.letter, "en"));
-  return { groups, letterSet: new Set(groupMap.keys()), total, learned };
+  return { groups, letterSet: new Set(groupMap.keys()), topicCounts, total, learned };
 }
 
 function screenWords() {
-  const { groups, letterSet, total, learned } = allWordsAlpha();
+  const { groups, letterSet, topicCounts, total, learned } = allWordsAlpha(wordsTopic);
+  if (wordsLetter !== "all" && !letterSet.has(wordsLetter)) wordsLetter = "all";
   const shown = wordsLetter === "all" ? groups : groups.filter((g) => g.letter === wordsLetter);
   /* 进页或切字母时预加载首屏可见的最多 12 个已解锁单词语音，减少首次点击等待 */
   if (typeof preloadVoice === "function") {
@@ -13841,6 +14197,13 @@ function screenWords() {
       ? "去闯关答对单词，就能贴进收集册"
       : `已点亮 ${learned} 张贴纸，再学 ${total - learned} 词集齐`;
 
+  const topicBar = WORD_TOPICS.map((t) => {
+    const cnt = t.id === "all" ? total : (topicCounts[t.id] || 0);
+    return `<button type="button" class="wt${wordsTopic === t.id ? " on" : ""}" data-action="filter-word-topic" data-topic="${t.id}">
+      <span class="wt-em" aria-hidden="true">${t.emoji}</span><span>${t.label}</span><em>${cnt}</em>
+    </button>`;
+  }).join("");
+
   const index = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
     .map((L) => {
       const has = letterSet.has(L);
@@ -13852,11 +14215,10 @@ function screenWords() {
     const gPct = gTotal ? Math.round((g.unlocked.length / gTotal) * 100) : 0;
     const unlockedHtml = g.unlocked.length
       ? `<div class="wg-grid">${g.unlocked.map((w, idx) => {
-          const cat = categoryZh(w);
-          const catCls = w.category || "other";
+          const topic = wordTopicMeta(w);
           return `<button type="button" class="word-card" data-action="speak-word" data-word="${esc(w.word)}" aria-label="朗读 ${w.word} ${w.zh}">
             <div class="wc-top">
-              ${cat ? `<span class="wc-pos cat-${catCls}">${cat}</span>` : `<span></span>`}
+              ${topic.label ? `<span class="wc-pos cat-${topic.id}">${topic.label}</span>` : `<span></span>`}
               <span class="wc-say" aria-hidden="true">${I.speaker(14, "#3B7A4A")}</span>
             </div>
             <div class="wc-art t${idx % 4}">${w.art()}</div>
@@ -13911,6 +14273,10 @@ function screenWords() {
           </div>
           <p>${heroTip}</p>
         </div>
+      </div>
+
+      <div class="wt-bar" role="tablist" aria-label="按主题分类筛选">
+        ${topicBar}
       </div>
 
       <div class="wl-bar" role="tablist" aria-label="按字母筛选">

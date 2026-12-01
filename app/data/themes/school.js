@@ -123,9 +123,144 @@ const SCHOOL_SCENE_CLUES = {
   carrot: { ask: "Which long orange vegetable do rabbits like?", reply: "It's a ___.", answer: "It's a carrot.", zh: "兔子爱吃的橙色长蔬菜是胡萝卜。" },
 };
 
-const SCHOOL_ALL_WORDS = [...SCHOOL_WORDS, ...SCHOOL_PEOPLE_WORDS, ...SCHOOL_FOOD_WORDS, ...SCHOOL_ACTION_WORDS].map((w) => (
-  SCHOOL_SCENE_CLUES[w.word] ? { ...w, sceneClue: SCHOOL_SCENE_CLUES[w.word] } : w
-));
+/* 校园礼仪与生活好习惯词表（暂用 emoji 兜底展示，后续可逐步补插画） */
+const SCHOOL_HABIT_WORDS = [
+  ["soap", "肥皂", "/səʊp/", "Wash hands with soap.", "🧼"],
+  ["towel", "毛巾", "/ˈtaʊəl/", "Dry your hands with a towel.", "🧣"],
+  ["lunchbox", "饭盒", "/ˈlʌntʃbɒks/", "Open your lunchbox for lunch.", "🍱"],
+  ["trash bin", "垃圾桶", "/træʃ bɪn/", "Put paper in the trash bin.", "🗑️"],
+].map(([word, zh, phon, example, emoji]) => ({
+  word,
+  zh,
+  phon,
+  example,
+  emoji,
+  category: "noun",
+  assetKey: word,
+  img: "",
+  picHint: "猜猜这个生活好习惯物品",
+}));
+
+const SCHOOL_HABIT_ACTIONS = [
+  { word: "raise hand", zh: "举手", phon: "/reɪz hænd/", example: "Raise your hand to answer.", emoji: "✋" },
+  { word: "line up", zh: "排队", phon: "/laɪn ʌp/", example: "Line up one by one.", emoji: "👫" },
+  { word: "wash hands", zh: "洗手", phon: "/wɒʃ hændz/", example: "Wash your hands before lunch.", emoji: "🫧" },
+  { word: "take a nap", zh: "睡午觉", phon: "/teɪk ə næp/", example: "Take a nap after lunch.", emoji: "😴" },
+  { word: "wash dishes", zh: "洗碗", phon: "/wɒʃ ˈdɪʃɪz/", example: "Wash the dishes after eating.", emoji: "🍽️" },
+  { word: "tidy up", zh: "收拾整理", phon: "/ˈtaɪdi ʌp/", example: "Tidy up your desk after class.", emoji: "🧹" },
+].map((w) => ({
+  ...w,
+  category: "verb",
+  assetKey: `school-${w.word.replace(/ /g, "-")}`,
+  img: "",
+}));
+
+/* 课堂礼仪与生活好习惯情景对话（支持启蒙 2 选 1 图卡 + 普通 3 选 1 整句） */
+const SCHOOL_LIFE_RULES = {
+  "raise hand": {
+    ask: "You know the answer in class! What should you do?",
+    answer: "Raise my hand.",
+    wrongs: ["Shout out loud.", "Take a nap."],
+    zh: "上课想回答问题，要先举手。",
+    shortAsk: "Answer the teacher! What do we do?",
+    shortAnswer: { emoji: "✋", label: "Raise hand", zh: "举手回答", speak: "Raise my hand." },
+    shortWrong: { emoji: "😴", label: "Sleep", zh: "趴着睡觉", speak: "Go to sleep." },
+  },
+  "line up": {
+    ask: "It's time to go out of the classroom. How should we walk?",
+    answer: "Line up nicely.",
+    wrongs: ["Push our classmates.", "Run everywhere."],
+    zh: "排好队一个个走，不推不挤。",
+    shortAsk: "Walk together! What do we do?",
+    shortAnswer: { emoji: "👫", label: "Line up", zh: "排好队", speak: "Line up nicely." },
+    shortWrong: { emoji: "🏃", label: "Push", zh: "乱跑推挤", speak: "Run everywhere." },
+  },
+  "wash hands": {
+    ask: "Lunch is ready! What should we do before eating?",
+    answer: "Wash our hands.",
+    wrongs: ["Draw on the desk.", "Jump on the chair."],
+    zh: "吃午饭前要先把手洗干净。",
+    shortAsk: "Before lunch! What do we do?",
+    shortAnswer: { emoji: "🫧", label: "Wash hands", zh: "先洗手", speak: "Wash our hands." },
+    shortWrong: { emoji: "🎨", label: "Draw", zh: "先画画", speak: "Draw a picture." },
+  },
+  "take a nap": {
+    ask: "After lunch, it's quiet rest time. What should we do?",
+    answer: "Take a nap.",
+    wrongs: ["Ring the bell loud.", "Run around the room."],
+    zh: "午饭后安静地睡个午觉，下午更有精神。",
+    shortAsk: "Nap time! What do we do?",
+    shortAnswer: { emoji: "😴", label: "Take a nap", zh: "睡午觉", speak: "Take a nap." },
+    shortWrong: { emoji: "🔔", label: "Make noise", zh: "大声吵闹", speak: "Make noise." },
+  },
+  "wash dishes": {
+    ask: "We finished our meal! How can we help keep things clean?",
+    answer: "Wash the dishes.",
+    wrongs: ["Leave food on the floor.", "Hide the bowl."],
+    zh: "吃完饭把碗洗干净，养成爱清洁的好习惯。",
+    shortAsk: "After eating! How do we help?",
+    shortAnswer: { emoji: "🍽️", label: "Wash dishes", zh: "洗碗收拾", speak: "Wash the dishes." },
+    shortWrong: { emoji: "🙈", label: "Leave a mess", zh: "乱丢不管", speak: "Leave a mess." },
+  },
+  "tidy up": {
+    ask: "Class is over and books are everywhere. What should we do?",
+    answer: "Tidy up the desk.",
+    wrongs: ["Throw books away.", "Leave them on the floor."],
+    zh: "下课或玩完后要把书桌收拾整齐。",
+    shortAsk: "Class is over! What do we do?",
+    shortAnswer: { emoji: "🧹", label: "Tidy up", zh: "收拾整理", speak: "Tidy up the desk." },
+    shortWrong: { emoji: "💥", label: "Throw books", zh: "乱扔书本", speak: "Throw books." },
+  },
+  soap: {
+    ask: "Your hands are dirty after painting. What helps wash them clean?",
+    answer: "Use soap and water.",
+    wrongs: ["Use a crayon.", "Use glue."],
+    zh: "画完画手脏了，要用肥皂和水洗干净。",
+    shortAsk: "Hands are dirty! What do we use?",
+    shortAnswer: { emoji: "🧼", label: "Soap", zh: "用肥皂", speak: "Use soap and water." },
+    shortWrong: { emoji: "🖍️", label: "Crayon", zh: "用蜡笔", speak: "Use a crayon." },
+  },
+  towel: {
+    ask: "You just washed your hands. What do you use to dry them?",
+    answer: "Dry them with a towel.",
+    wrongs: ["Wipe them on a book.", "Shake water on friends."],
+    zh: "洗完手要用毛巾把手擦干。",
+    shortAsk: "Hands are wet! What do we use?",
+    shortAnswer: { emoji: "🧣", label: "Towel", zh: "毛巾擦干", speak: "Dry with a towel." },
+    shortWrong: { emoji: "📘", label: "Book", zh: "擦在书上", speak: "Use a book." },
+  },
+  lunchbox: {
+    ask: "It's lunch time! Where is your yummy school meal?",
+    answer: "In my lunchbox.",
+    wrongs: ["In my pencil case.", "In the trash bin."],
+    zh: "美味的午餐装在饭盒里。",
+    shortAsk: "Lunch time! Where is our food?",
+    shortAnswer: { emoji: "🍱", label: "Lunchbox", zh: "在饭盒里", speak: "In my lunchbox." },
+    shortWrong: { emoji: "✏️", label: "Pencil case", zh: "在铅笔盒里", speak: "In my pencil case." },
+  },
+  "trash bin": {
+    ask: "You finished cutting paper and have scraps. Where do they go?",
+    answer: "Put them in the trash bin.",
+    wrongs: ["Drop them on the floor.", "Put them in the lunchbox."],
+    zh: "剪纸剩下的碎纸屑要放进垃圾桶。",
+    shortAsk: "Paper trash! Where does it go?",
+    shortAnswer: { emoji: "🗑️", label: "Trash bin", zh: "扔垃圾桶", speak: "In the trash bin." },
+    shortWrong: { emoji: "🪑", label: "On the floor", zh: "丢在地上", speak: "On the floor." },
+  },
+};
+
+const SCHOOL_ALL_WORDS = [
+  ...SCHOOL_WORDS,
+  ...SCHOOL_PEOPLE_WORDS,
+  ...SCHOOL_FOOD_WORDS,
+  ...SCHOOL_ACTION_WORDS,
+  ...SCHOOL_HABIT_WORDS,
+  ...SCHOOL_HABIT_ACTIONS,
+].map((w) => ({
+  ...w,
+  ...(SCHOOL_SCENE_CLUES[w.word] ? { sceneClue: SCHOOL_SCENE_CLUES[w.word] } : {}),
+  ...(SCHOOL_LIFE_RULES[w.word] ? { lifeRule: SCHOOL_LIFE_RULES[w.word] } : {}),
+}));
 
 /* 关卡列表：统一固定 16 关，横向绘本长卷路线图 */
 const SCHOOL_CAMPUS_LEVEL_COUNT = 16;

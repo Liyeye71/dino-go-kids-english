@@ -19,10 +19,38 @@ const POS_POOL = (window.DINO_WORD_SETS || [])
 const REVIEW_WORDS = POS_POOL.filter(
   (w) => w.pos === "noun" || (w.pos === "verb" && w.type === "phrase")
 );
-/* 闯关单词分类中文名（词汇页签展示用） */
-const CATEGORY_ZH = { noun: "名词", verb: "动词", part: "身体部位", adj: "形容词", adv: "副词", num: "数词", color: "颜色" };
+/* 闯关单词分类：按儿童易懂的 8 大生活语义分类（替代抽象的「名词/动词」语法词性） */
+const CATEGORY_ZH = { noun: "名词", verb: "动作", part: "身体", adj: "形容词", adv: "副词", num: "数词", color: "颜色" };
+const WORD_TOPICS = [
+  { id: "all",    label: "全部", emoji: "✨" },
+  { id: "animal", label: "动物", emoji: "🦁" },
+  { id: "action", label: "动作", emoji: "🏃" },
+  { id: "travel", label: "交通", emoji: "🚗" },
+  { id: "school", label: "文具", emoji: "✏️" },
+  { id: "food",   label: "食物", emoji: "🍎" },
+  { id: "part",   label: "身体", emoji: "🐾" },
+  { id: "person", label: "人物", emoji: "🧑‍🏫" },
+  { id: "color",  label: "颜色", emoji: "🎨" },
+];
+const WORD_TOPIC_BY_ID = new Map(WORD_TOPICS.map((t) => [t.id, t]));
+function wordTopicId(w) {
+  if (!w) return "other";
+  if (w.category === "color") return "color";
+  if (w.category === "verb") return "action";
+  if (w.category === "part") return "part";
+  if (w.animal) return "animal";
+  if (w.isPerson) return "person";
+  if (w.subType === "food") return "food";
+  if (w.themeId === "school") return "school";
+  if (w.themeId === "travel") return "travel";
+  return "other";
+}
+function wordTopicMeta(w) {
+  const id = wordTopicId(w);
+  return WORD_TOPIC_BY_ID.get(id) || { id: "other", label: (w && CATEGORY_ZH[w.category]) || "其他", emoji: "🏷️" };
+}
 function categoryZh(w) {
-  return (w && CATEGORY_ZH[w.category]) || "";
+  return wordTopicMeta(w).label;
 }
 /* 关卡主题：每个主题自带独立词表，不再从词库按类型筛选；多场景主题每个场景一套词 */
 function themeWordList(list) {

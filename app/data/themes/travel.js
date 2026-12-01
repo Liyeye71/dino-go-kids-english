@@ -83,9 +83,134 @@ const TRAVEL_SCENE_CLUES = {
   suitcase: { ask: "Where do we pack our clothes before a trip?", reply: "In a ___.", answer: "In a suitcase.", zh: "出发前把衣服装进行李箱。" },
 };
 
-const TRAVEL_WORDS = [...TRAVEL_TRANSPORT_WORDS, ...TRAVEL_GEAR_WORDS, ...TRAVEL_PEOPLE_WORDS, ...TRAVEL_ACTION_WORDS].map((w) => (
-  TRAVEL_SCENE_CLUES[w.word] ? { ...w, sceneClue: TRAVEL_SCENE_CLUES[w.word] } : w
-));
+/* 交通安全与出行常识词表（暂用 emoji 兜底展示，后续可逐步补插画） */
+const TRAVEL_SAFETY_WORDS = [
+  ["traffic light", "红绿灯", "/ˈtræfɪk laɪt/", "Red means stop, green means go.", "🚦"],
+  ["zebra crossing", "斑马线", "/ˈziːbrə ˈkrɒsɪŋ/", "Walk on the zebra crossing.", "🦓"],
+  ["seatbelt", "安全带", "/ˈsiːtbelt/", "Wear your seatbelt in the car.", "🪢"],
+  ["helmet", "头盔", "/ˈhelmɪt/", "Wear a helmet on your bike.", "⛑️"],
+  ["bus stop", "公交站", "/bʌs stɒp/", "We wait at the bus stop.", "🚏"],
+  ["ticket", "车票", "/ˈtɪkɪt/", "Show your ticket at the gate.", "🎫"],
+].map(([word, zh, phon, example, emoji]) => ({
+  word,
+  zh,
+  phon,
+  example,
+  emoji,
+  category: "noun",
+  assetKey: word,
+  img: "",
+  picHint: "猜猜这个出行常识词",
+}));
+
+const TRAVEL_SAFETY_ACTIONS = [
+  { word: "stop", zh: "停下", phon: "/stɒp/", example: "Stop at the red light.", emoji: "🛑" },
+  { word: "wait", zh: "等待", phon: "/weɪt/", example: "Wait in line at the bus stop.", emoji: "⏳" },
+  { word: "cross", zh: "过马路", phon: "/krɒs/", example: "Look left and right before you cross.", emoji: "🚶" },
+].map((w) => ({
+  ...w,
+  category: "verb",
+  assetKey: `travel-${w.word}`,
+  img: "",
+}));
+
+/* 交通安全与出行常识情景对话（支持启蒙 2 选 1 图卡 + 普通 3 选 1 整句） */
+const TRAVEL_LIFE_RULES = {
+  "traffic light": {
+    ask: "The traffic light is red! What should we do?",
+    answer: "Stop and wait.",
+    wrongs: ["Run across fast.", "Play on the road."],
+    zh: "红灯亮了，我们要停下来等一等。",
+    shortAsk: "Red light! What do we do?",
+    shortAnswer: { emoji: "🛑", label: "Stop", zh: "停下来", speak: "Stop and wait." },
+    shortWrong: { emoji: "🏃", label: "Run", zh: "往前跑", speak: "Run fast." },
+  },
+  "zebra crossing": {
+    ask: "We want to cross the street. Where should we walk?",
+    answer: "Walk on the zebra crossing.",
+    wrongs: ["Run between cars.", "Jump over the fence."],
+    zh: "过马路要走斑马线。",
+    shortAsk: "Where do we cross the road?",
+    shortAnswer: { emoji: "🦓", label: "Zebra crossing", zh: "走斑马线", speak: "Walk on the zebra crossing." },
+    shortWrong: { emoji: "🚗", label: "Between cars", zh: "穿车缝", speak: "Between cars." },
+  },
+  seatbelt: {
+    ask: "You get into the car for a trip. What should you do first?",
+    answer: "Put on the seatbelt.",
+    wrongs: ["Stand on the seat.", "Open the car door."],
+    zh: "坐上汽车要先系好安全带。",
+    shortAsk: "In the car, what do we wear?",
+    shortAnswer: { emoji: "🪢", label: "Seatbelt", zh: "系安全带", speak: "Put on the seatbelt." },
+    shortWrong: { emoji: "🛌", label: "Stand up", zh: "站起来", speak: "Stand up." },
+  },
+  helmet: {
+    ask: "Before riding a bicycle, what keeps your head safe?",
+    answer: "Wear a helmet.",
+    wrongs: ["Hold an umbrella.", "Close your eyes."],
+    zh: "骑自行车前要戴好头盔保护头部。",
+    shortAsk: "Ride a bike! What do we wear?",
+    shortAnswer: { emoji: "⛑️", label: "Helmet", zh: "戴头盔", speak: "Wear a helmet." },
+    shortWrong: { emoji: "😴", label: "Sleep", zh: "闭眼睛", speak: "Close your eyes." },
+  },
+  "bus stop": {
+    ask: "We are waiting for the bus. Where should we stand?",
+    answer: "Wait in line at the bus stop.",
+    wrongs: ["Run onto the street.", "Push our friends."],
+    zh: "等公交车要在公交站排队。",
+    shortAsk: "Wait for the bus! Where?",
+    shortAnswer: { emoji: "🚏", label: "Bus stop", zh: "公交站排队", speak: "Wait at the bus stop." },
+    shortWrong: { emoji: "🛣️", label: "On the road", zh: "跑到马路上", speak: "Run on the road." },
+  },
+  ticket: {
+    ask: "Before getting on the train, what do we show at the gate?",
+    answer: "Show our ticket.",
+    wrongs: ["Show a pillow.", "Throw our bag."],
+    zh: "坐火车进站前要出示车票。",
+    shortAsk: "Get on the train! What do we show?",
+    shortAnswer: { emoji: "🎫", label: "Ticket", zh: "出示车票", speak: "Show our ticket." },
+    shortWrong: { emoji: "🧸", label: "Toy", zh: "丢行李", speak: "Show a toy." },
+  },
+  stop: {
+    ask: "The red man is on at the crossing. What should we do?",
+    answer: "Stop and wait for green.",
+    wrongs: ["Run across right now.", "Play a ball game."],
+    zh: "过马路遇到红灯要停下等绿灯。",
+    shortAsk: "Red light! Stop or go?",
+    shortAnswer: { emoji: "🛑", label: "Stop", zh: "停下等待", speak: "Stop and wait." },
+    shortWrong: { emoji: "🟢", label: "Go", zh: "直接走", speak: "Go now." },
+  },
+  wait: {
+    ask: "The yellow light is blinking. What should we do?",
+    answer: "Wait safely on the side.",
+    wrongs: ["Run fast across.", "Ride a bike fast."],
+    zh: "黄灯闪烁时要在路边安全等待。",
+    shortAsk: "Yellow light! What do we do?",
+    shortAnswer: { emoji: "⏳", label: "Wait", zh: "等一等", speak: "Wait safely." },
+    shortWrong: { emoji: "🏃", label: "Run", zh: "冲过去", speak: "Run fast." },
+  },
+  cross: {
+    ask: "The green light is on! What do we do before crossing?",
+    answer: "Look left and right, then cross.",
+    wrongs: ["Look down at shoes.", "Run without looking."],
+    zh: "绿灯亮了，先左右看一看再过马路。",
+    shortAsk: "Green light! Look left and right?",
+    shortAnswer: { emoji: "👀", label: "Look & cross", zh: "左右看再走", speak: "Look left and right." },
+    shortWrong: { emoji: "🙈", label: "Don't look", zh: "不看直接跑", speak: "Run without looking." },
+  },
+};
+
+const TRAVEL_WORDS = [
+  ...TRAVEL_TRANSPORT_WORDS,
+  ...TRAVEL_GEAR_WORDS,
+  ...TRAVEL_PEOPLE_WORDS,
+  ...TRAVEL_ACTION_WORDS,
+  ...TRAVEL_SAFETY_WORDS,
+  ...TRAVEL_SAFETY_ACTIONS,
+].map((w) => ({
+  ...w,
+  ...(TRAVEL_SCENE_CLUES[w.word] ? { sceneClue: TRAVEL_SCENE_CLUES[w.word] } : {}),
+  ...(TRAVEL_LIFE_RULES[w.word] ? { lifeRule: TRAVEL_LIFE_RULES[w.word] } : {}),
+}));
 
 /* 关卡列表：统一固定 16 关，横向绘本长卷路线图 */
 const TRAVEL_JOURNEY_LEVEL_COUNT = 16;

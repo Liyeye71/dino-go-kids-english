@@ -1,13 +1,13 @@
 node_modules/
 temp/
-tools/
 preview/
 *.zip
+*.log
 .trae/
 .trae-html-share-packages/
-*.log
+.screenshots/
+.DS_Store
+Thumbs.db
+
 # 恐龙素材只入库压缩后的 webp，透明底 png 原图留本地
 app/assets/images/dino/*.png
-
-.screenshots/
-tools/

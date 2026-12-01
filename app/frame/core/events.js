@@ -182,6 +182,7 @@ const ACTIONS = {
   },
   "filter-dex"(el) { dexFilter = el.dataset.filter; sfx("tap"); render(); },
   "filter-word"(el) { wordsLetter = el.dataset.letter || "all"; sfx("tap"); renderAndResetScroll(); },
+  "filter-word-topic"(el) { wordsTopic = el.dataset.topic || "all"; wordsLetter = "all"; sfx("tap"); renderAndResetScroll(); },
   theme(el) { state.theme = el.dataset.theme; save(); sfx("tap"); render(); },
   "enlighten-toggle"() {
     /* 启蒙模式：2 选项 + 轻对话 */

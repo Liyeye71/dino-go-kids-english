@@ -94,6 +94,22 @@
   background:#E8F5D8;border:0.0625rem solid #CBE5B2;font-size:0.9rem;font-weight:var(--w-black);color:var(--green-d)}
 .words-count span{font-size:0.65625rem;color:#6E8A63;font-weight:var(--w-bold)}
 
+/* 8 大生活语义分类横滑胶囊筛选条 */
+.wt-bar{display:flex;flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;gap:0.35rem;
+  padding:0.2rem 0.1rem 0.45rem}
+.wt-bar::-webkit-scrollbar{display:none}
+.wt{flex:none;display:inline-flex;align-items:center;gap:0.25rem;height:2rem;padding:0 0.62rem;border-radius:999px;
+  background:#FFFDF8;border:0.09375rem solid #EAE0CA;box-shadow:0 0.125rem 0 #E4D6BA;
+  font-size:0.75rem;font-weight:var(--w-black);color:#6B5A3E;cursor:pointer;white-space:nowrap;
+  transition:transform .12s ease,background .15s ease}
+.wt:active{transform:scale(.94)}
+.wt .wt-em{font-size:0.85rem;line-height:1}
+.wt em{font-style:normal;font-size:0.64rem;font-weight:var(--w-bold);padding:0.05rem 0.34rem;border-radius:999px;
+  background:#F2EAD8;color:#8D7B5E}
+.wt.on{background:linear-gradient(180deg,#49B370,#2E8B57);border-color:#26784A;color:#fff;
+  box-shadow:0 0.16rem 0 #1E643C,0 0.3rem 0.6rem rgba(46,139,87,.22)}
+.wt.on em{background:rgba(255,255,255,.22);color:#FFFDF8}
+
 /* 吸顶 A–Z 横滑胶囊索引条 */
 .wl-bar{display:flex;flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;gap:0.3rem;
   position:sticky;top:0;z-index:4;padding:0.4rem 0.1rem 0.6rem;
@@ -132,10 +148,14 @@
 .word-card:active{transform:translateY(0.14rem) scale(.97);box-shadow:0 0.08rem 0 #E3D3B4}
 .wc-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:0.25rem;margin-bottom:0.3rem}
 .wc-pos{font-size:0.6rem;font-weight:var(--w-black);padding:0.14rem 0.45rem;border-radius:6.1875rem;line-height:1.2}
-.wc-pos.cat-noun{background:#E8F5DC;color:#2E7A47}
-.wc-pos.cat-verb{background:#FFF0D6;color:#B86B14}
+.wc-pos.cat-animal,.wc-pos.cat-noun{background:#E8F5DC;color:#2E7A47}
+.wc-pos.cat-action,.wc-pos.cat-verb{background:#FFF0D6;color:#B86B14}
+.wc-pos.cat-travel{background:#E3F1FC;color:#266BA6}
+.wc-pos.cat-school{background:#FFF6D1;color:#9A6B12}
+.wc-pos.cat-food{background:#FDEAE5;color:#C44D34}
+.wc-pos.cat-part{background:#E2F5F1;color:#1E7A6D}
+.wc-pos.cat-person{background:#FCE8F1;color:#A83B6D}
 .wc-pos.cat-color{background:#EFE7FA;color:#6C44A8}
-.wc-pos.cat-part{background:#E3F1FC;color:#2C6EA8}
 .wc-pos.cat-adj,.wc-pos.cat-adv,.wc-pos.cat-num,.wc-pos.cat-other{background:#F4EEE2;color:#82725A}
 .wc-say{width:1.65rem;height:1.65rem;border-radius:50%;background:#EEF8E6;border:0.0625rem solid #D4EBC4;
   display:grid;place-items:center;flex:none}

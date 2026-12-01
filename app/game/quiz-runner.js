@@ -326,7 +326,7 @@ function beginSettlement(q, ok, el, commit) {
 function needsConfirmSelect(q) {
   if (!q) return false;
   if (q.type === "pic" || q.type === "feed_animal") return true;
-  if (q.type === "dialog") return !(q.dialog && (q.dialog.mode === "image" || q.dialog.mode === "yesno"));
+  if (q.type === "dialog") return !(q.dialog && (q.dialog.mode === "image" || q.dialog.mode === "yesno" || q.dialog.mode === "rule"));
   return false;
 }
 

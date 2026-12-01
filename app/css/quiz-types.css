@@ -176,9 +176,10 @@
 .quiz-ref-page .ref-dialog-yn-btn .yn-icon{width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center}
 .quiz-ref-page .ref-dialog-yn-btn.is-yes .yn-icon{background:#E3F6E8;color:#2E8B57}
 .quiz-ref-page .ref-dialog-yn-btn.is-no .yn-icon{background:#FDEAE6;color:#D65643}
-.quiz-ref-page .ref-dialog-yn-btn .yn-en{font-size:1.25rem;font-weight:var(--w-black);line-height:1.15;color:#4B3626}
+.quiz-ref-page .ref-dialog-yn-btn .yn-en{font-size:1.125rem;font-weight:var(--w-black);line-height:1.2;color:#4B3626;text-align:center}
 .quiz-ref-page .ref-dialog-yn-btn .yn-zh{font-size:0.75rem;font-weight:var(--w-bold);color:#8D7558}
 .quiz-ref-page .ref-dialog-yn-btn .mark{position:absolute;top:0.5rem;right:0.5rem}
+.quiz-ref-page .ref-dialog-rule-btn .rule-em{font-size:2rem;line-height:1.1}
 .ref-dialog-reply.pending{color:#9C8666;letter-spacing:0.08em}
 /* 结算卡：整句正确答案换行展示，右侧喇叭保持垂直居中 */
 .zoo-answer-box.is-sentence{align-items:center}

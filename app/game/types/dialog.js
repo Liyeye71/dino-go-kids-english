@@ -192,6 +192,16 @@
                   <button type="button" class="dlg-opt-say" data-action="speak-text" data-text="${esc(o.label)}" aria-label="朗读选项">${I.speaker(15, "#8D6835")}</button>
                 </div>`;
       }).join("")}</div>`;
+    } else if (d.mode === "rule") {
+      optionHtml = `<div class="ref-dialog-yesno-grid">${d.options.map((o) => {
+        const stateCls = optionState(o.value);
+        return `<button class="option ref-dialog-yn-btn ref-dialog-rule-btn${stateCls ? " " + stateCls : ""}" data-action="select" data-word="${esc(o.value)}" aria-label="${esc(o.label)} ${esc(o.zh || "")}">
+                  <span class="rule-em" aria-hidden="true">${o.emoji || "✨"}</span>
+                  <span class="yn-en">${esc(o.label)}</span>
+                  ${o.zh ? `<span class="yn-zh">${esc(o.zh)}</span>` : ""}
+                  ${markOf(o.value)}
+                </button>`;
+      }).join("")}</div>`;
     } else if (d.mode === "yesno") {
       optionHtml = `<div class="ref-dialog-yesno-grid">${d.options.map((o) => {
         const stateCls = optionState(o.value);
@@ -276,7 +286,7 @@
     render: renderDialog,
     getAnswerMeta(q) {
       const d = q && q.dialog;
-      const isSentence = Boolean(d && (d.mode === "sentence" || d.mode === "yesno"));
+      const isSentence = Boolean(d && (d.mode === "sentence" || d.mode === "yesno" || d.mode === "rule"));
       const word = isSentence
         ? q.answerText
         : (d ? d.answerValue : (q && q.options && q.word ? q.word : null));
@@ -293,7 +303,7 @@
     },
     getFeedbackOpts(q) {
       const d = q && q.dialog;
-      const isWordMode = !d || (d.mode !== "sentence" && d.mode !== "image" && d.mode !== "yesno");
+      const isWordMode = !d || (d.mode !== "sentence" && d.mode !== "image" && d.mode !== "yesno" && d.mode !== "rule");
       if (isWordMode) return T.wordOptionFeedback(q);
       /* eat 类整句题已在 playDialogReply 中朗读回复句，其余子模式答对后补读回答句 */
       const alreadySpoke = Boolean(d && d.mode === "sentence" && d.foodImg);

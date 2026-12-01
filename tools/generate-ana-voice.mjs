@@ -27,6 +27,8 @@ const EXTRA_PHRASES = [
   "Yes, it is.",
   "Yes, they are.",
   "Yes, it does.",
+  "No, it isn't.",
+  "No, they aren't.",
 ];
 
 /* 与前端 sfx.js 完全一致的文本规范化函数 */
@@ -75,7 +77,7 @@ function collectItems() {
     }
   }
 
-  /* 4. school.js / travel.js 等独立定义的主题词表（名词数组 + 动作动词对象） */
+  /* 4. school.js / travel.js 等独立定义的主题词表（名词数组 + 动作动词 + sceneClue / lifeRule 情景对话句） */
   for (const themeFile of ["school.js", "travel.js"]) {
     const p = path.join(appDir, "data", "themes", themeFile);
     if (!fs.existsSync(p)) continue;
@@ -85,6 +87,17 @@ function collectItems() {
     }
     for (const m of src.matchAll(/\{\s*word:\s*"([^"]+)"/g)) {
       add(m[1]);
+    }
+    /* 收集 sceneClue 与 lifeRule 中的问句、回答句、启蒙朗读句及干扰项整句 */
+    for (const m of src.matchAll(/\b(?:ask|shortAsk|answer|speak):\s*"([^"]+)"/g)) {
+      const s = m[1].trim();
+      if (s && !s.includes("{") && !s.includes("___")) add(s);
+    }
+    for (const m of src.matchAll(/\bwrongs:\s*\[([^\]]+)\]/g)) {
+      for (const q of m[1].matchAll(/"([^"]+)"/g)) {
+        const s = q[1].trim();
+        if (s && !s.includes("{") && !s.includes("___")) add(s);
+      }
     }
   }
 
