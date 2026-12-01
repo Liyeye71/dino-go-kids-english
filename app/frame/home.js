@@ -160,7 +160,7 @@ function pokeDinoInteraction(btn) {
     dinoGreetIdx = next;
   }
   const bubble = $(".bc-bubble");
-  if (bubble) bubble.textContent = DINO_GREETINGS[dinoGreetIdx];
+  if (bubble) bubble.textContent = DINO_GREETINGS[dinoGreetIdx].replaceAll("{name}", dinoName());
   if (btn) {
     btn.classList.remove("is-poked");
     void btn.offsetWidth;

@@ -126,13 +126,10 @@ function confirmBuyUltra() {
   if (starBalance() < ULTRA_PRICE) { toast("星星不够啦"); return; }
   state.stars = starBalance() - ULTRA_PRICE;
   state.ultraOwned = [...new Set([...(state.ultraOwned || []), n])];
-  let gift = "";
-  /* 兑换任意究极体同样计入图鉴收录，补齐珊瑚海湾奖励 */
-  if (!state.dex.includes("ultra")) state.dex = [...state.dex, "ultra"];
-  if (state.dex.length >= 6 && !state.bgOwned.includes("night")) {
-    state.bgOwned.push("night");
-    gift = "，解锁「珊瑚海湾」背景";
-  }
+  /* 兑换任意究极体同时补齐所有前置图鉴收录，并补发对应的背景奖励 */
+  state.dex = dexWithStagesUpTo(state.dex, "ultra");
+  const rewards = grantDexBgRewards(state);
+  const gift = rewards.length ? `，解锁「${rewards.join("」「")}」背景` : "";
   state.stage = "ultra";
   state.ultraSkin = n;
   setUltraSkin(n);

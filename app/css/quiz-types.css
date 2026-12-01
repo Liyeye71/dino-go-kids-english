@@ -146,16 +146,39 @@
 .ref-dialog-pic svg{width:100%;height:100%}
 .quiz-ref-page .ref-dialog-options{flex:1;min-height:9rem}
 .quiz-ref-page .ref-dialog-options .option{min-height:3.25rem}
-/* 情景对话：整句选项（英文整句，允许换行） */
+/* 情景对话：整句选项（英文整句，允许换行，右侧附独立点读喇叭） */
 .quiz-ref-page .ref-dialog-sentences{min-height:0;gap:clamp(0.375rem,1.4cqh,0.625rem)}
-.quiz-ref-page .ref-dialog-sentences .option{justify-content:flex-start;text-align:left;padding:0.625rem 0.875rem}
+.quiz-ref-page .ref-dialog-sentences .dlg-sent-row{display:flex;align-items:stretch;gap:0.4375rem;width:100%}
+.quiz-ref-page .ref-dialog-sentences .dlg-sent-row .option{flex:1;min-width:0;justify-content:flex-start;text-align:left;padding:0.625rem 0.875rem}
+.quiz-ref-page .ref-dialog-sentences .dlg-opt-say{flex:none;width:2.75rem;display:grid;place-items:center;
+  border:0.125rem solid var(--sticker-ink);border-radius:1rem;background:#FFF4D2;
+  box-shadow:0 0.2rem 0 var(--sticker-shade);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease,background .12s ease}
+.quiz-ref-page .ref-dialog-sentences .dlg-opt-say:active{transform:translateY(0.125rem);box-shadow:0 0.075rem 0 var(--sticker-shade)}
 .quiz-ref-page .ref-dialog-sentences .option .dlg-sentence{font-size:clamp(0.8125rem,3vw,1rem);line-height:1.35;font-weight:var(--w-bold);white-space:normal;overflow-wrap:anywhere}
+/* 故事剧场串联条（半程微剧场 / Mini-BOSS / 终极 BOSS） */
+.ref-dialog-story{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;
+  padding:0.3rem 0.65rem;border:0.1rem solid #DEC394;border-radius:999px;background:#FFF8E6;
+  font-size:0.75rem;font-weight:var(--w-bold);color:#7B5628}
+.ref-dialog-story .rds-tag{font-weight:var(--w-black);color:#9A5B1A;white-space:nowrap}
+.ref-dialog-story .rds-step{color:#8D7558;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 整句选项关键词提示：暖橙色的虚线下划线，帮助低龄用户抓住重点词 */
 .quiz-ref-page .ref-dialog-sentences .dlg-key{color:#C1652F;text-decoration-line:underline;text-decoration-style:dashed;
   text-decoration-thickness:0.1em;text-underline-offset:0.2em;text-decoration-color:rgba(193,101,47,.55)}
-/* 情景对话：图片选项（复用通用图片卡片样式） */
+/* 情景对话：图片选项（复用通用图片卡片样式；启蒙 2 选项自动切换两列居中） */
 .ref-dialog-image-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.625rem;width:100%;flex:1;min-height:0;align-content:center}
+.ref-dialog-image-grid.two-col{grid-template-columns:repeat(2,minmax(0,1fr));max-width:24rem;margin:0 auto}
 .ref-dialog-image-grid .ref-listen-card{min-height:clamp(4.5rem,15cqh,6.5rem);padding:0.5rem}
+/* 情景对话：启蒙模式极简图文判断（Yes / No 大图标双按钮） */
+.ref-dialog-yesno-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem;width:100%;max-width:24rem;margin:0 auto;flex:1;min-height:0;align-content:center}
+.quiz-ref-page .ref-dialog-yn-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.25rem;
+  min-height:clamp(5.25rem,16cqh,6.75rem);padding:0.75rem 0.5rem;border-radius:1.25rem}
+.quiz-ref-page .ref-dialog-yn-btn .yn-icon{width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center}
+.quiz-ref-page .ref-dialog-yn-btn.is-yes .yn-icon{background:#E3F6E8;color:#2E8B57}
+.quiz-ref-page .ref-dialog-yn-btn.is-no .yn-icon{background:#FDEAE6;color:#D65643}
+.quiz-ref-page .ref-dialog-yn-btn .yn-en{font-size:1.25rem;font-weight:var(--w-black);line-height:1.15;color:#4B3626}
+.quiz-ref-page .ref-dialog-yn-btn .yn-zh{font-size:0.75rem;font-weight:var(--w-bold);color:#8D7558}
+.quiz-ref-page .ref-dialog-yn-btn .mark{position:absolute;top:0.5rem;right:0.5rem}
 .ref-dialog-reply.pending{color:#9C8666;letter-spacing:0.08em}
 /* 结算卡：整句正确答案换行展示，右侧喇叭保持垂直居中 */
 .zoo-answer-box.is-sentence{align-items:center}
@@ -244,4 +267,177 @@
 @keyframes dialogEatNod{
   0%,100%{transform:translateY(0) scale(1)}
   50%{transform:translateY(-.18rem) scale(1.05)}
+}
+
+
+/* ============================================================
+   方案 A 玩法升级：剪影揭秘 / 听音找动作 / 听音翻牌配对
+   ============================================================ */
+
+/* 1. 看图认词 · 剪影揭秘变体 */
+.ref-picture-frame.is-silhouette{
+  background:radial-gradient(circle at 50% 45%,#FFF9E6 0%,#F3E1B8 68%,#E5CA94 100%);
+}
+.ref-picture-frame.is-silhouette .pic-img{
+  filter:brightness(0) saturate(0) opacity(.84) drop-shadow(0 0.25rem 0.45rem rgba(92,65,29,.22));
+  transform:scale(.96);
+  transition:filter .48s ease,transform .48s cubic-bezier(.34,1.56,.64,1);
+}
+.ref-picture-frame.is-silhouette.is-unveiled .pic-img{
+  filter:none;
+  transform:scale(1.04);
+}
+.pic-sil-badge{
+  position:absolute;top:0.625rem;left:0.75rem;z-index:2;
+  padding:0.25rem 0.7rem;border-radius:999px;
+  border:0.11rem solid var(--sticker-ink);background:#FFE49A;color:var(--sticker-ink);
+  font-size:0.75rem;font-weight:var(--w-black);
+  box-shadow:0 0.14rem 0 rgba(92,65,29,.22);pointer-events:none;
+}
+
+/* 2. 听音找动作 · 动态动作图卡 */
+.ref-action-listen-wrap{
+  display:flex;flex-direction:column;flex:1;min-height:0;justify-content:center;gap:0.65rem;
+}
+.act-cards-grid{
+  display:grid;gap:0.75rem;width:min(100%,30rem);margin:0 auto;align-items:stretch;
+}
+.act-cards-grid.count-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:24rem}
+.act-cards-grid.count-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.act-card{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  aspect-ratio:1/1.08;min-height:clamp(6.8rem,22vh,11rem);padding:0.55rem;
+  border:0.1875rem solid var(--sticker-ink);border-radius:1.5rem;
+  background:linear-gradient(180deg,#FFFDF7 0%,#F9F0D8 100%);
+  box-shadow:0 0.3125rem 0 #D3B984,0 0.5rem 1rem rgba(92,65,29,.12);
+  cursor:pointer;touch-action:manipulation;user-select:none;
+  transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease,background .14s ease;
+}
+.act-card:active{transform:translateY(0.18rem) scale(.97);box-shadow:0 0.125rem 0 #D3B984}
+.act-card.ok{border-color:#4FA55E;background:linear-gradient(180deg,#F2FBE9 0%,#DCF2CE 100%);box-shadow:0 0.3125rem 0 #8EBF7E}
+.act-card.wrong{border-color:#D87B68;background:#FFF0EA;box-shadow:0 0.3125rem 0 #E5AA9B}
+.act-card.dim{opacity:.52}
+.act-card.is-hit{animation:actHitPop .46s cubic-bezier(.22,1.5,.42,1) both}
+.act-card.is-miss{animation:actMissShake .38s ease both}
+.act-card-art{position:relative;width:100%;height:100%;display:grid;place-items:center;overflow:visible}
+.act-card-img{width:100%;height:100%;object-fit:contain;display:block;will-change:transform}
+.act-card-emoji{font-size:clamp(2.8rem,10vw,4.2rem);line-height:1}
+.act-zzz{
+  position:absolute;top:0.15rem;right:0.25rem;
+  font-size:0.75rem;font-weight:var(--w-black);color:#5B7FA6;letter-spacing:0.04em;
+  animation:actZzzFloat 2.4s ease-in-out infinite;pointer-events:none;
+}
+
+/* 静态图按 motion 字段挂载轻量 CSS 微动效 */
+.act-card[data-motion="jump"] .act-card-img{animation:actMotionJump 1.4s ease-in-out infinite}
+.act-card[data-motion="swim"] .act-card-img{animation:actMotionSwim 2.2s ease-in-out infinite}
+.act-card[data-motion="sleep"] .act-card-img{animation:actMotionSleep 2.8s ease-in-out infinite}
+.act-card[data-motion="fly"] .act-card-img{animation:actMotionFly 1.9s ease-in-out infinite}
+.act-card[data-motion="run"] .act-card-img,
+.act-card[data-motion="walk"] .act-card-img{animation:actMotionRun 0.9s ease-in-out infinite}
+.act-card[data-motion="dance"] .act-card-img,
+.act-card[data-motion="wag"] .act-card-img{animation:actMotionDance 1.3s ease-in-out infinite}
+.act-card[data-motion="roar"] .act-card-img,
+.act-card[data-motion="pounce"] .act-card-img{animation:actMotionRoar 1.8s ease-in-out infinite}
+.act-card[data-motion="eat"] .act-card-img,
+.act-card[data-motion="drink"] .act-card-img,
+.act-card[data-motion="sniff"] .act-card-img{animation:actMotionChew 1.5s ease-in-out infinite}
+.act-card[data-motion="climb"] .act-card-img,
+.act-card[data-motion="sit"] .act-card-img,
+.act-card[data-motion="stand"] .act-card-img,
+.act-card[data-motion="hide"] .act-card-img,
+.act-card[data-motion="bounce"] .act-card-img{animation:actMotionIdle 2.2s ease-in-out infinite}
+.quiz-ref-page[data-revealed="1"] .act-card .act-card-img{animation-play-state:paused}
+
+@keyframes actMotionJump{0%,100%{transform:translateY(0) scaleY(1)}40%{transform:translateY(-0.45rem) scaleY(1.04)}75%{transform:translateY(0.06rem) scaleY(.96)}}
+@keyframes actMotionSwim{0%,100%{transform:translate(0,0) rotate(-3deg)}50%{transform:translate(0.18rem,-0.22rem) rotate(3deg)}}
+@keyframes actMotionSleep{0%,100%{transform:scale(1)}50%{transform:scale(1.04,0.97)}}
+@keyframes actMotionFly{0%,100%{transform:translateY(0.18rem) rotate(-2deg)}50%{transform:translateY(-0.36rem) rotate(2deg)}}
+@keyframes actMotionRun{0%,100%{transform:translateX(-0.14rem) rotate(-3deg)}50%{transform:translateX(0.16rem) translateY(-0.16rem) rotate(3deg)}}
+@keyframes actMotionDance{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-0.22rem)}}
+@keyframes actMotionRoar{0%,60%,100%{transform:scale(1) rotate(0)}70%{transform:scale(1.08) rotate(-3deg)}80%{transform:scale(1.08) rotate(3deg)}90%{transform:scale(1.04) rotate(0)}}
+@keyframes actMotionChew{0%,100%{transform:scale(1,1)}50%{transform:scale(1.05,0.94)}}
+@keyframes actMotionIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-0.2rem)}}
+@keyframes actZzzFloat{0%{opacity:0;transform:translate(0,0.2rem) scale(.85)}45%{opacity:.9}100%{opacity:0;transform:translate(0.25rem,-0.45rem) scale(1.08)}}
+@keyframes actHitPop{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1.02)}}
+@keyframes actMissShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-0.35rem)}60%{transform:translateX(0.32rem)}85%{transform:translateX(-0.15rem)}}
+
+/* 3. 听音翻牌配对 · 2×2 / 2×3 翻转卡牌桌 */
+.ref-memory-wrap{
+  display:flex;flex-direction:column;flex:1;min-height:0;justify-content:center;gap:0.65rem;
+}
+.mem-status-bar{display:flex;justify-content:center;flex:none}
+.mem-progress-pill{
+  display:inline-flex;align-items:center;gap:0.25rem;
+  padding:0.3rem 0.9rem;border-radius:999px;
+  border:0.125rem solid var(--sticker-ink);background:#FFF6D6;color:#5C411D;
+  font-size:0.875rem;font-weight:var(--w-black);
+  box-shadow:0 0.15rem 0 #D8BC7E;
+}
+.mem-progress-pill b{color:#2E8B57;font-size:1rem}
+.mem-grid{
+  display:grid;gap:0.65rem;width:min(100%,28rem);margin:0 auto;perspective:900px;
+}
+.mem-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:20rem}
+.mem-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:27rem}
+.mem-card{
+  position:relative;aspect-ratio:1/1.05;min-height:clamp(5.4rem,16.5vh,8.4rem);
+  padding:0;border:0;background:transparent;cursor:pointer;
+  touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.mem-inner{
+  position:relative;display:block;width:100%;height:100%;
+  transform-style:preserve-3d;transition:transform .42s cubic-bezier(.34,1.35,.64,1);
+}
+.mem-card.is-flipped .mem-inner,
+.mem-card.is-matched .mem-inner{transform:rotateY(180deg)}
+.mem-card.is-mismatch .mem-inner{animation:memMismatch .36s ease}
+.mem-face{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:0.45rem;border-radius:1.25rem;border:0.1875rem solid var(--sticker-ink);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.mem-back{
+  background:repeating-linear-gradient(135deg,#FFE49A 0 0.65rem,#F9D77E 0.65rem 1.3rem);
+  box-shadow:0 0.28rem 0 #C9A14E,inset 0 0.12rem 0 rgba(255,255,255,.55);
+}
+.mem-back-paw{
+  width:2.6rem;height:2.6rem;display:grid;place-items:center;border-radius:50%;
+  background:#FFFDF6;border:0.125rem solid #C9A14E;font-size:1.35rem;
+  box-shadow:0 0.12rem 0 rgba(92,65,29,.16);
+}
+.mem-front{
+  transform:rotateY(180deg);
+  background:linear-gradient(180deg,#FFFDF7 0%,#F9F0D8 100%);
+  box-shadow:0 0.28rem 0 #D3B984;
+}
+.mem-front.kind-word{
+  background:linear-gradient(180deg,#FFFBF0 0%,#FFF1CC 100%);gap:0.25rem;
+}
+.mem-card.is-matched .mem-front{
+  border-color:#4FA55E;background:linear-gradient(180deg,#F1FCE8 0%,#DCF2CE 100%);
+  box-shadow:0 0.28rem 0 #8EBF7E;
+}
+.mem-art{width:84%;height:84%;display:grid;place-items:center}
+.mem-img{width:100%;height:100%;object-fit:contain;display:block}
+.mem-emoji{font-size:clamp(2.2rem,7vw,3.4rem);line-height:1}
+.mem-word-txt{
+  font-size:clamp(0.88rem,3.4vw,1.15rem);font-weight:var(--w-black);color:#4B3626;
+  line-height:1.2;text-align:center;overflow-wrap:anywhere;word-break:break-word;
+}
+.mem-word-say{
+  width:1.4rem;height:1.4rem;border-radius:50%;display:grid;place-items:center;
+  background:#FFFDF6;border:0.09rem solid #D9B773;
+}
+.mem-hint{font-size:clamp(1.02rem,3.5vw,1.22rem);min-height:2.4rem}
+@keyframes memMismatch{
+  0%,100%{transform:rotateY(180deg) translateX(0)}
+  25%{transform:rotateY(180deg) translateX(-0.3rem)}
+  65%{transform:rotateY(180deg) translateX(0.3rem)}
+}
+
+@media (max-height:45rem){
+  .act-card{min-height:6rem;padding:0.4rem}
+  .mem-card{min-height:4.8rem}
+  .mem-grid{gap:0.5rem}
 }

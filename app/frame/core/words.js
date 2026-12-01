@@ -35,8 +35,8 @@ const WORD_SETS = (window.DINO_WORD_SETS || [])
     words: themeWordList(set.words),
     scenes: (set.scenes || []).map((scene) => ({ ...scene, words: themeWordList(scene.words) })),
   }));
-/* 普通主题 10 关，动物乐园按场景各 50 关；普通关 3 题、BOSS 关 5 题；只有每 5 关的考核关产出 1~3 星 */
-const LEVELS_PER_THEME = 10;
+/* 所有主题统一固定 16 关；每关 5 题，含半程微剧场（第 8 关）、Mini-BOSS（第 12 关）与终极 BOSS（第 16 关） */
+const LEVELS_PER_THEME = 16;
 /* 主题按 id 建索引，避免每次渲染都线性查找 */
 const THEME_BY_ID = new Map(WORD_SETS.map((set) => [set.id, set]));
 /* ---------------- 单元制导航 ----------------

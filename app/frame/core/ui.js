@@ -177,10 +177,27 @@ function renderRewardsSettingsTab() {
 function openSettings(opts) {
   if (opts && opts.tab) settingsTab = opts.tab;
   const keepScroll = Boolean(opts && opts.keepScroll);
-  const prevSheet = keepScroll ? $(".settings-sheet") : null;
-  const prevScrollTop = prevSheet ? prevSheet.scrollTop : 0;
-
   if (settingsTab === "rewards") ensureRewardDraft();
+
+  const subText = settingsTab === "rewards" ? "自定义转盘奖品与中奖比重，总和需为 100%" : "管理宝宝档案、声音朗读与应用数据";
+  const bodyHtml = settingsTab === "rewards" ? renderRewardsSettingsTab() : renderGeneralSettingsTab();
+  const currentSheet = $(".settings-sheet");
+
+  /* 设置页内刷新只更新内容，保留原抽屉，避免重复触发 sheetUp 入场动画 */
+  if (currentSheet) {
+    const scrollTop = keepScroll ? currentSheet.scrollTop : 0;
+    const sub = currentSheet.querySelector(".sheet-sub");
+    if (sub) sub.textContent = subText;
+    currentSheet.querySelectorAll(".set-seg-btn").forEach((btn) => {
+      const active = btn.dataset.tab === settingsTab;
+      btn.classList.toggle("on", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    const body = currentSheet.querySelector(".set-body");
+    if (body) body.innerHTML = bodyHtml;
+    currentSheet.scrollTop = scrollTop;
+    return;
+  }
 
   openOverlay(`<div class="overlay">
     <div class="sheet settings-sheet">
@@ -188,7 +205,7 @@ function openSettings(opts) {
       <div class="set-head">
         <div>
           <h2>家长设置</h2>
-          <div class="sheet-sub">${settingsTab === "rewards" ? "自定义转盘奖品与中奖比重，总和需为 100%" : "管理宝宝档案、声音朗读与应用数据"}</div>
+          <div class="sheet-sub">${subText}</div>
         </div>
         <button type="button" class="set-close" data-action="close-overlay" aria-label="关闭设置">${I.close(16)}</button>
       </div>
@@ -196,16 +213,9 @@ function openSettings(opts) {
         <button type="button" class="set-seg-btn${settingsTab === "general" ? " on" : ""}" data-action="settings-tab" data-tab="general" role="tab" aria-selected="${settingsTab === "general"}">常规设置</button>
         <button type="button" class="set-seg-btn${settingsTab === "rewards" ? " on" : ""}" data-action="settings-tab" data-tab="rewards" role="tab" aria-selected="${settingsTab === "rewards"}">转盘奖励</button>
       </div>
-      <div class="set-body">
-        ${settingsTab === "rewards" ? renderRewardsSettingsTab() : renderGeneralSettingsTab()}
-      </div>
+      <div class="set-body">${bodyHtml}</div>
     </div>
   </div>`);
-
-  if (keepScroll && prevScrollTop > 0) {
-    const nextSheet = $(".settings-sheet");
-    if (nextSheet) nextSheet.scrollTop = prevScrollTop;
-  }
 }
 
 /* 家长设置 · 转盘奖励草稿操作 */

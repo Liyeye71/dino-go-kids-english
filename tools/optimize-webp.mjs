@@ -11,7 +11,7 @@ import sharp from "sharp";
    ============================================================ */
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const materialDir = path.join(root, "app", "data", "images", "material");
+const materialDir = path.join(root, "app", "assets", "images");
 const actionDir = path.join(materialDir, "words", "action");
 const bgDir = path.join(materialDir, "background");
 

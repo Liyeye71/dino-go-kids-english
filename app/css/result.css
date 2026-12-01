@@ -322,8 +322,8 @@
 
 .rs2-star-slot {
   position: relative;
-  width: clamp(2.55rem, 8.6cqw, 3.65rem);
-  height: clamp(2.55rem, 8.6cqw, 3.65rem);
+  width: clamp(3.3rem, 11.1cqw, 4.7rem);
+  height: clamp(3.3rem, 11.1cqw, 4.7rem);
   display: grid;
   place-items: center;
 }
@@ -434,18 +434,6 @@
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 228, 128, 0.65) 0%, rgba(255, 224, 120, 0.16) 58%, transparent 74%);
   pointer-events: none;
-}
-.rs2-orbit {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  width: clamp(9rem, min(42cqw, 27cqh), 14rem);
-  height: clamp(9rem, min(42cqw, 27cqh), 14rem);
-  border-radius: 50%;
-  border: 0.125rem dashed rgba(196, 134, 42, 0.34);
-  pointer-events: none;
-  animation: spin 46s linear infinite;
 }
 .rs2-speech {
   position: absolute;
@@ -692,7 +680,7 @@
 }
 .dv2-slot-emoji svg {
   display: block;
-  width: clamp(2.3rem, 6.8cqw, 3.1rem);
+  width: clamp(3rem, 8.6cqw, 4rem);
   height: auto;
 }
 .dv2-slot-times {
@@ -706,7 +694,7 @@
   height: 1.35em;
   min-width: 1.35em;
   overflow: hidden;
-  font-size: clamp(2.1rem, 6cqw, 2.85rem);
+  font-size: clamp(2.7rem, 7.7cqw, 3.7rem);
   font-weight: var(--w-black);
   color: #E5842A;
   -webkit-text-stroke: 0.075rem #7A4512;

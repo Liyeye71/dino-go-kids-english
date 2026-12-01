@@ -14,8 +14,8 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const appDir = path.join(root, "app");
-const outDir = path.join(appDir, "data", "sounds", "voice", "ana");
-const manifestFile = path.join(appDir, "data", "sounds", "ana-manifest.js");
+const outDir = path.join(appDir, "assets", "sounds", "voice", "ana");
+const manifestFile = path.join(appDir, "data", "ana-manifest.js");
 
 const VOICE = "en-US-AnaNeural";
 const RATE = "-8%";
@@ -47,8 +47,8 @@ function collectItems() {
     if (slug && !map.has(slug)) map.set(slug, clean);
   };
 
-  /* 1. 全局词库 library.js */
-  const libSrc = fs.readFileSync(path.join(appDir, "data", "game", "library.js"), "utf8");
+  /* 1. 全局词库 word-library.js */
+  const libSrc = fs.readFileSync(path.join(appDir, "data", "word-library.js"), "utf8");
   const sandbox = { window: {} };
   vm.runInNewContext(libSrc, sandbox);
   const lib = sandbox.window.DINO_WORD_LIBRARY || {};
@@ -57,7 +57,7 @@ function collectItems() {
   }
 
   /* 2. animal.js 中的食物词与情景对话食物问答句 */
-  const animalSrc = fs.readFileSync(path.join(appDir, "data", "theme", "animal.js"), "utf8");
+  const animalSrc = fs.readFileSync(path.join(appDir, "data", "themes", "animal.js"), "utf8");
   for (const m of animalSrc.matchAll(/\ben:\s*"([^"]+)"/g)) {
     const food = m[1];
     add(food);
@@ -66,7 +66,7 @@ function collectItems() {
   }
 
   /* 3. dialog-templates.js 中的固定无变量场景问句（zoo / school / travel / default） */
-  const dlgPath = path.join(appDir, "data", "game", "dialog-templates.js");
+  const dlgPath = path.join(appDir, "game", "types", "dialog-templates.js");
   if (fs.existsSync(dlgPath)) {
     const dlgSrc = fs.readFileSync(dlgPath, "utf8");
     for (const m of dlgSrc.matchAll(/"([A-Z][^"{}]*[?!.])"/g)) {
@@ -77,7 +77,7 @@ function collectItems() {
 
   /* 4. school.js / travel.js 等独立定义的主题词表（名词数组 + 动作动词对象） */
   for (const themeFile of ["school.js", "travel.js"]) {
-    const p = path.join(appDir, "data", "theme", themeFile);
+    const p = path.join(appDir, "data", "themes", themeFile);
     if (!fs.existsSync(p)) continue;
     const src = fs.readFileSync(p, "utf8");
     for (const m of src.matchAll(/\[\s*"([^"]+)"\s*,/g)) {

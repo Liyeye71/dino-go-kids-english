@@ -33,6 +33,48 @@ function stageForGrowth(growth) {
   }
   return out;
 }
+/* 补齐从初始形态到目标形态（含）的所有前置图鉴，避免跨级进化或直接兑换究极体遗漏中间形态 */
+function dexWithStagesUpTo(dex, targetKey) {
+  const valid = new Set(STAGES.map((s) => s.key));
+  const set = new Set((Array.isArray(dex) ? dex : []).filter((k) => valid.has(k)));
+  let maxIdx = stageIndex(targetKey);
+  set.forEach((k) => {
+    const idx = stageIndex(k);
+    if (idx > maxIdx) maxIdx = idx;
+  });
+  for (let i = 0; i <= maxIdx; i++) {
+    if (STAGES[i]) set.add(STAGES[i].key);
+  }
+  return STAGES.map((s) => s.key).filter((k) => set.has(k));
+}
+function highestUnlockedStageKey(s) {
+  let maxIdx = stageIndex(s && s.stage);
+  if (s && Array.isArray(s.ultraOwned) && s.ultraOwned.length > 0) {
+    maxIdx = Math.max(maxIdx, stageIndex("ultra"));
+  }
+  if (s && Array.isArray(s.dex)) {
+    const valid = new Set(STAGES.map((st) => st.key));
+    s.dex.forEach((k) => {
+      if (valid.has(k)) maxIdx = Math.max(maxIdx, stageIndex(k));
+    });
+  }
+  return (STAGES[maxIdx] || STAGES[0]).key;
+}
+/* 按图鉴收录数补发背景奖励，返回本次新解锁的背景名列表 */
+function grantDexBgRewards(targetState) {
+  const unlockedNames = [];
+  if (!targetState || !Array.isArray(targetState.dex)) return unlockedNames;
+  if (!Array.isArray(targetState.bgOwned)) targetState.bgOwned = ["jungle"];
+  if (targetState.dex.length >= 4 && !targetState.bgOwned.includes("sunset")) {
+    targetState.bgOwned.push("sunset");
+    unlockedNames.push("静谧湖畔");
+  }
+  if (targetState.dex.length >= 6 && !targetState.bgOwned.includes("night")) {
+    targetState.bgOwned.push("night");
+    unlockedNames.push("珊瑚海湾");
+  }
+  return unlockedNames;
+}
 function ultraBaseOwned() {
   return (state.ultraOwned || []).length > 0 || state.dex.includes("ultra");
 }

@@ -73,8 +73,14 @@ function loadState() {
     };
     /* 单元制后主题 tab 已移除：旧存档当前主题若已无可玩内容（如占位主题/脏值），回落到第一个可玩主题 */
     if (!themeHasContent(THEME_BY_ID.get(next.theme))) next.theme = defaultTheme().id;
-    /* 迁移后的数据立即落盘，避免旧存档每次启动都重复迁移 */
-    if (prevVersion > 0 && prevVersion < DEFAULT_STATE.v) {
+    /* 修复旧存档：跳级进化或直接兑换究极体遗漏的前置形态自动补齐，并补发对应图鉴背景奖励 */
+    const prevDexKey = next.dex.join(",");
+    const prevBgLen = next.bgOwned.length;
+    next.dex = dexWithStagesUpTo(next.dex, highestUnlockedStageKey(next));
+    grantDexBgRewards(next);
+    const repairedDex = next.dex.join(",") !== prevDexKey || next.bgOwned.length !== prevBgLen;
+    /* 迁移或修复后的数据立即落盘，避免旧存档每次启动都重复处理 */
+    if ((prevVersion > 0 && prevVersion < DEFAULT_STATE.v) || repairedDex) {
       try { localStorage.setItem(STORE_KEY, JSON.stringify(next)); } catch (e2) { /* 忽略写入失败 */ }
     }
     return next;

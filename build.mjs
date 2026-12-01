@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 const root = path.dirname(fileURLToPath(import.meta.url));
 const appDir = path.join(root, "app");
 const distDir = path.join(root, "dist");
-const themeDir = path.join(appDir, "data", "theme");
+const themeDir = path.join(appDir, "data", "themes");
 
 /* ---------------- 1. 页面清单 ---------------- */
 function readPageManifest() {
@@ -28,8 +28,8 @@ function readPageManifest() {
 
   /* 主题目录中存在但未在 index.html 引用的脚本直接报错，避免新增主题被静默漏打包 */
   for (const file of fs.readdirSync(themeDir).filter((f) => f.endsWith(".js") && f !== "index.js")) {
-    if (!jsFiles.includes(`data/theme/${file}`)) {
-      throw new Error(`build.mjs: index.html 中找不到 <script src="data/theme/${file}"> 标签`);
+    if (!jsFiles.includes(`data/themes/${file}`)) {
+      throw new Error(`build.mjs: index.html 中找不到 <script src="data/themes/${file}"> 标签`);
     }
   }
   return { html, cssFiles, jsFiles };
@@ -71,16 +71,17 @@ function collectOutputs(inlinedHtml) {
     outputs.set(file, { file: path.join(appDir, file) });
   }
 
-  const materialDir = path.join(appDir, "data", "images", "material");
+  const assetsDir = path.join(appDir, "assets");
+  const imgDir = path.join(assetsDir, "images");
   /* 图标：目录内文件全部保留 */
-  collectFiles(outputs, path.join(appDir, "data", "images", "icons"), "data/icons", () => true);
+  collectFiles(outputs, path.join(imgDir, "icons"), "data/icons", () => true);
   /* 恐龙素材、场景背景：仅拷贝 webp */
-  collectFiles(outputs, path.join(materialDir, "dino"), "images/dino", (f) => f.endsWith(".webp"));
-  collectFiles(outputs, path.join(materialDir, "background"), "images/background", (f) => f.endsWith(".webp"));
+  collectFiles(outputs, path.join(imgDir, "dino"), "images/dino", (f) => f.endsWith(".webp"));
+  collectFiles(outputs, path.join(imgDir, "background"), "images/background", (f) => f.endsWith(".webp"));
 
   /* 单词插画：根目录 + 各分类子目录，支持 png / webp，缺图回退 emoji
      子目录自动发现，新增素材分类无需再改构建脚本 */
-  const wordImgDir = path.join(materialDir, "words");
+  const wordImgDir = path.join(imgDir, "words");
   const isImage = (f) => /\.(png|webp)$/i.test(f);
   collectFiles(outputs, wordImgDir, "images/words", isImage);
   if (fs.existsSync(wordImgDir)) {
@@ -90,11 +91,11 @@ function collectOutputs(inlinedHtml) {
     }
   }
 
-  /* 字体资源：app/font/ 下的字体统一复制到 dist/font/ */
-  collectFiles(outputs, path.join(appDir, "font"), "font", (f) => /\.(ttf|otf|woff2?|eot)$/i.test(f));
+  /* 字体资源：app/assets/fonts/ 下的字体统一复制到 dist/fonts/ */
+  collectFiles(outputs, path.join(assetsDir, "fonts"), "fonts", (f) => /\.(ttf|otf|woff2?|eot)$/i.test(f));
 
-  /* 美音童声 Ana 音频：app/data/sounds/voice/ana/ 下的 mp3 统一复制到 dist/data/sounds/voice/ana/ */
-  collectFiles(outputs, path.join(appDir, "data", "sounds", "voice", "ana"), "data/sounds/voice/ana", (f) => /\.mp3$/i.test(f));
+  /* 美音童声 Ana 音频：app/assets/sounds/voice/ana/ 下的 mp3 统一复制到 dist/data/sounds/voice/ana/ */
+  collectFiles(outputs, path.join(assetsDir, "sounds", "voice", "ana"), "data/sounds/voice/ana", (f) => /\.mp3$/i.test(f));
   return outputs;
 }
 
@@ -161,8 +162,8 @@ function pruneStale(outputs) {
 /* ---------------- 执行 ---------------- */
 /* 动作题：主题词表里的动作词必须与 images/words/action/<theme>-<action>.webp 双向一致 */
 function validateActionAssets() {
-  const actionDir = path.join(appDir, "data", "images", "material", "words", "action");
-  const themeDir = path.join(appDir, "data", "theme");
+  const actionDir = path.join(appDir, "assets", "images", "words", "action");
+  const themeDir = path.join(appDir, "data", "themes");
   const images = {};
   if (fs.existsSync(actionDir)) {
     for (const file of fs.readdirSync(actionDir)) {

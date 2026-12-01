@@ -1,10 +1,10 @@
 /* DinoGo · offline cache */
-const VERSION = "1.13";
+const VERSION = "1.14";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./font/ZCOOLKuaiLe.woff2",
+  "./fonts/ZCOOLKuaiLe.woff2",
   "./data/icons/icon-192.png",
   "./data/icons/icon-512.png",
   "./data/icons/apple-touch-icon.png",

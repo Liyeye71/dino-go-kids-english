@@ -1,9 +1,10 @@
 name: Deploy to Tencent Cloud COS
 
 on:
-  push:
-    branches:
-      - main
+  # push:
+  #   branches:
+  #     - main
+  workflow_dispatch:
 
 jobs:
   deploy:

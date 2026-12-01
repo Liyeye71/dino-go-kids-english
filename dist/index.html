@@ -14,7 +14,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="data/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="data/icons/icon-192.png">
-  <!-- 样式按模块拆分，顺序即构建时的内联顺序（build.mjs 直接解析本文件） -->
+  <!-- 样式按模块拆分，顺序即构建时的内联顺序（build.mjs 直接解析本文件） -->
   <style>
 /* ============================================================
    DinoGo · 恐龙英语 — interactive iOS / iPad app
@@ -23,7 +23,7 @@
 /* 站酷快乐体（子集化：DinoGo/恐龙英语 + 完整英文字母），默认不启用，用时显式设 font-family:var(--font-brand) */
 @font-face{
   font-family:"ZCOOL KuaiLe";
-  src:url("./font/ZCOOLKuaiLe.woff2") format("woff2");
+  src:url("./fonts/ZCOOLKuaiLe.woff2") format("woff2");
   font-weight:400;
   font-style:normal;
   font-display:swap;
@@ -967,8 +967,8 @@ h1,h2,h3,h4,p{margin:0}
 
 .rs2-star-slot {
   position: relative;
-  width: clamp(2.55rem, 8.6cqw, 3.65rem);
-  height: clamp(2.55rem, 8.6cqw, 3.65rem);
+  width: clamp(3.3rem, 11.1cqw, 4.7rem);
+  height: clamp(3.3rem, 11.1cqw, 4.7rem);
   display: grid;
   place-items: center;
 }
@@ -1079,18 +1079,6 @@ h1,h2,h3,h4,p{margin:0}
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 228, 128, 0.65) 0%, rgba(255, 224, 120, 0.16) 58%, transparent 74%);
   pointer-events: none;
-}
-.rs2-orbit {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  width: clamp(9rem, min(42cqw, 27cqh), 14rem);
-  height: clamp(9rem, min(42cqw, 27cqh), 14rem);
-  border-radius: 50%;
-  border: 0.125rem dashed rgba(196, 134, 42, 0.34);
-  pointer-events: none;
-  animation: spin 46s linear infinite;
 }
 .rs2-speech {
   position: absolute;
@@ -1337,7 +1325,7 @@ h1,h2,h3,h4,p{margin:0}
 }
 .dv2-slot-emoji svg {
   display: block;
-  width: clamp(2.3rem, 6.8cqw, 3.1rem);
+  width: clamp(3rem, 8.6cqw, 4rem);
   height: auto;
 }
 .dv2-slot-times {
@@ -1351,7 +1339,7 @@ h1,h2,h3,h4,p{margin:0}
   height: 1.35em;
   min-width: 1.35em;
   overflow: hidden;
-  font-size: clamp(2.1rem, 6cqw, 2.85rem);
+  font-size: clamp(2.7rem, 7.7cqw, 3.7rem);
   font-weight: var(--w-black);
   color: #E5842A;
   -webkit-text-stroke: 0.075rem #7A4512;
@@ -2003,16 +1991,39 @@ h1,h2,h3,h4,p{margin:0}
 .ref-dialog-pic svg{width:100%;height:100%}
 .quiz-ref-page .ref-dialog-options{flex:1;min-height:9rem}
 .quiz-ref-page .ref-dialog-options .option{min-height:3.25rem}
-/* 情景对话：整句选项（英文整句，允许换行） */
+/* 情景对话：整句选项（英文整句，允许换行，右侧附独立点读喇叭） */
 .quiz-ref-page .ref-dialog-sentences{min-height:0;gap:clamp(0.375rem,1.4cqh,0.625rem)}
-.quiz-ref-page .ref-dialog-sentences .option{justify-content:flex-start;text-align:left;padding:0.625rem 0.875rem}
+.quiz-ref-page .ref-dialog-sentences .dlg-sent-row{display:flex;align-items:stretch;gap:0.4375rem;width:100%}
+.quiz-ref-page .ref-dialog-sentences .dlg-sent-row .option{flex:1;min-width:0;justify-content:flex-start;text-align:left;padding:0.625rem 0.875rem}
+.quiz-ref-page .ref-dialog-sentences .dlg-opt-say{flex:none;width:2.75rem;display:grid;place-items:center;
+  border:0.125rem solid var(--sticker-ink);border-radius:1rem;background:#FFF4D2;
+  box-shadow:0 0.2rem 0 var(--sticker-shade);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease,background .12s ease}
+.quiz-ref-page .ref-dialog-sentences .dlg-opt-say:active{transform:translateY(0.125rem);box-shadow:0 0.075rem 0 var(--sticker-shade)}
 .quiz-ref-page .ref-dialog-sentences .option .dlg-sentence{font-size:clamp(0.8125rem,3vw,1rem);line-height:1.35;font-weight:var(--w-bold);white-space:normal;overflow-wrap:anywhere}
+/* 故事剧场串联条（半程微剧场 / Mini-BOSS / 终极 BOSS） */
+.ref-dialog-story{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;
+  padding:0.3rem 0.65rem;border:0.1rem solid #DEC394;border-radius:999px;background:#FFF8E6;
+  font-size:0.75rem;font-weight:var(--w-bold);color:#7B5628}
+.ref-dialog-story .rds-tag{font-weight:var(--w-black);color:#9A5B1A;white-space:nowrap}
+.ref-dialog-story .rds-step{color:#8D7558;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 整句选项关键词提示：暖橙色的虚线下划线，帮助低龄用户抓住重点词 */
 .quiz-ref-page .ref-dialog-sentences .dlg-key{color:#C1652F;text-decoration-line:underline;text-decoration-style:dashed;
   text-decoration-thickness:0.1em;text-underline-offset:0.2em;text-decoration-color:rgba(193,101,47,.55)}
-/* 情景对话：图片选项（复用通用图片卡片样式） */
+/* 情景对话：图片选项（复用通用图片卡片样式；启蒙 2 选项自动切换两列居中） */
 .ref-dialog-image-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.625rem;width:100%;flex:1;min-height:0;align-content:center}
+.ref-dialog-image-grid.two-col{grid-template-columns:repeat(2,minmax(0,1fr));max-width:24rem;margin:0 auto}
 .ref-dialog-image-grid .ref-listen-card{min-height:clamp(4.5rem,15cqh,6.5rem);padding:0.5rem}
+/* 情景对话：启蒙模式极简图文判断（Yes / No 大图标双按钮） */
+.ref-dialog-yesno-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem;width:100%;max-width:24rem;margin:0 auto;flex:1;min-height:0;align-content:center}
+.quiz-ref-page .ref-dialog-yn-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.25rem;
+  min-height:clamp(5.25rem,16cqh,6.75rem);padding:0.75rem 0.5rem;border-radius:1.25rem}
+.quiz-ref-page .ref-dialog-yn-btn .yn-icon{width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center}
+.quiz-ref-page .ref-dialog-yn-btn.is-yes .yn-icon{background:#E3F6E8;color:#2E8B57}
+.quiz-ref-page .ref-dialog-yn-btn.is-no .yn-icon{background:#FDEAE6;color:#D65643}
+.quiz-ref-page .ref-dialog-yn-btn .yn-en{font-size:1.25rem;font-weight:var(--w-black);line-height:1.15;color:#4B3626}
+.quiz-ref-page .ref-dialog-yn-btn .yn-zh{font-size:0.75rem;font-weight:var(--w-bold);color:#8D7558}
+.quiz-ref-page .ref-dialog-yn-btn .mark{position:absolute;top:0.5rem;right:0.5rem}
 .ref-dialog-reply.pending{color:#9C8666;letter-spacing:0.08em}
 /* 结算卡：整句正确答案换行展示，右侧喇叭保持垂直居中 */
 .zoo-answer-box.is-sentence{align-items:center}
@@ -2101,6 +2112,179 @@ h1,h2,h3,h4,p{margin:0}
 @keyframes dialogEatNod{
   0%,100%{transform:translateY(0) scale(1)}
   50%{transform:translateY(-.18rem) scale(1.05)}
+}
+
+
+/* ============================================================
+   方案 A 玩法升级：剪影揭秘 / 听音找动作 / 听音翻牌配对
+   ============================================================ */
+
+/* 1. 看图认词 · 剪影揭秘变体 */
+.ref-picture-frame.is-silhouette{
+  background:radial-gradient(circle at 50% 45%,#FFF9E6 0%,#F3E1B8 68%,#E5CA94 100%);
+}
+.ref-picture-frame.is-silhouette .pic-img{
+  filter:brightness(0) saturate(0) opacity(.84) drop-shadow(0 0.25rem 0.45rem rgba(92,65,29,.22));
+  transform:scale(.96);
+  transition:filter .48s ease,transform .48s cubic-bezier(.34,1.56,.64,1);
+}
+.ref-picture-frame.is-silhouette.is-unveiled .pic-img{
+  filter:none;
+  transform:scale(1.04);
+}
+.pic-sil-badge{
+  position:absolute;top:0.625rem;left:0.75rem;z-index:2;
+  padding:0.25rem 0.7rem;border-radius:999px;
+  border:0.11rem solid var(--sticker-ink);background:#FFE49A;color:var(--sticker-ink);
+  font-size:0.75rem;font-weight:var(--w-black);
+  box-shadow:0 0.14rem 0 rgba(92,65,29,.22);pointer-events:none;
+}
+
+/* 2. 听音找动作 · 动态动作图卡 */
+.ref-action-listen-wrap{
+  display:flex;flex-direction:column;flex:1;min-height:0;justify-content:center;gap:0.65rem;
+}
+.act-cards-grid{
+  display:grid;gap:0.75rem;width:min(100%,30rem);margin:0 auto;align-items:stretch;
+}
+.act-cards-grid.count-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:24rem}
+.act-cards-grid.count-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.act-card{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  aspect-ratio:1/1.08;min-height:clamp(6.8rem,22vh,11rem);padding:0.55rem;
+  border:0.1875rem solid var(--sticker-ink);border-radius:1.5rem;
+  background:linear-gradient(180deg,#FFFDF7 0%,#F9F0D8 100%);
+  box-shadow:0 0.3125rem 0 #D3B984,0 0.5rem 1rem rgba(92,65,29,.12);
+  cursor:pointer;touch-action:manipulation;user-select:none;
+  transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease,background .14s ease;
+}
+.act-card:active{transform:translateY(0.18rem) scale(.97);box-shadow:0 0.125rem 0 #D3B984}
+.act-card.ok{border-color:#4FA55E;background:linear-gradient(180deg,#F2FBE9 0%,#DCF2CE 100%);box-shadow:0 0.3125rem 0 #8EBF7E}
+.act-card.wrong{border-color:#D87B68;background:#FFF0EA;box-shadow:0 0.3125rem 0 #E5AA9B}
+.act-card.dim{opacity:.52}
+.act-card.is-hit{animation:actHitPop .46s cubic-bezier(.22,1.5,.42,1) both}
+.act-card.is-miss{animation:actMissShake .38s ease both}
+.act-card-art{position:relative;width:100%;height:100%;display:grid;place-items:center;overflow:visible}
+.act-card-img{width:100%;height:100%;object-fit:contain;display:block;will-change:transform}
+.act-card-emoji{font-size:clamp(2.8rem,10vw,4.2rem);line-height:1}
+.act-zzz{
+  position:absolute;top:0.15rem;right:0.25rem;
+  font-size:0.75rem;font-weight:var(--w-black);color:#5B7FA6;letter-spacing:0.04em;
+  animation:actZzzFloat 2.4s ease-in-out infinite;pointer-events:none;
+}
+
+/* 静态图按 motion 字段挂载轻量 CSS 微动效 */
+.act-card[data-motion="jump"] .act-card-img{animation:actMotionJump 1.4s ease-in-out infinite}
+.act-card[data-motion="swim"] .act-card-img{animation:actMotionSwim 2.2s ease-in-out infinite}
+.act-card[data-motion="sleep"] .act-card-img{animation:actMotionSleep 2.8s ease-in-out infinite}
+.act-card[data-motion="fly"] .act-card-img{animation:actMotionFly 1.9s ease-in-out infinite}
+.act-card[data-motion="run"] .act-card-img,
+.act-card[data-motion="walk"] .act-card-img{animation:actMotionRun 0.9s ease-in-out infinite}
+.act-card[data-motion="dance"] .act-card-img,
+.act-card[data-motion="wag"] .act-card-img{animation:actMotionDance 1.3s ease-in-out infinite}
+.act-card[data-motion="roar"] .act-card-img,
+.act-card[data-motion="pounce"] .act-card-img{animation:actMotionRoar 1.8s ease-in-out infinite}
+.act-card[data-motion="eat"] .act-card-img,
+.act-card[data-motion="drink"] .act-card-img,
+.act-card[data-motion="sniff"] .act-card-img{animation:actMotionChew 1.5s ease-in-out infinite}
+.act-card[data-motion="climb"] .act-card-img,
+.act-card[data-motion="sit"] .act-card-img,
+.act-card[data-motion="stand"] .act-card-img,
+.act-card[data-motion="hide"] .act-card-img,
+.act-card[data-motion="bounce"] .act-card-img{animation:actMotionIdle 2.2s ease-in-out infinite}
+.quiz-ref-page[data-revealed="1"] .act-card .act-card-img{animation-play-state:paused}
+
+@keyframes actMotionJump{0%,100%{transform:translateY(0) scaleY(1)}40%{transform:translateY(-0.45rem) scaleY(1.04)}75%{transform:translateY(0.06rem) scaleY(.96)}}
+@keyframes actMotionSwim{0%,100%{transform:translate(0,0) rotate(-3deg)}50%{transform:translate(0.18rem,-0.22rem) rotate(3deg)}}
+@keyframes actMotionSleep{0%,100%{transform:scale(1)}50%{transform:scale(1.04,0.97)}}
+@keyframes actMotionFly{0%,100%{transform:translateY(0.18rem) rotate(-2deg)}50%{transform:translateY(-0.36rem) rotate(2deg)}}
+@keyframes actMotionRun{0%,100%{transform:translateX(-0.14rem) rotate(-3deg)}50%{transform:translateX(0.16rem) translateY(-0.16rem) rotate(3deg)}}
+@keyframes actMotionDance{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-0.22rem)}}
+@keyframes actMotionRoar{0%,60%,100%{transform:scale(1) rotate(0)}70%{transform:scale(1.08) rotate(-3deg)}80%{transform:scale(1.08) rotate(3deg)}90%{transform:scale(1.04) rotate(0)}}
+@keyframes actMotionChew{0%,100%{transform:scale(1,1)}50%{transform:scale(1.05,0.94)}}
+@keyframes actMotionIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-0.2rem)}}
+@keyframes actZzzFloat{0%{opacity:0;transform:translate(0,0.2rem) scale(.85)}45%{opacity:.9}100%{opacity:0;transform:translate(0.25rem,-0.45rem) scale(1.08)}}
+@keyframes actHitPop{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1.02)}}
+@keyframes actMissShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-0.35rem)}60%{transform:translateX(0.32rem)}85%{transform:translateX(-0.15rem)}}
+
+/* 3. 听音翻牌配对 · 2×2 / 2×3 翻转卡牌桌 */
+.ref-memory-wrap{
+  display:flex;flex-direction:column;flex:1;min-height:0;justify-content:center;gap:0.65rem;
+}
+.mem-status-bar{display:flex;justify-content:center;flex:none}
+.mem-progress-pill{
+  display:inline-flex;align-items:center;gap:0.25rem;
+  padding:0.3rem 0.9rem;border-radius:999px;
+  border:0.125rem solid var(--sticker-ink);background:#FFF6D6;color:#5C411D;
+  font-size:0.875rem;font-weight:var(--w-black);
+  box-shadow:0 0.15rem 0 #D8BC7E;
+}
+.mem-progress-pill b{color:#2E8B57;font-size:1rem}
+.mem-grid{
+  display:grid;gap:0.65rem;width:min(100%,28rem);margin:0 auto;perspective:900px;
+}
+.mem-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:20rem}
+.mem-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:27rem}
+.mem-card{
+  position:relative;aspect-ratio:1/1.05;min-height:clamp(5.4rem,16.5vh,8.4rem);
+  padding:0;border:0;background:transparent;cursor:pointer;
+  touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.mem-inner{
+  position:relative;display:block;width:100%;height:100%;
+  transform-style:preserve-3d;transition:transform .42s cubic-bezier(.34,1.35,.64,1);
+}
+.mem-card.is-flipped .mem-inner,
+.mem-card.is-matched .mem-inner{transform:rotateY(180deg)}
+.mem-card.is-mismatch .mem-inner{animation:memMismatch .36s ease}
+.mem-face{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:0.45rem;border-radius:1.25rem;border:0.1875rem solid var(--sticker-ink);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.mem-back{
+  background:repeating-linear-gradient(135deg,#FFE49A 0 0.65rem,#F9D77E 0.65rem 1.3rem);
+  box-shadow:0 0.28rem 0 #C9A14E,inset 0 0.12rem 0 rgba(255,255,255,.55);
+}
+.mem-back-paw{
+  width:2.6rem;height:2.6rem;display:grid;place-items:center;border-radius:50%;
+  background:#FFFDF6;border:0.125rem solid #C9A14E;font-size:1.35rem;
+  box-shadow:0 0.12rem 0 rgba(92,65,29,.16);
+}
+.mem-front{
+  transform:rotateY(180deg);
+  background:linear-gradient(180deg,#FFFDF7 0%,#F9F0D8 100%);
+  box-shadow:0 0.28rem 0 #D3B984;
+}
+.mem-front.kind-word{
+  background:linear-gradient(180deg,#FFFBF0 0%,#FFF1CC 100%);gap:0.25rem;
+}
+.mem-card.is-matched .mem-front{
+  border-color:#4FA55E;background:linear-gradient(180deg,#F1FCE8 0%,#DCF2CE 100%);
+  box-shadow:0 0.28rem 0 #8EBF7E;
+}
+.mem-art{width:84%;height:84%;display:grid;place-items:center}
+.mem-img{width:100%;height:100%;object-fit:contain;display:block}
+.mem-emoji{font-size:clamp(2.2rem,7vw,3.4rem);line-height:1}
+.mem-word-txt{
+  font-size:clamp(0.88rem,3.4vw,1.15rem);font-weight:var(--w-black);color:#4B3626;
+  line-height:1.2;text-align:center;overflow-wrap:anywhere;word-break:break-word;
+}
+.mem-word-say{
+  width:1.4rem;height:1.4rem;border-radius:50%;display:grid;place-items:center;
+  background:#FFFDF6;border:0.09rem solid #D9B773;
+}
+.mem-hint{font-size:clamp(1.02rem,3.5vw,1.22rem);min-height:2.4rem}
+@keyframes memMismatch{
+  0%,100%{transform:rotateY(180deg) translateX(0)}
+  25%{transform:rotateY(180deg) translateX(-0.3rem)}
+  65%{transform:rotateY(180deg) translateX(0.3rem)}
+}
+
+@media (max-height:45rem){
+  .act-card{min-height:6rem;padding:0.4rem}
+  .mem-card{min-height:4.8rem}
+  .mem-grid{gap:0.5rem}
 }
 
 /* ============================================================
@@ -4725,6 +4909,191 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
 </script>
   <script>
 /* ============================================================
+   题型：看图认词（pic）
+   - 合并原看图选词 + 认识颜色
+   - 非颜色且带插画的名词：50% 概率开启「剪影揭秘」变体，答对还原彩色
+   ============================================================ */
+(function () {
+  "use strict";
+
+  const T = window.DinoGameTypes;
+
+  function buildPic(task, pool) {
+    T.threeChoiceBuild(task, pool);
+    task.isSilhouette = Boolean(!task.isColor && task.img && Math.random() < 0.5);
+  }
+
+  function renderPic({ q, quiz, choiceButton, options }) {
+    const revealed = quiz.revealed;
+    const isSil = Boolean(q.isSilhouette);
+    const silCls = isSil ? (revealed ? " is-silhouette is-unveiled" : " is-silhouette") : "";
+    const silBadge = isSil && !revealed
+      ? `<span class="pic-sil-badge" aria-hidden="true">🕵️ 剪影猜猜看</span>`
+      : "";
+    const defaultHint = q.isColor
+      ? "看看颜色，选出正确的单词"
+      : isSil
+        ? "点单词听一听，猜猜这个黑影是谁？"
+        : (q.picHint || (currentTheme() && currentTheme().picHint) || "猜猜这是什么动物");
+    const hintText = q.isColor || isSil ? defaultHint : `点单词听一听，${defaultHint}`;
+    return {
+      body: `<div class="ref-pic-wrap">
+                <div class="ref-picture-frame${silCls}">
+                  ${silBadge}
+                  <div class="ref-picture-art">${T.wordHeroArt(q)}</div>
+                </div>
+                <p class="ref-hint">${hintText}</p>
+                <div class="options ref-pic-options">${options(q.options)}</div>
+              </div>`,
+      btn: choiceButton(),
+    };
+  }
+
+  T.registry.pic = {
+    label: "看图认词",
+    title: "看图，选出正确的单词",
+    prompt: "What is this animal?",
+    pageClass: "pic-page",
+    build: buildPic,
+    render: renderPic,
+    getAnswerMeta: T.defaultAnswerMeta,
+    getPromptLines(q) {
+      const t = typeof currentTheme === "function" ? currentTheme() : null;
+      const prompt = (q && q.picPrompt) || (t && t.picPrompt) || this.prompt;
+      return prompt ? [prompt] : [];
+    },
+    getFeedbackOpts: (q) => ({
+      ...T.wordOptionFeedback(q),
+      /* 颜色题只做认知练习，不写入主题错题库 */
+      wrongBank: !(q && q.isColor),
+    }),
+  };
+})();
+
+</script>
+  <script>
+/* ============================================================
+   题型：听音找动作（action）
+   - 进题自动播英文动词，舞台展示 2~3 张带 motion 微动效的动作图卡
+   - 优先挑选不同 motion 类型的干扰项，答对播放 actionSfx 拟声音效
+   ============================================================ */
+(function () {
+  "use strict";
+
+  const T = window.DinoGameTypes;
+
+  function buildAction(task, pool) {
+    const need = T.optionCount();
+    const others = (pool || []).filter((x) => x && x.word !== task.word && x.category === "verb" && x.img);
+    const clean = others.filter((x) => !T.isAmbiguous(x, task));
+    const diffMotion = clean.filter((x) => x.motion && x.motion !== task.motion);
+    const picked = [];
+    const seen = new Set([task.word]);
+    const usedMotions = new Set(task.motion ? [task.motion] : []);
+
+    for (const w of shuffle(diffMotion)) {
+      if (picked.length >= need - 1) break;
+      if (seen.has(w.word) || (w.motion && usedMotions.has(w.motion))) continue;
+      picked.push(w);
+      seen.add(w.word);
+      if (w.motion) usedMotions.add(w.motion);
+    }
+    for (const src of [clean, others]) {
+      for (const w of shuffle(src)) {
+        if (picked.length >= need - 1) break;
+        if (seen.has(w.word)) continue;
+        picked.push(w);
+        seen.add(w.word);
+      }
+    }
+
+    const allChoices = shuffle([task, ...picked]);
+    task.options = allChoices.map((x) => x.word);
+    task.actionMeta = {};
+    allChoices.forEach((x) => {
+      task.actionMeta[x.word] = {
+        img: x.img || `images/words/action/${x.assetKey || x.word}.webp`,
+        emoji: x.emoji || wordGlyph(x.word),
+        motion: x.motion || "bounce",
+      };
+    });
+  }
+
+  function renderAction({ q, quiz }) {
+    const revealed = quiz.revealed;
+    const selected = quiz.selected;
+    const metaMap = q.actionMeta || {};
+    const count = (q.options || []).length;
+
+    const cards = (q.options || []).map((opt) => {
+      const m = metaMap[opt] || { img: `images/words/action/${opt}.webp`, emoji: wordGlyph(opt), motion: "bounce" };
+      const isCorrect = revealed && opt === q.word;
+      const isWrong = revealed && opt === selected && opt !== q.word;
+      const cls = ["act-card"]
+        .concat(isCorrect ? ["ok"] : [])
+        .concat(isWrong ? ["wrong"] : [])
+        .concat(revealed && !isCorrect && !isWrong ? ["dim"] : [])
+        .join(" ");
+      return `<button type="button" class="${cls}" data-action="select" data-word="${esc(opt)}" data-motion="${esc(m.motion)}" aria-label="选择动作 ${esc(opt)}"${revealed ? " disabled" : ""}>
+        <span class="act-card-art">
+          ${wordArtImg(m.img, "act-card-img", m.emoji, "act-card-emoji")}
+          ${m.motion === "sleep" ? `<span class="act-zzz" aria-hidden="true">Zzz</span>` : ""}
+        </span>
+        ${isCorrect ? `<i class="ref-listen-mark">✓</i>` : ""}
+        ${isWrong ? `<i class="ref-listen-mark bad">✕</i>` : ""}
+      </button>`;
+    }).join("");
+
+    return {
+      body: `<div class="ref-action-listen-wrap">
+        <div class="act-cards-grid count-${count}">
+          ${cards}
+        </div>
+        <p class="ref-hint">${q.themeId === "animal" ? "听一听，哪只小动物在做这个动作？" : "听一听，哪张图在做这个动作？"}</p>
+        <div class="ref-listen-grid listen-bubble-hint">
+          <button type="button" class="listen-bubble-replay" data-action="speak-word" data-word="${esc(q.word)}" aria-label="再听一遍">
+            ${I.speaker(18, "#5C411D")}<span>点我，再听一遍</span>
+          </button>
+        </div>
+      </div>`,
+      btn: revealed ? quizNextButton() : "",
+    };
+  }
+
+  function playActionHit({ q, el }) {
+    if (el) el.classList.add("is-hit");
+    if (q && q.word && typeof actionSfx === "function") actionSfx(q.word);
+  }
+
+  function playActionMiss({ el }) {
+    if (el) el.classList.add("is-miss");
+    if (typeof sfx === "function") sfx("boing");
+  }
+
+  T.registry.action = {
+    label: "听音找动作",
+    title: "听声音，点出正确的动作",
+    prompt: "Listen and tap the right action!",
+    pageClass: "action-listen-page",
+    badgeIcon: "speaker",
+    autoSpeak: true,
+    build: buildAction,
+    render: renderAction,
+    getAnswerMeta: T.defaultAnswerMeta,
+    getPromptLines(q) {
+      return q && q.word ? [q.word] : [];
+    },
+    getFeedbackOpts: () => ({ okSfx: "excellent", wrongSfx: "wrong", speakOnOk: "" }),
+    settleDelay: 520,
+    onCorrectFx: playActionHit,
+    wrongSettleDelay: 420,
+    onWrongFx: playActionMiss,
+  };
+})();
+
+</script>
+  <script>
+/* ============================================================
    题型：听音戳泡泡（listen）
    - 泡泡错落布局、渲染、爆裂救援特效、戳错果冻晃动特效
    ============================================================ */
@@ -5096,6 +5465,115 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     ],
   };
 
+  /* 启蒙模式（3 岁）超短问句：3–5 词，减轻听觉工作记忆负担 */
+  const ENLIGHTEN_ASKS = {
+    image: [
+      "Where is the {word}?",
+      "Can you find the {word}?",
+      "Point to the {word}.",
+    ],
+    personImage: [
+      "Where is the {word}?",
+      "Who is the {word}?",
+      "Can you find the {word}?",
+    ],
+    foodImage: [
+      "Who eats {food}?",
+      "Which animal eats {food}?",
+    ],
+    yesno: [
+      "Is this {aTarget}?",
+    ],
+    yesnoPlural: [
+      "Are these {target}?",
+    ],
+    actionImage: [
+      "Who can {word}?",
+      "Find {gerund}!",
+      "Show me {word}!",
+    ],
+    actionYesNo: [
+      "Is it {gerund}?",
+    ],
+  };
+
+  /* 动作类（verb）情景对话问句 */
+  const ACTION_ASKS = {
+    sentence: [
+      "Look at the picture! What is it doing?",
+      "Watch carefully! What is happening here?",
+      "Look! What is our friend doing?",
+    ],
+    image: [
+      "Who is {gerund} in the picture?",
+      "Can you find who is {gerund}?",
+      "Which picture shows {gerund}?",
+    ],
+    word: [
+      "Look at the action! What can it do?",
+      "Watch this move! What action is this?",
+    ],
+  };
+
+  /* 里程碑微剧场与终极 BOSS 故事串联（第 8 关半程 / 第 12 关 Mini-BOSS / 第 16 关终极 BOSS） */
+  const STORY_ARCS = {
+    zoo: {
+      half: { title: "动物园小导游", steps: ["认识新朋友", "找找小伙伴"] },
+      mini: { title: "动物园喂食日", steps: ["发现动物朋友", "准备最爱食物", "开心互动时刻"] },
+      boss: { title: "神奇动物园大冒险", steps: ["入园打招呼", "寻找明星动物", "饲养员喂食", "观察小动作", "动物园大合影"] },
+    },
+    campus: {
+      half: { title: "书包大检查", steps: ["整理学习用品", "找到小文具"] },
+      mini: { title: "快乐午餐时间", steps: ["走进小教室", "挑选午餐美食", "和伙伴分享"] },
+      boss: { title: "校园奇妙一天", steps: ["背书包上学", "魔法小课堂", "课间做动作", "美味午餐角", "放学说再见"] },
+    },
+    journey: {
+      half: { title: "准备出发啦", steps: ["检查出行工具", "找到目的地"] },
+      mini: { title: "城市交通站", steps: ["认识交通工具", "出发去旅行", "旅途小动作"] },
+      boss: { title: "环球小旅行", steps: ["整理旅行箱", "公路启程", "城市穿梭", "海空漫游", "快乐抵达"] },
+    },
+    default: {
+      half: { title: "小小情景剧", steps: ["第一幕", "第二幕"] },
+      mini: { title: "探险小剧场", steps: ["出发啦", "新发现", "大挑战"] },
+      boss: { title: "终极情景大冒险", steps: ["第一幕", "第二幕", "第三幕", "第四幕", "大结局"] },
+    },
+  };
+
+  function storyBeatFor(scope, tier, stepIndex, totalSteps) {
+    const s = scope || {};
+    const arcSet = STORY_ARCS[s.sceneId] || STORY_ARCS[s.themeId] || STORY_ARCS.default;
+    const arc = (arcSet && arcSet[tier]) || STORY_ARCS.default[tier] || STORY_ARCS.default.half;
+    const label = arc.steps[stepIndex] || arc.steps[arc.steps.length - 1] || `第 ${stepIndex + 1} 幕`;
+    return {
+      tier,
+      title: arc.title,
+      step: stepIndex + 1,
+      total: totalSteps,
+      label,
+      castKind: (s.sceneId === "zoo" || s.themeId === "animal") ? "keeper" : "kids",
+    };
+  }
+
+  /* 常见动词现在分词转换（用于动作类情景对话） */
+  const IRREGULAR_ING = {
+    run: "running", swim: "swimming", sit: "sitting", hug: "hugging", hop: "hopping",
+    dig: "digging", clap: "clapping", nap: "napping", nod: "nodding", wag: "wagging",
+    chat: "chatting", stop: "stopping", shop: "shopping", skip: "skipping",
+    lie: "lying", tie: "tying", die: "dying",
+  };
+  function toGerund(verb) {
+    const v = String(verb || "").trim().toLowerCase();
+    if (!v) return "";
+    if (IRREGULAR_ING[v]) return IRREGULAR_ING[v];
+    if (v.includes(" ")) {
+      const [first, ...rest] = v.split(" ");
+      return `${toGerund(first)} ${rest.join(" ")}`;
+    }
+    if (v.endsWith("ee") || v.endsWith("ye") || v.endsWith("oe")) return `${v}ing`;
+    if (v.endsWith("e") && v.length > 2) return `${v.slice(0, -1)}ing`;
+    return `${v}ing`;
+  }
+
   const SCOPES = {
     zoo: ZOO_ASKS,
     animal: ZOO_ASKS,
@@ -5138,38 +5616,162 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
   function build(task, pool, scope) {
     const w = task;
     if (!w || !w.word) return null;
+    const T = window.DinoGameTypes;
+    const isEnlighten = typeof enlightenOn === "function" && enlightenOn();
+    const optCount = T && typeof T.optionCount === "function" ? T.optionCount() : (isEnlighten ? 2 : 3);
+    const needDistractors = Math.max(1, optCount - 1);
     const ASKS = asksFor(scope);
-    const allOthers = (pool || []).filter(
+    const rawOthers = (pool || []).filter(
       (x) => x && x.word && x.word !== w.word && x.category === w.category
     );
+    /* 复用公共歧义词过滤，避免上下位词或近义词同时成为选项 */
+    const isAmb = T && typeof T.isAmbiguous === "function" ? T.isAmbiguous : () => false;
+    const cleanOthers = rawOthers.filter((x) => !isAmb(x, w));
+    const allOthers = cleanOthers.length >= needDistractors ? cleanOthers : rawOthers;
     /* 带子类型的词（如 school 食物）只在同子类里取干扰项，避免出现文具/人物等不合常识的选项 */
     const sameType = w.subType ? allOthers.filter((x) => x.subType === w.subType) : allOthers;
     /* 人物词优先与人物词同组出干扰项，物品/交通词优先与非人物词同组 */
     const sameGroup = sameType.filter((x) => Boolean(x.isPerson) === Boolean(w.isPerson));
-    const others = sameGroup.length >= 2 ? sameGroup : allOthers;
-    if (others.length < 2) return null;
+    const others = sameGroup.length >= needDistractors
+      ? sameGroup
+      : (sameType.length >= needDistractors ? sameType : allOthers);
+    if (others.length < needDistractors) return null;
 
-    const two = shuffle(others).slice(0, 2);
+    const distractors = shuffle(others).slice(0, needDistractors);
+    const itemZh = w.zh || w.word;
+
+    /* 动作类（verb）情景对话：复用动作插画，支持启蒙图文判断/选图与普通整句/选图/补词 */
+    if (w.category === "verb") {
+      const gerund = toGerund(w.word);
+      const verbModes = isEnlighten
+        ? ["actionYesNo", ...(others.every((x) => x.img) ? ["actionImage"] : [])]
+        : ["actionSentence", "actionWord", ...(others.every((x) => x.img) ? ["actionImage"] : [])];
+      const vMode = pick(verbModes);
+
+      if (vMode === "actionYesNo") {
+        const isRight = Math.random() < 0.5;
+        const asked = isRight ? w : distractors[0];
+        const askedGerund = toGerund(asked.word);
+        return {
+          mode: "yesno",
+          replyMode: "sentence",
+          askImg: true,
+          ask: pick(ENLIGHTEN_ASKS.actionYesNo).replace("{gerund}", askedGerund),
+          options: [
+            { value: "yes", label: "Yes", zh: "是的" },
+            { value: "no", label: "No", zh: "不是" },
+          ],
+          answerValue: isRight ? "yes" : "no",
+          answerText: isRight ? `Yes, it is ${gerund}.` : `No, it is ${gerund}.`,
+          answerZh: isRight ? `是的！它正在${itemZh}。` : `不是哦，它正在${itemZh}。`,
+        };
+      }
+
+      if (vMode === "actionImage") {
+        const askList = isEnlighten ? ENLIGHTEN_ASKS.actionImage : ACTION_ASKS.image;
+        return {
+          mode: "image",
+          replyMode: "blank",
+          askImg: false,
+          ask: pick(askList).replace("{word}", w.word).replace("{gerund}", gerund),
+          reply: "It can ___!",
+          options: shuffle([w, ...distractors].map(animalOption)),
+          answerValue: w.word,
+          answerText: `It is ${gerund}.`,
+          answerZh: `它正在${itemZh}。`,
+        };
+      }
+
+      if (vMode === "actionSentence") {
+        const correct = `It is ${gerund}.`;
+        const opts = [
+          { value: correct, label: correct },
+          ...distractors.map((d) => {
+            const s = `It is ${toGerund(d.word)}.`;
+            return { value: s, label: s };
+          }),
+        ];
+        return {
+          mode: "sentence",
+          replyMode: "sentence",
+          askImg: true,
+          ask: pick(ACTION_ASKS.sentence),
+          options: shuffle(opts),
+          answerValue: correct,
+          answerText: correct,
+          answerZh: `它正在${itemZh}。`,
+        };
+      }
+
+      const words = shuffle([w, ...distractors].map((x) => x.word));
+      return {
+        mode: "word",
+        replyMode: "blank",
+        askImg: true,
+        ask: pick(ACTION_ASKS.word),
+        reply: "Look! It can ___.",
+        options: words.map((value) => ({ value, label: value })),
+        answerValue: w.word,
+        answerText: `It can ${w.word}.`,
+        answerZh: `它会${itemZh}。`,
+      };
+    }
+
     const food = foodEn(w.food);
     /* 结果卡展示正确答案时使用的中文翻译素材 */
     const foodZh = (w.food && w.food.zh) || food;
-    const itemZh = w.zh || w.word;
     /* 备选食物全部来自当前场景的动物数据，保证不超出主题词库 */
     const altFoods = [...new Set(others.map((x) => foodEn(x.food)).filter((f) => f && f !== food))];
-    const modes = ["word", "yesno"];
-    if (others.every((x) => x.img || x.animal)) modes.push("image");
-    if (w.animal && food && altFoods.length >= 2) modes.push("eat", "foodImage");
-    if (w.animal && food && altFoods.length >= 3) modes.push("eatYesNo");
-    /* 校园/旅行专属：按角色或用途线索问答（文字猜词 + 看描述选图） */
-    if (w.sceneClue && w.sceneClue.ask) {
-      modes.push("clueWord");
-      if (others.every((x) => x.img || x.emoji)) modes.push("clueImage");
+
+    let modes;
+    if (isEnlighten) {
+      /* 启蒙轻对话：仅开放免认读的图文判断与听句选图，屏蔽文字/长句选项 */
+      modes = ["simpleYesNo"];
+      if (others.every((x) => x.img || x.animal)) modes.push("image");
+      if (w.animal && food && others.filter((x) => foodEn(x.food) && foodEn(x.food) !== food).length >= needDistractors) {
+        modes.push("foodImage");
+      }
+    } else {
+      modes = ["word", "yesno"];
+      if (others.every((x) => x.img || x.animal)) modes.push("image");
+      if (w.animal && food && altFoods.length >= 2) modes.push("eat", "foodImage");
+      if (w.animal && food && altFoods.length >= 3) modes.push("eatYesNo");
+      /* 校园/旅行专属：按角色或用途线索问答（文字猜词 + 看描述选图） */
+      if (w.sceneClue && w.sceneClue.ask) {
+        modes.push("clueWord");
+        if (others.every((x) => x.img || x.emoji)) modes.push("clueImage");
+      }
     }
 
     let mode = pick(modes);
 
+    if (mode === "simpleYesNo") {
+      const isRight = Math.random() < 0.5;
+      const askedWord = isRight ? w.word : distractors[0].word;
+      const askPlural = isPluralWord(askedWord);
+      const askList = askPlural ? ENLIGHTEN_ASKS.yesnoPlural : ENLIGHTEN_ASKS.yesno;
+      const ask = pick(askList)
+        .replace("{aTarget}", withArticle(askedWord))
+        .replace("{target}", askedWord);
+      const yesText = askPlural ? "Yes, they are." : "Yes, it is.";
+      const noText = askPlural ? "No, they aren't." : "No, it isn't.";
+      return {
+        mode: "yesno",
+        replyMode: "sentence",
+        askImg: true,
+        ask,
+        options: [
+          { value: "yes", label: "Yes", zh: "是的" },
+          { value: "no", label: "No", zh: "不是" },
+        ],
+        answerValue: isRight ? "yes" : "no",
+        answerText: isRight ? yesText : noText,
+        answerZh: isRight ? `是的！它是${itemZh}。` : `不是哦，它是${itemZh}。`,
+      };
+    }
+
     if (mode === "clueWord") {
-      const words = shuffle([w, ...two].map((x) => x.word));
+      const words = shuffle([w, ...distractors].map((x) => x.word));
       return {
         mode: "word",
         replyMode: "blank",
@@ -5190,7 +5792,7 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
         askImg: false,
         ask: w.sceneClue.ask,
         reply: w.sceneClue.reply || (w.isPerson ? "This is the ___." : "It's the ___."),
-        options: shuffle([w, ...two].map(animalOption)),
+        options: shuffle([w, ...distractors].map(animalOption)),
         answerValue: w.word,
         answerText: w.sceneClue.answer || (w.isPerson ? `This is the ${w.word}.` : `It is the ${w.word}.`),
         answerZh: w.sceneClue.zh || "",
@@ -5242,9 +5844,11 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     }
 
     if (mode === "yesno") {
-      const wrong = two[0].word;
-      const third = two[1].word;
-      const askPlural = isPluralWord(wrong);
+      const wrong = distractors[0].word;
+      const third = distractors[1] ? distractors[1].word : "";
+      const isRight = Math.random() < 0.5;
+      const askedWord = isRight ? w.word : wrong;
+      const askPlural = isPluralWord(askedWord);
       const ansPlural = isPluralWord(w.word);
       const askList = w.isPerson
         ? (ASKS.personYesNo || ["Look at the picture. Is this {aWrong}?"])
@@ -5252,43 +5856,52 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
           ? (ASKS.yesnoPlural || ["Are these {wrong}?", "Look carefully. Are these {wrong}?"])
           : (ASKS.yesno || DEFAULT_ASKS.yesno);
       const ask = pick(askList)
-        .replace("{aWrong}", withArticle(wrong))
-        .replace("{wrong}", wrong);
+        .replace("{aWrong}", withArticle(askedWord))
+        .replace("{wrong}", askedWord);
       const yesOpt = w.isPerson ? "Yes, it is." : (askPlural ? "Yes, they are." : "Yes, it is.");
       const noPrefix = w.isPerson ? "No, this isn't." : (askPlural ? "No, they aren't." : "No, it isn't.");
       const stmt = (word) => (w.isPerson
         ? `This is ${withArticle(word)}.`
         : (isPluralWord(word) ? `They are ${word}.` : `It is ${withArticle(word)}.`));
-      const correct = `${noPrefix} ${stmt(w.word)}`;
+      const correct = isRight ? yesOpt : `${noPrefix} ${stmt(w.word)}`;
+      const optsList = isRight
+        ? [
+            { value: yesOpt, label: yesOpt },
+            { value: `${noPrefix} ${stmt(wrong)}`, label: `${noPrefix} ${stmt(wrong)}` },
+            ...(third ? [{ value: `${noPrefix} ${stmt(third)}`, label: `${noPrefix} ${stmt(third)}` }] : []),
+          ]
+        : [
+            { value: correct, label: correct },
+            { value: yesOpt, label: yesOpt },
+            ...(third ? [{ value: `${noPrefix} ${stmt(third)}`, label: `${noPrefix} ${stmt(third)}` }] : []),
+          ];
       return {
         mode: "sentence",
         replyMode: "sentence",
         askImg: true,
         ask,
-        options: shuffle([
-          { value: correct, label: correct },
-          { value: yesOpt, label: yesOpt },
-          { value: `${noPrefix} ${stmt(third)}`, label: `${noPrefix} ${stmt(third)}` },
-        ]),
+        options: shuffle(optsList),
         answerValue: correct,
         answerText: correct,
-        answerZh: w.isPerson
-          ? `不，不是的。这位是${itemZh}。`
-          : (ansPlural ? `不，它们不是。它们是${itemZh}。` : `不，它不是。它是${itemZh}。`),
+        answerZh: isRight
+          ? (w.isPerson ? `是的，这位是${itemZh}。` : (ansPlural ? `是的，它们是${itemZh}。` : `是的，它是${itemZh}。`))
+          : (w.isPerson ? `不，不是的。这位是${itemZh}。` : (ansPlural ? `不，它们不是。它们是${itemZh}。` : `不，它不是。它是${itemZh}。`)),
       };
     }
 
     if (mode === "image") {
-      const imgAsks = w.isPerson
-        ? (ASKS.personImage || ["Who is the {word}?", "Can you find the {word}?"])
-        : (ASKS.image || DEFAULT_ASKS.image);
+      const imgAsks = isEnlighten
+        ? (w.isPerson ? ENLIGHTEN_ASKS.personImage : ENLIGHTEN_ASKS.image)
+        : (w.isPerson
+          ? (ASKS.personImage || ["Who is the {word}?", "Can you find the {word}?"])
+          : (ASKS.image || DEFAULT_ASKS.image));
       return {
         mode: "image",
         replyMode: "blank",
         askImg: false,
         ask: pick(imgAsks).replace("{word}", w.word),
         reply: w.isPerson ? "This is the ___." : (isPluralWord(w.word) ? "They are the ___." : "It's the ___."),
-        options: shuffle([w, ...two].map(animalOption)),
+        options: shuffle([w, ...distractors].map(animalOption)),
         answerValue: w.word,
         answerText: w.isPerson
           ? `This is the ${w.word}.`
@@ -5298,22 +5911,23 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
 
     if (mode === "foodImage") {
       const poolFood = others.filter((x) => foodEn(x.food) && foodEn(x.food) !== food);
-      if (poolFood.length < 2) mode = "word";
+      if (poolFood.length < needDistractors) mode = "word";
       else {
+        const foodAsks = isEnlighten ? ENLIGHTEN_ASKS.foodImage : ASKS.foodImage;
         return {
           mode: "image",
           replyMode: "blank",
           askImg: false,
-          ask: pick(ASKS.foodImage).replace("{food}", food),
+          ask: pick(foodAsks).replace("{food}", food),
           reply: "It's the ___.",
-          options: shuffle([w, ...shuffle(poolFood).slice(0, 2)].map(animalOption)),
+          options: shuffle([w, ...shuffle(poolFood).slice(0, needDistractors)].map(animalOption)),
           answerValue: w.word,
           answerText: `The ${w.word} eats ${food}.`,
         };
       }
     }
 
-    const words = shuffle([w, ...two].map((x) => x.word));
+    const words = shuffle([w, ...distractors].map((x) => x.word));
     const plural = isPluralWord(w.word);
     const art = articleOf(w.word);
     const askList = w.isPerson
@@ -5355,7 +5969,9 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     const kinds = ["kids", "keeper"];
     /* 图片选项题的画面在选项里，不使用动物角色，避免角色与题目混淆 */
     if (others.length >= 2 && dlg.mode !== "image") kinds.push("animal");
-    const kind = pick(kinds);
+    /* 故事串联关卡保持统一角色（如饲养员全程带队），增强连续剧场感 */
+    const preferred = task.storyBeat && task.storyBeat.castKind;
+    const kind = preferred && kinds.includes(preferred) ? preferred : pick(kinds);
     if (kind === "animal") {
       const [friendA, friendB] = shuffle(others).slice(0, 2);
       return {
@@ -5379,7 +5995,7 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     };
   }
 
-  window.DialogTemplates = { build, buildCast, ASKS: DEFAULT_ASKS, SCOPES };
+  window.DialogTemplates = { build, buildCast, storyBeatFor, toGerund, ASKS: DEFAULT_ASKS, SCOPES };
 })();
 
 </script>
@@ -5407,8 +6023,17 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     return re;
   }
 
+  /* 高阶关/终极 BOSS（进度 > 75%，非启蒙）：退坡关闭关键词高亮，训练真正听懂整句 */
+  function isAdvancedDialog(task) {
+    if (typeof enlightenOn === "function" && enlightenOn()) return false;
+    const lv = Number(task && task.level) || 0;
+    const total = Number(task && task.totalLevels) || 0;
+    return total > 0 && lv / total > 0.75;
+  }
+
   /* 情景对话：只给 A 问句加一处关键词提示；已有动物图片时提示动作词，不再重复提示动物名称 */
   function markDialogWords(dlg, task, pool) {
+    if (isAdvancedDialog(task)) return;
     const ask = String(dlg.ask || "");
     if (!ask) return;
     const wrap = (match) => `<span class="ref-dialog-word">${match}</span>`;
@@ -5472,10 +6097,13 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
       "do", "eats", "eat", "i", "you", "we", "they", "this", "that", "are", "am",
       "not", "of", "on", "in", "my", "your",
     ]);
-    const highlightKeys = (label) => String(label).replace(/[A-Za-z']+/g, (token) => {
-      const plain = token.toLowerCase().replace(/'/g, "");
-      return KEY_STOP.has(plain) ? token : `<span class="dlg-key">${token}</span>`;
-    });
+    const highlightKeys = (label) => {
+      if (isAdvancedDialog(q)) return esc(label);
+      return String(label).replace(/[A-Za-z']+/g, (token) => {
+        const plain = token.toLowerCase().replace(/'/g, "");
+        return KEY_STOP.has(plain) ? token : `<span class="dlg-key">${token}</span>`;
+      });
+    };
     /* 答后勾叉 */
     const optionState = (value) => {
       const ok = value === d.answerValue;
@@ -5558,13 +6186,27 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
       optionHtml = `<div class="options one-col ref-dialog-options">${options(q.options)}</div>`;
     } else if (d.mode === "sentence") {
       optionHtml = `<div class="options one-col ref-dialog-options ref-dialog-sentences">${d.options.map((o) => {
-        const state = optionState(o.value);
-        return `<button class="option${state ? " " + state : ""}" data-action="select" data-word="${esc(o.value)}">
-                  <span class="dlg-sentence">${highlightKeys(o.label)}</span>${markOf(o.value)}
+        const stateCls = optionState(o.value);
+        return `<div class="dlg-sent-row">
+                  <button class="option${stateCls ? " " + stateCls : ""}" data-action="select" data-word="${esc(o.value)}">
+                    <span class="dlg-sentence">${highlightKeys(o.label)}</span>${markOf(o.value)}
+                  </button>
+                  <button type="button" class="dlg-opt-say" data-action="speak-text" data-text="${esc(o.label)}" aria-label="朗读选项">${I.speaker(15, "#8D6835")}</button>
+                </div>`;
+      }).join("")}</div>`;
+    } else if (d.mode === "yesno") {
+      optionHtml = `<div class="ref-dialog-yesno-grid">${d.options.map((o) => {
+        const stateCls = optionState(o.value);
+        const isYes = o.value === "yes";
+        return `<button class="option ref-dialog-yn-btn is-${o.value}${stateCls ? " " + stateCls : ""}" data-action="select" data-word="${esc(o.value)}" aria-label="${o.label} ${o.zh || ""}">
+                  <span class="yn-icon" aria-hidden="true">${isYes ? I.check(22, "currentColor") : I.close(22, "currentColor")}</span>
+                  <span class="yn-en">${o.label}</span>
+                  ${o.zh ? `<span class="yn-zh">${o.zh}</span>` : ""}
+                  ${markOf(o.value)}
                 </button>`;
       }).join("")}</div>`;
     } else if (d.mode === "image") {
-      optionHtml = `<div class="ref-dialog-image-grid">${d.options.map((o) => {
+      optionHtml = `<div class="ref-dialog-image-grid${d.options.length === 2 ? " two-col" : ""}">${d.options.map((o) => {
         const state = optionState(o.value);
         const cardState = state === "correct" ? "ok" : (state === "wrong" ? "wrong" : (state === "sel" ? "sel" : ""));
         const art = wordArtImg(o.img, "listen-card-img", artOf(o.value)(), "listen-card-emoji");
@@ -5577,8 +6219,12 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     } else {
       optionHtml = `<div class="options one-col ref-dialog-options">${options(q.options)}</div>`;
     }
+    const storyBanner = q.storyBeat
+      ? `<div class="ref-dialog-story"><span class="rds-tag">📖 ${esc(q.storyBeat.title)}</span><span class="rds-step">${q.storyBeat.step}/${q.storyBeat.total} · ${esc(q.storyBeat.label)}</span></div>`
+      : "";
     return {
       body: `<div class="ref-dialog-card">
+                ${storyBanner}
                 ${zooDeco}
                 <div class="ref-dialog-row">${person(cast && cast.ask, "boy")}
                   <div class="ref-dialog-bubble ref-dialog-ask" data-action="speak-text" data-text="${esc(askSoundText)}" aria-label="点击朗读 A 的句子">${nameTag(cast && cast.ask, "A")}<p>${askText}</p>${askPic}<span class="ref-dialog-ask-say" aria-hidden="true">${I.speaker(13, "#8D6835")}</span></div></div>
@@ -5632,7 +6278,7 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     render: renderDialog,
     getAnswerMeta(q) {
       const d = q && q.dialog;
-      const isSentence = Boolean(d && d.mode === "sentence");
+      const isSentence = Boolean(d && (d.mode === "sentence" || d.mode === "yesno"));
       const word = isSentence
         ? q.answerText
         : (d ? d.answerValue : (q && q.options && q.word ? q.word : null));
@@ -5649,7 +6295,7 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     },
     getFeedbackOpts(q) {
       const d = q && q.dialog;
-      const isWordMode = !d || (d.mode !== "sentence" && d.mode !== "image");
+      const isWordMode = !d || (d.mode !== "sentence" && d.mode !== "image" && d.mode !== "yesno");
       if (isWordMode) return T.wordOptionFeedback(q);
       /* eat 类整句题已在 playDialogReply 中朗读回复句，其余子模式答对后补读回答句 */
       const alreadySpoke = Boolean(d && d.mode === "sentence" && d.foodImg);
@@ -5893,100 +6539,228 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
 </script>
   <script>
 /* ============================================================
-   题型汇总：看图选词（pic）/ 认识颜色（color）/ 动作猜猜（action）
-   - 汇总全部已注册题型，对外暴露 defaultGames() 与 getDefaultGame()
+   题型：听音翻牌配对（memory）
+   - 启蒙模式：2×2（2 对图片卡，翻开自动朗读，找相同图片）
+   - 普通模式：2×3（3 对图+词卡，翻开自动朗读，图与英文词配对）
+   - 纯局部 DOM 交互（通过 QuizView.onMount 挂载），全部配对后调用 finalizeTask
    ============================================================ */
 (function () {
   "use strict";
 
   const T = window.DinoGameTypes;
 
-  /* 看图选词 */
-  function renderPic({ q, choiceButton, options }) {
+  function buildMemory(task, pool) {
+    const pairCount = enlightenOn() ? 2 : 3;
+    /* 优先挑带图的名词，确保每张图片卡都有精美插画 */
+    const withImg = (pool || []).filter((w) => w && w.word && w.category === "noun" && w.img);
+    const basePool = withImg.length >= pairCount ? withImg : (pool || []).filter((w) => w && w.word);
+
+    const chosen = [];
+    const seen = new Set();
+    const target = basePool.find((w) => w.word === task.word) || task;
+    if (target && target.word) {
+      chosen.push(target);
+      seen.add(target.word);
+    }
+
+    for (const w of shuffle(basePool)) {
+      if (chosen.length >= pairCount) break;
+      if (seen.has(w.word)) continue;
+      if (chosen.some((c) => T.isAmbiguous(c, w))) continue;
+      chosen.push(w);
+      seen.add(w.word);
+    }
+    /* 兜底补足 */
+    for (const w of shuffle(basePool)) {
+      if (chosen.length >= pairCount) break;
+      if (seen.has(w.word)) continue;
+      chosen.push(w);
+      seen.add(w.word);
+    }
+
+    const useWordCard = !enlightenOn();
+    const cards = [];
+    chosen.forEach((w, idx) => {
+      const imgSrc = w.img || wordImgPath(w.word, task.themeId);
+      const emoji = w.emoji || wordGlyph(w.word);
+      cards.push({
+        uid: `m${idx}a`,
+        word: w.word,
+        zh: w.zh || "",
+        kind: "img",
+        img: imgSrc,
+        emoji,
+      });
+      cards.push({
+        uid: `m${idx}b`,
+        word: w.word,
+        zh: w.zh || "",
+        kind: useWordCard ? "word" : "img",
+        img: imgSrc,
+        emoji,
+      });
+    });
+
+    task.memoryPairs = chosen.length;
+    task.memoryWords = chosen.map((w) => w.word);
+    task.memoryCards = shuffle(cards);
+  }
+
+  function renderMemory({ q, quiz }) {
+    const revealed = quiz.revealed;
+    const cards = q.memoryCards || [];
+    const pairCount = q.memoryPairs || Math.floor(cards.length / 2);
+    const isEnlighten = enlightenOn();
+    const colsCls = pairCount <= 2 ? "cols-2" : "cols-3";
+
+    const cardsHtml = cards.map((c) => {
+      const frontInner = c.kind === "word"
+        ? `<span class="mem-word-txt">${esc(c.word)}</span><span class="mem-word-say" aria-hidden="true">${I.speaker(14, "#8D6835")}</span>`
+        : `<span class="mem-art">${wordArtImg(c.img, "mem-img", c.emoji, "mem-emoji")}</span>`;
+      const stateCls = revealed ? " is-flipped is-matched" : "";
+      return `<button type="button" class="mem-card${stateCls}" data-mem-uid="${c.uid}" data-mem-word="${esc(c.word)}" data-mem-kind="${c.kind}" aria-label="翻开卡片"${revealed ? " disabled" : ""}>
+        <span class="mem-inner">
+          <span class="mem-face mem-back" aria-hidden="true">
+            <span class="mem-back-paw">🐾</span>
+          </span>
+          <span class="mem-face mem-front kind-${c.kind}">
+            ${frontInner}
+          </span>
+        </span>
+      </button>`;
+    }).join("");
+
+    const hintText = isEnlighten
+      ? `翻开卡片听单词，找到相同的 ${pairCount} 对图`
+      : `翻开卡片听单词，把图片和英文配成 ${pairCount} 对`;
+
     return {
-      body: `<div class="ref-pic-wrap">
-                <div class="ref-picture-frame">
-                  <div class="ref-picture-art">${T.wordHeroArt(q)}</div>
-                </div>
-                <p class="ref-hint">点单词听一听，${q.picHint || (currentTheme() && currentTheme().picHint) || "猜猜这是什么动物"}</p>
-                <div class="options ref-pic-options">${options(q.options)}</div>
-              </div>`,
-      btn: choiceButton(),
+      body: `<div class="ref-memory-wrap">
+        <div class="mem-status-bar">
+          <span class="mem-progress-pill">已配对 <b class="mem-matched-cnt">${revealed ? pairCount : 0}</b> / ${pairCount} 对</span>
+        </div>
+        <div class="mem-grid ${colsCls}">
+          ${cardsHtml}
+        </div>
+        <p class="ref-hint mem-hint">${hintText}</p>
+      </div>`,
+      btn: revealed ? quizNextButton() : "",
     };
   }
 
-  /* 动作猜猜：动作图片（点击可重播卡通拟声音效）+ 提示 + 文字选项 */
-  function renderAction({ q, quiz, options }) {
-    const actionSrc = q.img || `images/words/action/${q.assetKey}.webp`;
-    return T.advancedLayout({
-      wrap: "ref-action-wrap",
-      stage: `<div class="ref-action-stage" data-action="action-sfx" data-word="${esc(q.word)}">
-                  ${wordArtImg(actionSrc, "ref-action-img", q.emoji || wordGlyph(q.word), "pic-emoji")}
-                </div>`,
-      tipClass: "ref-hint",
-      tip: q.themeId === "animal" ? "点单词听一听，动物在干什么？" : "点单词听一听，小恐龙在干什么？",
-      optionsClass: "ref-action-options",
-      options: options(q.options),
-      btn: quiz.revealed ? quizNextButton() : "",
-    });
+  function mountMemory(root, q, view) {
+    if (!root || !q || !quiz || quiz.revealed) return;
+    const grid = root.querySelector(".mem-grid");
+    if (!grid) return;
+
+    const signal = view && view.abort ? view.abort.signal : undefined;
+    const totalPairs = q.memoryPairs || 2;
+    const countEl = root.querySelector(".mem-matched-cnt");
+    let firstCard = null;
+    let locked = false;
+    let matchedPairs = 0;
+
+    grid.addEventListener("click", (e) => {
+      const card = e.target && e.target.closest ? e.target.closest(".mem-card") : null;
+      if (!card || locked || !quiz || quiz.revealed) return;
+      if (card.classList.contains("is-flipped") || card.classList.contains("is-matched")) return;
+
+      card.classList.add("is-flipped");
+      const word = card.dataset.memWord || "";
+      if (typeof sfx === "function") sfx("tap");
+      if (word && typeof speak === "function") speak(word);
+
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      const prev = firstCard;
+      firstCard = null;
+      locked = true;
+
+      const isMatch = prev.dataset.memWord === word;
+      if (isMatch) {
+        setTimer(() => {
+          prev.classList.add("is-matched");
+          card.classList.add("is-matched");
+          if (typeof sfx === "function") sfx("pop");
+          matchedPairs += 1;
+          if (countEl) countEl.textContent = String(matchedPairs);
+          locked = false;
+
+          if (matchedPairs >= totalPairs) {
+            locked = true;
+            setTimer(() => {
+              if (!document.querySelector(".quiz-page") || !quiz || quiz.revealed) return;
+              finalizeTask(q, true, {
+                okSfx: "excellent",
+                words: Array.isArray(q.memoryWords) && q.memoryWords.length ? q.memoryWords : [q.word],
+                speakOnOk: "",
+              });
+            }, 520);
+          }
+        }, 280);
+      } else {
+        setTimer(() => {
+          prev.classList.add("is-mismatch");
+          card.classList.add("is-mismatch");
+          if (typeof sfx === "function") sfx("boing");
+          setTimer(() => {
+            prev.classList.remove("is-flipped", "is-mismatch");
+            card.classList.remove("is-flipped", "is-mismatch");
+            locked = false;
+          }, 560);
+        }, 380);
+      }
+    }, signal ? { signal } : undefined);
   }
 
-  const pic = {
-    label: "看图选词",
-    title: "看图，选出正确的单词",
-    prompt: "What is this animal?",
-    pageClass: "pic-page",
-    build: T.threeChoiceBuild,
-    render: renderPic,
-    getAnswerMeta: T.defaultAnswerMeta,
+  T.registry.memory = {
+    label: "听音翻牌",
+    title: "翻开卡片，找到好朋友",
+    prompt: "Flip and match the pairs!",
+    pageClass: "memory-page",
+    badgeIcon: "speaker",
+    autoSpeak: false,
+    build: buildMemory,
+    render: renderMemory,
+    onMount: mountMemory,
+    getAnswerMeta(q) {
+      return {
+        word: (q && q.word) || null,
+        zh: (q && q.zh) || "",
+        phon: (q && q.phon) || "",
+        speakText: (q && q.word) || "",
+        isSentence: false,
+      };
+    },
     getPromptLines(q) {
-      const t = typeof currentTheme === "function" ? currentTheme() : null;
-      const prompt = (q && q.picPrompt) || (t && t.picPrompt) || this.prompt;
-      return prompt ? [prompt] : [];
+      return Array.isArray(q && q.memoryWords) ? q.memoryWords : [];
     },
-    getFeedbackOpts: T.wordOptionFeedback,
+    getFeedbackOpts: () => ({ okSfx: "excellent", wrongSfx: "wrong", speakOnOk: "" }),
   };
+})();
 
-  /* 颜色认知题：复用看图选词布局，题目来自 library 颜色词（emoji 色块） */
-  const color = {
-    ...pic,
-    label: "认识颜色",
-    title: "看颜色，选出正确的单词",
-    prompt: "What color is this?",
-    /* 颜色题只做认知练习，不写主题错题库 */
-    getFeedbackOpts: (q) => ({ ...T.wordOptionFeedback(q), wrongBank: false }),
-  };
+</script>
+  <script>
+/* ============================================================
+   题型汇总注册器（6 种题型：pic / listen / dialog / feed_animal / action / memory）
+   - 各题型具体实现分别位于同级独立文件，本文件仅做汇总与只读缓存导出
+   ============================================================ */
+(function () {
+  "use strict";
 
-  /* 动作猜猜 Action（进阶题：中央动态动物 + 纯文字选项） */
-  const action = {
-    label: "动作猜猜",
-    title: "看动作，选出正确的单词",
-    prompt: "What is the animal doing?",
-    hasOwnCue: true,
-    build: T.threeChoiceBuild,
-    render: renderAction,
-    getAnswerMeta: T.defaultAnswerMeta,
-    getPromptLines(q) { return T.defaultPromptLines(q, this); },
-    getFeedbackOpts: T.wordOptionFeedback,
-    onMount(root, q) {
-      if (q && q.word && typeof actionSfx === "function") {
-        setTimer(() => actionSfx(q.word), 120);
-      }
-    },
-  };
-
-  T.registry.pic = pic;
-  T.registry.color = color;
-  T.registry.action = action;
+  const T = window.DinoGameTypes;
 
   function defaultGames() {
     return {
       pic: T.registry.pic,
-      color: T.registry.color,
       listen: T.registry.listen,
       dialog: T.registry.dialog,
       feed_animal: T.registry.feed_animal,
       action: T.registry.action,
+      memory: T.registry.memory,
     };
   }
 
@@ -6020,17 +6794,8 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
   }
   window.quizSize = quizSize;
 
-  /* 所有关卡通用配比：1 名词 + 1 动词 + 1 动物喂食 + 1 颜色
-     5 题关卡在此基础上再随机补题（后 50% 关第 5 题固定为情景对话） */
-  const NORMAL_MIX = [
-    { role: "noun", count: 1 },
-    { role: "verb", count: 1 },
-    { role: "feed", count: 1 },
-    { role: "color", count: 1 },
-  ];
-
-  /* 普通与启蒙共用题型池；启蒙仅屏蔽情景对话 */
-  const ENLIGHTEN_BLOCKED_TYPES = new Set(["dialog"]);
+  /* 普通与启蒙共用题型池；启蒙模式下的情景对话自动切换为轻对话（2 选项图文判断 / 听句选图） */
+  const ENLIGHTEN_BLOCKED_TYPES = new Set();
   function typesForMode(types) {
     return enlightenOn() ? types.filter((type) => !ENLIGHTEN_BLOCKED_TYPES.has(type)) : types;
   }
@@ -6039,19 +6804,17 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     const games = currentTheme().games || {};
     return typesForMode(types).filter((type) => games[type]);
   }
-  function verbType() {
-    return "action";
-  }
 
-  /* 题型规则
-     basic    = 保底基础认知题（看图 / 听音）
-     advanced = 互动进阶题（动作） */
+  /* 题型规则（严格 6 种）
+     basic    = 基础与互动题（看图认词 / 听音戳泡泡 / 听音翻牌 / 动物喂食 / 情景对话）
+     advanced = 动作听力题（听音找动作） */
   const GAME_RULES = [
-    { key: "pic",         label: "看图选词", group: "basic",    cats: ["noun"], recordWrong: true },
+    { key: "pic",         label: "看图认词", group: "basic",    cats: ["noun"], recordWrong: true },
     { key: "listen",      label: "听音戳泡泡", group: "basic",  cats: ["noun"], recordWrong: true },
+    { key: "memory",      label: "听音翻牌", group: "basic",    cats: ["noun"], recordWrong: true },
     { key: "feed_animal", label: "动物喂食", group: "basic",    cats: ["noun"], recordWrong: true },
-    { key: "dialog",      label: "情景对话", group: "basic",    cats: ["noun"], recordWrong: true },
-    { key: "action",      label: "动作猜猜", group: "advanced", cats: ["verb"], recordWrong: true },
+    { key: "dialog",      label: "情景对话", group: "basic",    cats: ["noun", "verb"], recordWrong: true },
+    { key: "action",      label: "听音找动作", group: "advanced", cats: ["verb"], recordWrong: true },
   ];
   const RULE_BY_KEY = GAME_RULES.reduce((map, rule) => {
     map[rule.key] = rule;
@@ -6059,9 +6822,9 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
   }, {});
   const IMPLEMENTED_TYPES = GAME_RULES.map((rule) => rule.key);
 
-  /* 名词题型：所有互动题型与启蒙共用同一池 */
+  /* 名词互动题型池 */
   function nounTypesForStep() {
-    return typesForCurrentTheme(["pic", "listen", "feed_animal"]);
+    return typesForCurrentTheme(["listen", "memory", "feed_animal", "pic"]);
   }
 
   /* 单词是否符合某个题型：标签匹配 + 特殊资源（动作图 / 食物）齐备 */
@@ -6071,10 +6834,13 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
       || (rule.key === "listen" && enlightenOn() && w && w.category === "verb");
     if (!w || !catOk) return false;
     if (rule.key === "action" && !w.img) return false;
+    if (rule.key === "memory" && !w.img) return false;
     if (rule.key === "feed_animal" && !w.food) return false;
     /* 启蒙模式：杂食动物可吃食物太杂，2 选项容易误伤，改出其他题型 */
     if (rule.key === "feed_animal" && enlightenOn() && w.diet === "omnivore") return false;
-    if (rule.key === "dialog" && !w.dialogueClue) return false;
+    /* 情景对话：动作词需具备动作插画；启蒙轻对话依赖图片展示，要求具备图片资源 */
+    if (rule.key === "dialog" && w.category === "verb" && !w.img) return false;
+    if (rule.key === "dialog" && enlightenOn() && !w.img && !w.animal) return false;
     return true;
   }
 
@@ -6131,12 +6897,12 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
       }));
     return _colorWordsCache;
   }
-  /* 颜色题不计错题、不写入主题词池，避免影响词书 / 满星复习规则 */
+  /* 颜色题合并至 pic（看图认词）：不计错题、不写入主题词池，避免影响词书 / 满星复习规则 */
   function makeColorQuestion() {
     const pool = colorWords();
     if (!pool.length) return null;
     return {
-      gameType: "color",
+      gameType: "pic",
       recordWrong: false,
       isColor: true,
       poolKind: "color",
@@ -6144,77 +6910,130 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     };
   }
 
-  /* 组卷策略：
-     - 每关固定 5 道题
-     - 最终 BOSS 关（最后一关）：普通模式 5 道纯情景对话；启蒙模式降级为 5 道基础题
-     - 后 50% 普通关（如 16 关的第 9~15 关、10 关的第 6~9 关）：前 4 道基础/动作题 + 第 5 道为情景对话（启蒙模式跳过对话）
-     - 前 50% 普通关（如第 1~8 关 / 第 1~5 关）：5 道基础/动作题，不出情景对话 */
+  /* 组卷策略（以 16 关为例，按比例自动适配任意总关数）：
+     - 每关固定 5 道题，6 种题型轮换，确保同关视觉结构尽量不重复
+     - 前期（1~7 关）：1 pic + 1 action + 1 memory + 2 互动，不出对话
+     - 半程微剧场（第 8 关）：1 pic + 2 互动/动作 + 2 题微联动对话
+     - 中后期（9~11 关）：pic 隔关出，腾位给双互动 + 1~2 对话
+     - Mini-BOSS（第 12 关）：2 互动/动作 + 3 题小剧情联动对话
+     - 冲刺期（13~15 关）：取消常规 pic，3 互动/动作 + 2 对话（非启蒙退坡高亮）
+     - 终极 BOSS（第 16 关）：普通 5 题故事联动对话；启蒙 2 互动 + 3 题轻对话联动 */
   function buildSession(level, pool, sceneId, familiarSet, targetPool, totalLevels, opts) {
     const size = quizSize(level);
-    const total = Number(totalLevels) || (typeof levelsPerTheme === "function" ? levelsPerTheme() : 10);
+    const total = Number(totalLevels) || (typeof levelsPerTheme === "function" ? levelsPerTheme() : 16);
     const usedWords = new Set();
     const usedTypes = new Set();
     const questions = [];
-    const allowDialog = !enlightenOn() && Boolean(currentTheme().games && currentTheme().games.dialog);
+    const isEnlighten = enlightenOn();
+    const allowDialog = Boolean(currentTheme().games && currentTheme().games.dialog);
+    const halfLevel = Math.floor(total / 2);
+    const miniBossLevel = Math.round(total * 0.75);
     const isBoss = level === total;
-    const hasTrailingDialog = allowDialog && !isBoss && level > Math.floor(total / 2);
+    const isMiniBoss = allowDialog && !isBoss && level === miniBossLevel;
+    const isHalfMilestone = allowDialog && !isBoss && level === halfLevel;
 
-    /* 1. 最终 BOSS 关（非启蒙）：纯 5 道情景对话 */
-    if (isBoss && allowDialog) {
+    let dialogQuota = 0;
+    let storyTier = null;
+    if (allowDialog) {
+      if (isBoss) {
+        dialogQuota = isEnlighten ? 3 : size;
+        storyTier = "boss";
+      } else if (isMiniBoss) {
+        dialogQuota = 3;
+        storyTier = "mini";
+      } else if (isHalfMilestone) {
+        dialogQuota = 2;
+        storyTier = "half";
+      } else if (level > miniBossLevel) {
+        dialogQuota = 2;
+      } else if (level > halfLevel) {
+        dialogQuota = level % 2 === 0 ? 2 : 1;
+      }
+    }
+
+    const pushDialog = (idx) => {
+      const dq = makeQuestion("dialog", pool, sceneId, usedWords, usedTypes, familiarSet, targetPool);
+      if (!dq) return false;
+      if (storyTier) {
+        dq.storyTier = storyTier;
+        dq.storyIndex = idx;
+        dq.storyTotal = dialogQuota;
+      }
+      questions.push(dq);
+      return true;
+    };
+
+    /* 1. 最终 BOSS 关（非启蒙）：纯 5 道故事联动情景对话 */
+    if (dialogQuota >= size) {
       for (let i = 0; i < size; i++) {
-        const q = makeQuestion("dialog", pool, sceneId, usedWords, usedTypes, familiarSet, targetPool);
-        if (!q) break;
-        questions.push(q);
+        if (!pushDialog(i)) break;
       }
       return questions;
     }
 
-    /* 2. 普通关（及启蒙模式 BOSS 关）：先凑基础/动作题（不含 dialog） */
-    const nonDialogTarget = hasTrailingDialog ? size - 1 : size;
-    const hasFeedGame = Boolean(currentTheme().games && currentTheme().games.feed_animal);
-    const normalTypes = typesForCurrentTheme(IMPLEMENTED_TYPES).filter((t) => t !== "dialog");
+    /* 2. 普通关 / 里程碑 / 启蒙 BOSS 关：前半段从互动题池不重复抽签并打乱顺序，后半段故事对话压轴 */
+    const nonDialogTarget = Math.max(0, size - dialogQuota);
+    const includePic = level <= halfLevel || (level > halfLevel && level < miniBossLevel && level % 2 === 1);
+    const themeGames = currentTheme().games || {};
+    const hasFeedGame = Boolean(themeGames.feed_animal)
+      && pool.some((w) => fitsRule(w, RULE_BY_KEY.feed_animal));
+    const hasMemoryPool = Boolean(themeGames.memory)
+      && pool.filter((w) => fitsRule(w, RULE_BY_KEY.memory)).length >= 2;
+    const verbCount = Boolean(themeGames.action)
+      ? pool.filter((w) => fitsRule(w, RULE_BY_KEY.action)).length
+      : 0;
+    /* 动词多的主题（如动物园）常驻抽签池；动词少的主题（如校园/旅行仅 6 词）按比例降频入池，避免刷腻 */
+    const allowActionInPool = verbCount >= 12 || (verbCount > 0 && Math.random() < Math.min(0.65, verbCount / 10));
 
-    for (const slot of NORMAL_MIX) {
-      for (let i = 0; i < slot.count; i++) {
-        if (questions.length >= nonDialogTarget) break;
-        /* 颜色题：全主题通用；满星复习关跳过，保证只出已解锁词 */
-        if (slot.role === "color") {
-          if (!(opts && opts.skipColor)) {
-            const colorQuestion = makeColorQuestion();
-            if (colorQuestion) questions.push(colorQuestion);
-          }
-          continue;
+    const interactivePool = [];
+    if (themeGames.listen) interactivePool.push("listen");
+    if (hasMemoryPool) interactivePool.push("memory");
+    if (hasFeedGame) interactivePool.push("feed_animal");
+    if (allowActionInPool) interactivePool.push("action");
+
+    const normalTypes = typesForCurrentTheme(IMPLEMENTED_TYPES)
+      .filter((t) => t !== "dialog" && (includePic || t !== "pic") && (t !== "action" || verbCount > 0));
+    const frontQuestions = [];
+
+    /* 看图认词：前 50% 关出 1 题、50%~75% 隔关出 1 题、75%+ 取消常规 pic */
+    if (includePic && nonDialogTarget > 0) {
+      if (!(opts && opts.skipColor) && Math.random() < 0.25) {
+        const colorQuestion = makeColorQuestion();
+        if (colorQuestion) {
+          usedTypes.add("pic");
+          frontQuestions.push(colorQuestion);
         }
-        let type = "action";
-        if (slot.role === "noun") type = pickType(nounTypesForStep(), usedTypes);
-        else if (slot.role === "verb") {
-          type = verbType();
-          /* 当前主题词表没有可用动作词时改出名词题，保证题量不缩水 */
-          if (!pool.some((w) => w.category === "verb" && w.img)) type = pickType(nounTypesForStep(), usedTypes);
-        }
-        else if (slot.role === "feed") {
-          /* 非动物主题或已抽到喂食时改抽其他名词题型 */
-          type = (!hasFeedGame || usedTypes.has("feed_animal"))
-            ? pickType(nounTypesForStep(), usedTypes)
-            : "feed_animal";
-        }
-        const question = makeQuestion(type, pool, sceneId, usedWords, usedTypes, familiarSet, targetPool);
-        if (question) questions.push(question);
+      }
+      if (!frontQuestions.length) {
+        const pq = makeQuestion("pic", pool, sceneId, usedWords, usedTypes, familiarSet, targetPool);
+        if (pq) frontQuestions.push(pq);
       }
     }
 
-    /* 补齐基础/动作题至 nonDialogTarget（不含 dialog） */
-    while (questions.length < nonDialogTarget) {
-      const t = pickType(normalTypes, usedTypes);
+    /* 剩余前半段名额：从互动题池不重复抽签（题型用尽后再从兜底池补齐） */
+    let guard = 0;
+    while (frontQuestions.length < nonDialogTarget && guard++ < 16) {
+      const poolToPick = interactivePool.some((t) => !usedTypes.has(t))
+        ? interactivePool
+        : (normalTypes.length ? normalTypes : ["listen", "pic"]);
+      const t = pickType(poolToPick, usedTypes);
       const q = makeQuestion(t, pool, sceneId, usedWords, usedTypes, familiarSet, targetPool);
-      if (!q) break;
-      questions.push(q);
+      if (!q) {
+        const idx = interactivePool.indexOf(t);
+        if (idx >= 0) interactivePool.splice(idx, 1);
+        continue;
+      }
+      frontQuestions.push(q);
     }
 
-    /* 3. 后 50% 关卡最后一道题固定为情景对话 */
-    if (hasTrailingDialog && questions.length < size) {
-      const dq = makeQuestion("dialog", pool, sceneId, usedWords, usedTypes, familiarSet, targetPool);
-      if (dq) questions.push(dq);
+    /* 打乱前半段互动题顺序，打破固定流程疲劳；故事对话保持顺序放末尾压轴 */
+    shuffle(frontQuestions).forEach((q) => questions.push(q));
+
+    /* 3. 末尾补入情景对话（含半程微剧场 2 题 / Mini-BOSS 3 题 / 启蒙 BOSS 3 题） */
+    let dlgIdx = 0;
+    while (dlgIdx < dialogQuota && questions.length < size) {
+      if (!pushDialog(dlgIdx)) break;
+      dlgIdx += 1;
     }
 
     return questions;
@@ -6222,13 +7041,19 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
 
   /* 把引擎输出转换成现有 quiz.order 兼容的 task 对象
      buildPool：出题 / 干扰项用词池，BOSS 关会收窄到错题库 + 已解锁词 */
-  function toTask(question, allWords, dlg, sceneId, buildPool, sourceTheme, wordMap) {
+  function toTask(question, allWords, dlg, sceneId, buildPool, sourceTheme, wordMap, levelCtx) {
     const theme = sourceTheme || currentTheme();
     const w = (wordMap ? wordMap.get(question.targetWord.word) : allWords.find((x) => x.word === question.targetWord.word)) || question.targetWord;
+    const storyBeat = question.storyTier && window.DialogTemplates && typeof window.DialogTemplates.storyBeatFor === "function"
+      ? window.DialogTemplates.storyBeatFor({ themeId: theme.id || sceneId, sceneId }, question.storyTier, question.storyIndex || 0, question.storyTotal || 1)
+      : null;
     const task = {
       type: question.gameType,
       themeId: theme.id || sceneId,
       sceneId,
+      level: levelCtx ? levelCtx.level : 0,
+      totalLevels: levelCtx ? levelCtx.totalLevels : 0,
+      storyBeat,
       word: w.word,
       zh: w.zh || "",
       emoji: w.emoji || "",
@@ -6369,15 +7194,16 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
       const questions = buildSession(level, sessionPool, sceneId, null, targetPool, totalLevels, {
         skipColor: Boolean(practicePool),
       });
+      const levelCtx = { level, totalLevels };
       const tasks = questions
         .filter((q) => theme.games[q.gameType] && theme.games[q.gameType].render)
-        .map((q) => toTask(q, optionPool, dlg, sceneId, sessionPool, null, wordMap));
+        .map((q) => toTask(q, optionPool, dlg, sceneId, sessionPool, null, wordMap, levelCtx));
 
-      /* 兜底补题：BOSS 关优先补 dialog，前 50% 关不补 dialog */
+      /* 兜底补题：普通 BOSS 关优先补 dialog，前 50% 关（不含半程第 8 关）不补 dialog */
       const isBoss = level === totalLevels && !enlightenOn();
       const allowed = isBoss
         ? typesForCurrentTheme(["dialog"])
-        : typesForCurrentTheme(IMPLEMENTED_TYPES).filter((t) => level > Math.floor(totalLevels / 2) || t !== "dialog");
+        : typesForCurrentTheme(IMPLEMENTED_TYPES).filter((t) => level >= Math.floor(totalLevels / 2) || t !== "dialog");
       const filled = fillTasks(tasks, size, optionPool, dlg, sceneId, allowed.length ? allowed : IMPLEMENTED_TYPES, sessionPool, targetPool, wordMap).slice(0, size);
       /* 选项图片按本场景词池解析：动作动词取 action 目录，保证听音戳泡泡能显示动词图片 */
       return filled.map((task) => (task.isColor ? task : attachOptionArt(task, allSceneWords, wordMap)));
@@ -6486,7 +7312,7 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
 })();
 
 </script>
-  <!-- 主题词库、地图与玩法；新增主题放入 theme 目录后，在此追加一行 script 即可 -->
+  <!-- 主题词库、地图与玩法；新增主题放入 data/themes 目录后，在此追加一行 script 即可 -->
   <script>
  /* ============================================================
    DinoGo · 恐龙英语 — 去旅行（未开放主题）
@@ -6577,8 +7403,8 @@ const TRAVEL_WORDS = [...TRAVEL_TRANSPORT_WORDS, ...TRAVEL_GEAR_WORDS, ...TRAVEL
   TRAVEL_SCENE_CLUES[w.word] ? { ...w, sceneClue: TRAVEL_SCENE_CLUES[w.word] } : w
 ));
 
-/* 关卡列表：10 关（可随词库扩充），横向绘本长卷路线图 */
-const TRAVEL_JOURNEY_LEVEL_COUNT = 10;
+/* 关卡列表：统一固定 16 关，横向绘本长卷路线图 */
+const TRAVEL_JOURNEY_LEVEL_COUNT = 16;
 const TRAVEL_JOURNEY_LEVELS = Array.from({ length: TRAVEL_JOURNEY_LEVEL_COUNT }, (_, i) => ({
   level: i + 1,
 }));
@@ -6602,15 +7428,16 @@ const TRAVEL_SCENES = [
       roadDash: "#B5C5D4",
       accent: "#4A8CC7",
       zones: [
-        { name: "公路启程", emoji: "🚗", from: 1, to: 5, deco: ["car", "bus", "bicycle", "train"] },
-        { name: "海空漫游", emoji: "✈️", from: 6, to: 10, deco: ["boat", "airplane", "helicopter", "rocket"] },
+        { name: "公路启程", emoji: "🚗", from: 1, to: 6, deco: ["car", "bus", "bicycle", "train"] },
+        { name: "城市穿梭", emoji: "🚓", from: 7, to: 11, deco: ["police car", "fire truck", "ambulance", "taxi"] },
+        { name: "海空漫游", emoji: "✈️", from: 12, to: 16, deco: ["boat", "airplane", "helicopter", "rocket"] },
       ],
     },
     words: TRAVEL_WORDS,
   },
 ];
 
-/* 已开放：32 个交通/旅行与动作词 + 10 关横向绘本路线图 */
+/* 已开放：32 个交通/旅行与动作词 + 16 关横向绘本路线图 */
 defineDinoTheme({
   id: "travel",
   name: "去旅行",
@@ -6861,25 +7688,19 @@ const PART_OWNER_WORD_MAP = {
   neck: "giraffe", tooth: "crocodile", tongue: "snake", leg: "zebra", belly: "cat",
 };
 
-/* 新补全的透明底 PNG 素材集合：直接指向 .png，避免先请求 .webp 404 再回退 */
-const ANIMAL_PNG_WORDS = new Set(["shrimp", "squid"]);
-const ACTION_PNG_WORDS = new Set(["jump", "roar", "splash", "chase", "walk", "stand", "open"]);
-
 ANIMAL_ZOO_WORDS.forEach((w) => {
   w.tier = ANIMAL_TIER1_WORDS.has(w.word) ? 1 : (ANIMAL_TIER2_WORDS.has(w.word) ? 2 : 3);
   if (w.category === "verb") {
     /* 动作题统一用 animal-{word} 素材键，便于后续主题动作词汇区分 */
     if (!w.assetKey || w.assetKey.indexOf("animal-") !== 0) w.assetKey = `animal-${w.word}`;
-    const ext = ACTION_PNG_WORDS.has(w.word) ? "png" : "webp";
-    w.img = w.img || `images/words/action/${w.assetKey}.${ext}`;
+    w.img = w.img || `images/words/action/${w.assetKey}.webp`;
   } else if (w.category === "part") {
     w.ownerWord = PART_OWNER_WORD_MAP[w.word] || "lion";
     w.assetKey = w.assetKey || w.ownerWord;
     w.img = w.img || `images/words/animal/${w.ownerWord}.webp`;
   } else {
     w.assetKey = w.assetKey || w.word;
-    const ext = ANIMAL_PNG_WORDS.has(w.word) ? "png" : "webp";
-    w.img = w.img || `images/words/animal/${w.word.replace(/ /g, "-")}.${ext}`;
+    w.img = w.img || `images/words/animal/${w.word.replace(/ /g, "-")}.webp`;
     /* 仅常见动物挂载食物，冷门动物不配置 food → 自动不参与喂食题和“爱吃什么”情景对话 */
     const foodId = ANIMAL_FEED_MAP[w.word] || "";
     if (foodId && ANIMAL_FOODS[foodId]) {
@@ -7072,8 +7893,8 @@ const SCHOOL_ALL_WORDS = [...SCHOOL_WORDS, ...SCHOOL_PEOPLE_WORDS, ...SCHOOL_FOO
   SCHOOL_SCENE_CLUES[w.word] ? { ...w, sceneClue: SCHOOL_SCENE_CLUES[w.word] } : w
 ));
 
-/* 关卡列表：15 关（可随词库扩充），横向绘本长卷路线图 */
-const SCHOOL_CAMPUS_LEVEL_COUNT = 15;
+/* 关卡列表：统一固定 16 关，横向绘本长卷路线图 */
+const SCHOOL_CAMPUS_LEVEL_COUNT = 16;
 const SCHOOL_CAMPUS_LEVELS = Array.from({ length: SCHOOL_CAMPUS_LEVEL_COUNT }, (_, i) => ({
   level: i + 1,
 }));
@@ -7097,16 +7918,16 @@ const SCHOOL_SCENES = [
       roadDash: "#DEC499",
       accent: "#E08743",
       zones: [
-        { name: "书包出发", emoji: "🎒", from: 1, to: 5, deco: ["backpack", "pencil", "book", "crayon"] },
-        { name: "魔法课堂", emoji: "🔔", from: 6, to: 10, deco: ["globe", "paint palette", "alarm clock", "bell"] },
-        { name: "午餐时间", emoji: "🍱", from: 11, to: 15, deco: ["apple", "bread", "milk", "pizza"] },
+        { name: "书包出发", emoji: "🎒", from: 1, to: 6, deco: ["backpack", "pencil", "book", "crayon"] },
+        { name: "魔法课堂", emoji: "🔔", from: 7, to: 11, deco: ["globe", "paint palette", "alarm clock", "bell"] },
+        { name: "午餐时间", emoji: "🍱", from: 12, to: 16, deco: ["apple", "bread", "milk", "pizza"] },
       ],
     },
     words: SCHOOL_ALL_WORDS,
   },
 ];
 
-/* 已开放：46 个名词（文具/人物/午餐食物）+ 6 个动作词 + 15 关横向绘本路线图 */
+/* 已开放：46 个名词（文具/人物/午餐食物）+ 6 个动作词 + 16 关横向绘本路线图 */
 defineDinoTheme({
   id: "school",
   name: "上学了",
@@ -7123,7 +7944,7 @@ defineDinoTheme({
 });
 
 </script>
-  <!-- 声音：交互音效 / 单词朗读 / 关卡提示音 -->
+  <!-- 声音：语音清单 + 交互音效 / 单词朗读引擎 -->
   <script>
 /* 自动生成：美音童声 Ana（en-US-AnaNeural）可用本地音频索引，由 tools/generate-ana-voice.mjs 产出 */
 window.ANA_VOICE_FILES = new Set(["active","actor","air","airplane","alarm-clock","ambulance","angry","ant","apple","april","arm","artist","at-the-zoo-we-can-see-many-animals-what-is-this-one","at-the-zoo-what-do-you-see-in-the-picture","august","aunt","baboon","baby","backpack","bag","ball","balloon","bamboo","banana","bark","bathroom","beak","bear","beautiful","bed","bedroom","beef","beep-beep-look-on-the-road-what-is-this","bell","belly","bicycle","big","bike","bird","bite","black","blackboard","blue","blueberry","board","boat","bone","book","bookstore","boots","box","boy","bread","breakfast","brother","brown","bullet-train","bus","busy","buy","cabbage","cake","camel","camera","camp","can-you-tell-me-what-this-is","cap","car","carrot","carry","cat","catch","chair","chase","cheetah","cherry","chicken","chopsticks","cinema","city","classmate","classroom","claw","clean","cleaner","climb","close","cloud","clown","clownfish","coat","coconut","coffee","cola","cold","colorful","computer","cook","cool","corn","count","country","cow","crab","crayon","crocodile","crow","cry","cupcake","cut","cute","dad","dance","december","deer","desk","dig","dinner","dirty","do","do-you-know-this-animal-what-is-it","do-you-know-this-word-what-is-it","do-you-know-this-zoo-word-what-is-it","doctor","dog","doll","dolphin","donkey","donut","door","draw","dress","drink","drive","driver","duck","dumpling","eagle","ear","east","easy","eat","egg","eggplant","eight","eighty","elephant","eleven","eraser","excavator","eye","face","fall","fan","farm","farmer","fast","fat","father","favorite","feather","february","feed","feel","fever","fifteen","fifty","fight","find","fine","finger","fire-truck","first","fish","five","flamingo","floor","flower","fly","fold","foot","football","forest","fork","forty","four","fourteen","fox","fresh","friday","fridge","friend","full","funny","fur","garbage-truck","garden","gift","giraffe","girl","give","glasses","globe","gloves","glue","go","goat","good","goose","gorilla","grandma","grandpa","grape","grass","green","guess","gym","hair","hamburger","hand","happy","hat","have","head","healthy","heavy","helicopter","hello-let-s-learn-english-together","help","hen","hide","high","hike","hippo","hold","hole","home","honey","horn","horse","hospital","hot","house","how","hug","hungry","hunt","hurt","ice-cream","it-eats-apple","it-eats-bamboo","it-eats-banana","it-eats-bone","it-eats-carrot","it-eats-corn","it-eats-fish","it-eats-grass","it-eats-honey","it-eats-leaves","it-eats-meat","it-eats-nut","it-eats-watermelon","it-eats-worm","jacket","jam","january","jeans","jeep","jellyfish","juice","juicy","july","jump","june","kangaroo","key","kick","kid","kind","kitchen","kite","kiwi","knife","koala","lake","lamb","lamp","laugh","leaf","learn","leaves","leg","lemon","let-s-draw-and-learn-what-school-thing-is-this","let-s-go-on-a-trip-look-at-the-picture-what-is-this","library","lick","light","like","lion","listen","little","live","lizard","lock","long","look","look-at-the-classroom-table-do-you-know-what-this-is","look-at-the-picture-what-animal-is-this","look-at-the-picture-what-is-this","look-at-the-zoo-sign-can-you-tell-me-this-animal-s-name","look-carefully-what-is-in-the-picture","look-carefully-what-is-this","look-out-the-window-do-you-know-what-this-is","love","lovely","lunch","make","man","mango","map","march","marker","may","meat","meet","melon","milk","mirror","mom","monday","money","monkey","mother","motorcycle","mountain","mouse","mouth","nap","neck","nest","new","nice","nine","ninety","no-it-doesn-t-it-eats-apple","no-it-doesn-t-it-eats-bamboo","no-it-doesn-t-it-eats-banana","no-it-doesn-t-it-eats-bone","no-it-doesn-t-it-eats-carrot","no-it-doesn-t-it-eats-corn","no-it-doesn-t-it-eats-fish","no-it-doesn-t-it-eats-grass","no-it-doesn-t-it-eats-honey","no-it-doesn-t-it-eats-leaves","no-it-doesn-t-it-eats-meat","no-it-doesn-t-it-eats-nut","no-it-doesn-t-it-eats-watermelon","no-it-doesn-t-it-eats-worm","no-it-isn-t","no-they-aren-t","noisy","noodles","north","nose","notebook","november","nurse","nut","october","octopus","old","one","onion","open","orange","otter","owl","pack","paint","paint-palette","panda","pants","parents","parrot","pass","path","paw","peach","peacock","pear","pen","pencil","pencil-case","penguin","phone","photo","picture","pig","pineapple","pink","pizza","plane","plant","plate","play","playground","polar-bear","police-car","policeman","pork","pot","potato","pretty","pull","pumpkin","purple","push","put","queen","quiet","rabbit","raccoon","rain","rainbow","raincoat","read","ready-to-go-what-is-in-this-travel-picture","red","rhino","rice","ride","right","river","road","roar","robot","rocket","room","rose","ruler","run","sad","sail","salad","salty","sandals","sandwich","saturday","scared","scarf","school","school-bus","schoolbag","scissors","scooter","sea-lion","seal","second","see","seed","send","september","seven","seventy","share","shark","sheep","shelf","shine","ship","shirt","shoes","short","shorts","show","shrimp","sing","singer","sister","sit","six","sixty","skate","skirt","sky","sleep","sloth","slow","small","smart","smell","smile","snake","sniff","socks","sofa","son","soup","sour","south","splash","spoon","spring","squid","squirrel","stand","starfish","stop","storybook","strawberry","stream","stretch","strong","student","study","subway","suitcase","summer","sun","sunday","sunglasses","supermarket","sweep","sweet","swim","t-shirt","table","tail","take","tall","taste","taxi","tea","teacher","tell","ten","thank","the-teacher-holds-up-a-picture-what-is-this","the-zookeeper-points-at-the-picture-what-animal-is-this","the-zookeeper-shows-you-a-picture-what-is-this","thin","think","third","thirteen","thirty","this-animal-lives-in-the-zoo-do-you-know-what-it-is","three","thursday","tie","tiger","time-for-class-what-is-in-your-schoolbag","tired","tomato","tongue","tooth","toothbrush","touch","toy","tractor","train","tree","truck","trunk","tuesday","turkey","turtle","twelve","twenty","two","umbrella","uncle","use","van","vegetable","village","violin","wag","wait","walk","wall","warm","wash","watch","water","water-bottle","watermelon","wave","we-are-going-to-travel-what-vehicle-do-you-see","wear","weather","wednesday","weekend","welcome","welcome-to-the-classroom-look-on-the-desk-what-is-this","welcome-to-the-zoo-look-at-the-picture-what-animal-is-this","welcome-to-the-zoo-look-at-the-picture-what-is-this","west","whale","what-do-you-see-in-the-picture","when","where","white","why","wind","window","wing","winter","wolf","woman","work","worm","write","writer","yellow","yes-it-does","yes-it-is","yes-they-are","you-are-visiting-the-zoo-what-do-you-see-in-this-picture","young","zebra"]);
@@ -7711,6 +8532,48 @@ function stageForGrowth(growth) {
   }
   return out;
 }
+/* 补齐从初始形态到目标形态（含）的所有前置图鉴，避免跨级进化或直接兑换究极体遗漏中间形态 */
+function dexWithStagesUpTo(dex, targetKey) {
+  const valid = new Set(STAGES.map((s) => s.key));
+  const set = new Set((Array.isArray(dex) ? dex : []).filter((k) => valid.has(k)));
+  let maxIdx = stageIndex(targetKey);
+  set.forEach((k) => {
+    const idx = stageIndex(k);
+    if (idx > maxIdx) maxIdx = idx;
+  });
+  for (let i = 0; i <= maxIdx; i++) {
+    if (STAGES[i]) set.add(STAGES[i].key);
+  }
+  return STAGES.map((s) => s.key).filter((k) => set.has(k));
+}
+function highestUnlockedStageKey(s) {
+  let maxIdx = stageIndex(s && s.stage);
+  if (s && Array.isArray(s.ultraOwned) && s.ultraOwned.length > 0) {
+    maxIdx = Math.max(maxIdx, stageIndex("ultra"));
+  }
+  if (s && Array.isArray(s.dex)) {
+    const valid = new Set(STAGES.map((st) => st.key));
+    s.dex.forEach((k) => {
+      if (valid.has(k)) maxIdx = Math.max(maxIdx, stageIndex(k));
+    });
+  }
+  return (STAGES[maxIdx] || STAGES[0]).key;
+}
+/* 按图鉴收录数补发背景奖励，返回本次新解锁的背景名列表 */
+function grantDexBgRewards(targetState) {
+  const unlockedNames = [];
+  if (!targetState || !Array.isArray(targetState.dex)) return unlockedNames;
+  if (!Array.isArray(targetState.bgOwned)) targetState.bgOwned = ["jungle"];
+  if (targetState.dex.length >= 4 && !targetState.bgOwned.includes("sunset")) {
+    targetState.bgOwned.push("sunset");
+    unlockedNames.push("静谧湖畔");
+  }
+  if (targetState.dex.length >= 6 && !targetState.bgOwned.includes("night")) {
+    targetState.bgOwned.push("night");
+    unlockedNames.push("珊瑚海湾");
+  }
+  return unlockedNames;
+}
 function ultraBaseOwned() {
   return (state.ultraOwned || []).length > 0 || state.dex.includes("ultra");
 }
@@ -8263,8 +9126,8 @@ const WORD_SETS = (window.DINO_WORD_SETS || [])
     words: themeWordList(set.words),
     scenes: (set.scenes || []).map((scene) => ({ ...scene, words: themeWordList(scene.words) })),
   }));
-/* 普通主题 10 关，动物乐园按场景各 50 关；普通关 3 题、BOSS 关 5 题；只有每 5 关的考核关产出 1~3 星 */
-const LEVELS_PER_THEME = 10;
+/* 所有主题统一固定 16 关；每关 5 题，含半程微剧场（第 8 关）、Mini-BOSS（第 12 关）与终极 BOSS（第 16 关） */
+const LEVELS_PER_THEME = 16;
 /* 主题按 id 建索引，避免每次渲染都线性查找 */
 const THEME_BY_ID = new Map(WORD_SETS.map((set) => [set.id, set]));
 /* ---------------- 单元制导航 ----------------
@@ -8549,8 +9412,14 @@ function loadState() {
     };
     /* 单元制后主题 tab 已移除：旧存档当前主题若已无可玩内容（如占位主题/脏值），回落到第一个可玩主题 */
     if (!themeHasContent(THEME_BY_ID.get(next.theme))) next.theme = defaultTheme().id;
-    /* 迁移后的数据立即落盘，避免旧存档每次启动都重复迁移 */
-    if (prevVersion > 0 && prevVersion < DEFAULT_STATE.v) {
+    /* 修复旧存档：跳级进化或直接兑换究极体遗漏的前置形态自动补齐，并补发对应图鉴背景奖励 */
+    const prevDexKey = next.dex.join(",");
+    const prevBgLen = next.bgOwned.length;
+    next.dex = dexWithStagesUpTo(next.dex, highestUnlockedStageKey(next));
+    grantDexBgRewards(next);
+    const repairedDex = next.dex.join(",") !== prevDexKey || next.bgOwned.length !== prevBgLen;
+    /* 迁移或修复后的数据立即落盘，避免旧存档每次启动都重复处理 */
+    if ((prevVersion > 0 && prevVersion < DEFAULT_STATE.v) || repairedDex) {
       try { localStorage.setItem(STORE_KEY, JSON.stringify(next)); } catch (e2) { /* 忽略写入失败 */ }
     }
     return next;
@@ -8830,10 +9699,27 @@ function renderRewardsSettingsTab() {
 function openSettings(opts) {
   if (opts && opts.tab) settingsTab = opts.tab;
   const keepScroll = Boolean(opts && opts.keepScroll);
-  const prevSheet = keepScroll ? $(".settings-sheet") : null;
-  const prevScrollTop = prevSheet ? prevSheet.scrollTop : 0;
-
   if (settingsTab === "rewards") ensureRewardDraft();
+
+  const subText = settingsTab === "rewards" ? "自定义转盘奖品与中奖比重，总和需为 100%" : "管理宝宝档案、声音朗读与应用数据";
+  const bodyHtml = settingsTab === "rewards" ? renderRewardsSettingsTab() : renderGeneralSettingsTab();
+  const currentSheet = $(".settings-sheet");
+
+  /* 设置页内刷新只更新内容，保留原抽屉，避免重复触发 sheetUp 入场动画 */
+  if (currentSheet) {
+    const scrollTop = keepScroll ? currentSheet.scrollTop : 0;
+    const sub = currentSheet.querySelector(".sheet-sub");
+    if (sub) sub.textContent = subText;
+    currentSheet.querySelectorAll(".set-seg-btn").forEach((btn) => {
+      const active = btn.dataset.tab === settingsTab;
+      btn.classList.toggle("on", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    const body = currentSheet.querySelector(".set-body");
+    if (body) body.innerHTML = bodyHtml;
+    currentSheet.scrollTop = scrollTop;
+    return;
+  }
 
   openOverlay(`<div class="overlay">
     <div class="sheet settings-sheet">
@@ -8841,7 +9727,7 @@ function openSettings(opts) {
       <div class="set-head">
         <div>
           <h2>家长设置</h2>
-          <div class="sheet-sub">${settingsTab === "rewards" ? "自定义转盘奖品与中奖比重，总和需为 100%" : "管理宝宝档案、声音朗读与应用数据"}</div>
+          <div class="sheet-sub">${subText}</div>
         </div>
         <button type="button" class="set-close" data-action="close-overlay" aria-label="关闭设置">${I.close(16)}</button>
       </div>
@@ -8849,16 +9735,9 @@ function openSettings(opts) {
         <button type="button" class="set-seg-btn${settingsTab === "general" ? " on" : ""}" data-action="settings-tab" data-tab="general" role="tab" aria-selected="${settingsTab === "general"}">常规设置</button>
         <button type="button" class="set-seg-btn${settingsTab === "rewards" ? " on" : ""}" data-action="settings-tab" data-tab="rewards" role="tab" aria-selected="${settingsTab === "rewards"}">转盘奖励</button>
       </div>
-      <div class="set-body">
-        ${settingsTab === "rewards" ? renderRewardsSettingsTab() : renderGeneralSettingsTab()}
-      </div>
+      <div class="set-body">${bodyHtml}</div>
     </div>
   </div>`);
-
-  if (keepScroll && prevScrollTop > 0) {
-    const nextSheet = $(".settings-sheet");
-    if (nextSheet) nextSheet.scrollTop = prevScrollTop;
-  }
 }
 
 /* 家长设置 · 转盘奖励草稿操作 */
@@ -9196,7 +10075,7 @@ const ACTIONS = {
   "filter-word"(el) { wordsLetter = el.dataset.letter || "all"; sfx("tap"); renderAndResetScroll(); },
   theme(el) { state.theme = el.dataset.theme; save(); sfx("tap"); render(); },
   "enlighten-toggle"() {
-    /* 启蒙模式：2 选项，屏蔽情景对话 */
+    /* 启蒙模式：2 选项 + 轻对话 */
     state.enlighten = !state.enlighten;
     save();
     sfx("tap");
@@ -10391,7 +11270,6 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
 
       <div class="rs2-dino-stage">
         <div class="rs2-halo" aria-hidden="true"></div>
-        <div class="rs2-orbit" aria-hidden="true"></div>
         <div class="rs2-speech" aria-hidden="true">${meta.speech}</div>
         <button type="button" class="rs2-dino" data-action="cheer-result-dino" aria-label="点小恐龙一起欢呼">
           ${dino(state.stage)}
@@ -10555,7 +11433,6 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
 
       <div class="rs2-dino-stage">
         <div class="rs2-halo" aria-hidden="true"></div>
-        <div class="rs2-orbit" aria-hidden="true"></div>
         <div class="rs2-speech" aria-hidden="true">${meta.speech}</div>
         <button type="button" class="rs2-dino" data-action="cheer-result-dino" aria-label="点小恐龙一起欢呼">
           ${dino(state.stage)}
@@ -10717,21 +11594,15 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
       go("home", { replace: true });
       return;
     }
-    const wasInDex = state.dex.includes(to.key);
-    const newDex = [...new Set([...state.dex, to.key])];
+    const prevCount = state.dex.length;
+    const newDex = dexWithStagesUpTo(state.dex, to.key);
+    const addedCount = Math.max(0, newDex.length - prevCount);
     state.stage = to.key;
     state.dex = newDex;
-    let dexReward = null;
-    if (state.dex.length >= 4 && !state.bgOwned.includes("sunset")) {
-      state.bgOwned.push("sunset");
-      dexReward = "静谧湖畔";
-    }
-    if (state.dex.length >= 6 && !state.bgOwned.includes("night")) {
-      state.bgOwned.push("night");
-      dexReward = "珊瑚海湾";
-    }
+    const rewards = grantDexBgRewards(state);
+    const dexReward = rewards.length ? rewards.join("、") : null;
     save();
-    evolutionInfo = { from, to, isNew: !wasInDex, dexReward };
+    evolutionInfo = { from, to, isNew: addedCount > 0, addedCount, dexReward };
     sfx("evolve");
     go("evolution");
   }
@@ -10780,7 +11651,7 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
               <span>✨ 新形态 · ${info.to.name}</span>
             </div>
             <div class="ev2-pill sage">
-              <span>${info.isNew ? "+1 图鉴收录" : "图鉴已收录"}</span>
+              <span>${info.isNew ? `+${info.addedCount || 1} 图鉴收录` : "图鉴已收录"}</span>
             </div>
             ${info.dexReward ? `<div class="ev2-pill gold"><span>🎁 解锁「${info.dexReward}」</span></div>` : ""}
           </div>
@@ -11137,11 +12008,11 @@ function beginSettlement(q, ok, el, commit) {
   }
   run();
 }
-/* 看图 / 动作 / 喂食点选 / 情景对话文字与整句模式：先点选朗读，再点「选好了」确认，防幼儿乱点 */
+/* 看图认词 / 喂食点选 / 情景对话文字与整句模式：先点选朗读，再点「选好了」确认，防幼儿乱点 */
 function needsConfirmSelect(q) {
   if (!q) return false;
-  if (q.type === "pic" || q.type === "color" || q.type === "action" || q.type === "feed_animal") return true;
-  if (q.type === "dialog") return !(q.dialog && q.dialog.mode === "image");
+  if (q.type === "pic" || q.type === "feed_animal") return true;
+  if (q.type === "dialog") return !(q.dialog && (q.dialog.mode === "image" || q.dialog.mode === "yesno"));
   return false;
 }
 
@@ -11485,7 +12356,7 @@ function pokeDinoInteraction(btn) {
     dinoGreetIdx = next;
   }
   const bubble = $(".bc-bubble");
-  if (bubble) bubble.textContent = DINO_GREETINGS[dinoGreetIdx];
+  if (bubble) bubble.textContent = DINO_GREETINGS[dinoGreetIdx].replaceAll("{name}", dinoName());
   if (btn) {
     btn.classList.remove("is-poked");
     void btn.offsetWidth;
@@ -13185,13 +14056,10 @@ function confirmBuyUltra() {
   if (starBalance() < ULTRA_PRICE) { toast("星星不够啦"); return; }
   state.stars = starBalance() - ULTRA_PRICE;
   state.ultraOwned = [...new Set([...(state.ultraOwned || []), n])];
-  let gift = "";
-  /* 兑换任意究极体同样计入图鉴收录，补齐珊瑚海湾奖励 */
-  if (!state.dex.includes("ultra")) state.dex = [...state.dex, "ultra"];
-  if (state.dex.length >= 6 && !state.bgOwned.includes("night")) {
-    state.bgOwned.push("night");
-    gift = "，解锁「珊瑚海湾」背景";
-  }
+  /* 兑换任意究极体同时补齐所有前置图鉴收录，并补发对应的背景奖励 */
+  state.dex = dexWithStagesUpTo(state.dex, "ultra");
+  const rewards = grantDexBgRewards(state);
+  const gift = rewards.length ? `，解锁「${rewards.join("」「")}」背景` : "";
   state.stage = "ultra";
   state.ultraSkin = n;
   setUltraSkin(n);
