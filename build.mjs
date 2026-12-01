@@ -179,7 +179,10 @@ function validateActionAssets() {
   for (const file of fs.readdirSync(themeDir).filter((f) => f.endsWith(".js"))) {
     const id = file.replace(/\.js$/, "");
     const text = fs.readFileSync(path.join(themeDir, file), "utf8");
-    const verbs = new Set(Array.from(text.matchAll(/\{\s*word:\s*"([a-z]+)",\s*actor:/g), (m) => m[1]));
+    const verbs = new Set([
+      ...Array.from(text.matchAll(/\{\s*word:\s*"([a-z ]+)",\s*actor:/g), (m) => m[1].replace(/ /g, "-")),
+      ...Array.from(text.matchAll(new RegExp(`images/words/action/${id}-([a-z0-9-]+)\\.webp`, "g")), (m) => m[1]),
+    ]);
     const assets = images[id] || new Set();
     for (const word of verbs) if (!assets.has(word)) problems.push(`${id}: 词表有动作 "${word}"，但缺少 images/words/action/${id}-${word}.webp`);
     for (const word of assets) if (!verbs.has(word)) problems.push(`${id}: 图片 ${id}-${word}.webp 没有对应动作词条`);

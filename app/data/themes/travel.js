@@ -83,7 +83,13 @@ const TRAVEL_SCENE_CLUES = {
   suitcase: { ask: "Where do we pack our clothes before a trip?", reply: "In a ___.", answer: "In a suitcase.", zh: "出发前把衣服装进行李箱。" },
 };
 
-/* 交通安全与出行常识词表（暂用 emoji 兜底展示，后续可逐步补插画） */
+/* 交通安全与出行常识词表（已有插画的词直连 webp，其余暂用 emoji 兜底） */
+const TRAVEL_SAFETY_IMGS = {
+  "traffic light": "images/words/transport/traffic-light.webp",
+  "zebra crossing": "images/words/transport/zebra-crossing.webp",
+  seatbelt: "images/words/transport/seatbelt.webp",
+  helmet: "images/words/transport/helmet.webp",
+};
 const TRAVEL_SAFETY_WORDS = [
   ["traffic light", "红绿灯", "/ˈtræfɪk laɪt/", "Red means stop, green means go.", "🚦"],
   ["zebra crossing", "斑马线", "/ˈziːbrə ˈkrɒsɪŋ/", "Walk on the zebra crossing.", "🦓"],
@@ -99,19 +105,19 @@ const TRAVEL_SAFETY_WORDS = [
   emoji,
   category: "noun",
   assetKey: word,
-  img: "",
+  img: TRAVEL_SAFETY_IMGS[word] || "",
   picHint: "猜猜这个出行常识词",
 }));
 
 const TRAVEL_SAFETY_ACTIONS = [
-  { word: "stop", zh: "停下", phon: "/stɒp/", example: "Stop at the red light.", emoji: "🛑" },
-  { word: "wait", zh: "等待", phon: "/weɪt/", example: "Wait in line at the bus stop.", emoji: "⏳" },
-  { word: "cross", zh: "过马路", phon: "/krɒs/", example: "Look left and right before you cross.", emoji: "🚶" },
+  { word: "stop", actor: "🦖", motion: "stand", zh: "停下", phon: "/stɒp/", example: "Stop at the red light.", emoji: "🛑" },
+  { word: "wait", actor: "🦖", motion: "sit", zh: "等待", phon: "/weɪt/", example: "Wait in line at the bus stop.", emoji: "⏳" },
+  { word: "cross", actor: "🦖", motion: "walk", zh: "过马路", phon: "/krɒs/", example: "Look left and right before you cross.", emoji: "🚶" },
 ].map((w) => ({
   ...w,
   category: "verb",
   assetKey: `travel-${w.word}`,
-  img: "",
+  img: `images/words/action/travel-${w.word}.webp`,
 }));
 
 /* 交通安全与出行常识情景对话（支持启蒙 2 选 1 图卡 + 普通 3 选 1 整句） */

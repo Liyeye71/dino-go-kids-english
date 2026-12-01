@@ -124,6 +124,9 @@ const SCHOOL_SCENE_CLUES = {
 };
 
 /* 校园礼仪与生活好习惯词表（暂用 emoji 兜底展示，后续可逐步补插画） */
+const SCHOOL_HABIT_WORD_IMGS = {
+  soap: "images/words/tool/soap.webp",
+};
 const SCHOOL_HABIT_WORDS = [
   ["soap", "肥皂", "/səʊp/", "Wash hands with soap.", "🧼"],
   ["towel", "毛巾", "/ˈtaʊəl/", "Dry your hands with a towel.", "🧣"],
@@ -137,22 +140,28 @@ const SCHOOL_HABIT_WORDS = [
   emoji,
   category: "noun",
   assetKey: word,
-  img: "",
+  img: SCHOOL_HABIT_WORD_IMGS[word] || "",
   picHint: "猜猜这个生活好习惯物品",
 }));
 
+const SCHOOL_HABIT_ACTION_IMGS = {
+  "raise hand": "images/words/action/school-raise-hand.webp",
+  "line up": "images/words/action/school-line-up.webp",
+  "wash hands": "images/words/action/school-wash-hands.webp",
+  "take a nap": "images/words/action/school-take-a-nap.webp",
+};
 const SCHOOL_HABIT_ACTIONS = [
-  { word: "raise hand", zh: "举手", phon: "/reɪz hænd/", example: "Raise your hand to answer.", emoji: "✋" },
-  { word: "line up", zh: "排队", phon: "/laɪn ʌp/", example: "Line up one by one.", emoji: "👫" },
-  { word: "wash hands", zh: "洗手", phon: "/wɒʃ hændz/", example: "Wash your hands before lunch.", emoji: "🫧" },
-  { word: "take a nap", zh: "睡午觉", phon: "/teɪk ə næp/", example: "Take a nap after lunch.", emoji: "😴" },
-  { word: "wash dishes", zh: "洗碗", phon: "/wɒʃ ˈdɪʃɪz/", example: "Wash the dishes after eating.", emoji: "🍽️" },
-  { word: "tidy up", zh: "收拾整理", phon: "/ˈtaɪdi ʌp/", example: "Tidy up your desk after class.", emoji: "🧹" },
+  { word: "raise hand", zh: "举手", phon: "/reɪz hænd/", example: "Raise your hand to answer.", emoji: "✋", motion: "stand" },
+  { word: "line up", zh: "排队", phon: "/laɪn ʌp/", example: "Line up one by one.", emoji: "👫", motion: "walk" },
+  { word: "wash hands", zh: "洗手", phon: "/wɒʃ hændz/", example: "Wash your hands before lunch.", emoji: "🫧", motion: "dance" },
+  { word: "take a nap", zh: "睡午觉", phon: "/teɪk ə næp/", example: "Take a nap after lunch.", emoji: "😴", motion: "sleep" },
+  { word: "wash dishes", zh: "洗碗", phon: "/wɒʃ ˈdɪʃɪz/", example: "Wash the dishes after eating.", emoji: "🍽️", motion: "sit" },
+  { word: "tidy up", zh: "收拾整理", phon: "/ˈtaɪdi ʌp/", example: "Tidy up your desk after class.", emoji: "🧹", motion: "dance" },
 ].map((w) => ({
   ...w,
   category: "verb",
   assetKey: `school-${w.word.replace(/ /g, "-")}`,
-  img: "",
+  img: SCHOOL_HABIT_ACTION_IMGS[w.word] || "",
 }));
 
 /* 课堂礼仪与生活好习惯情景对话（支持启蒙 2 选 1 图卡 + 普通 3 选 1 整句） */
@@ -275,7 +284,7 @@ const SCHOOL_LIB_FOOD = buildLibraryWords(
 const SCHOOL_LIB_ACTIONS = buildLibraryWords(
   ["learn", "listen", "think", "paint", "fold", "show", "clean", "sweep", "wash", "share", "help", "thank"],
   { category: "verb" }
-);
+).map((w) => (w.word === "clean" ? { ...w, zh: "打扫" } : w));
 
 const SCHOOL_ALL_WORDS = [
   ...SCHOOL_WORDS,

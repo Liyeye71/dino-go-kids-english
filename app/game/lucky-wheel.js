@@ -447,7 +447,10 @@
         if (ptrEl) {
           if (typeof ptrEl.animate === "function") {
             ptrEl.animate(
-              [{ transform: "rotate(-16deg)" }, { transform: "rotate(0deg)" }],
+              [
+                { transform: "translateX(-50%) rotate(-16deg)" },
+                { transform: "translateX(-50%) rotate(0deg)" },
+              ],
               { duration: 120, easing: "ease-out" }
             );
           } else {
