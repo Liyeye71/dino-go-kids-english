@@ -41,9 +41,9 @@ function mapIslandsData(unit) {
       id: sceneId || t.id,
       themeId: t.id,
       name,
-      sign: `${emoji} ${name} · ${count} 词`,
+      sign: playable ? `${emoji} ${name} · ${count} 词` : `${emoji} ${name} · 🔒 锁定中`,
       emoji,
-      mist: playable ? "探索中" : "建造中",
+      mist: playable ? "探索中" : "🔒 锁定中",
       live: playable,
       playable,
       cover: t.cover || `./images/background/theme-${t.id}.webp`,
@@ -151,9 +151,13 @@ function screenMap() {
       <div class="im-main-island theme-${cur.id}${slideCls}">
         <div class="im-main-sign">${cur.sign}</div>
         <div class="im-main-body">
-          <button type="button" class="im-main-cover" data-action="${cur.action}" data-theme="${cur.themeId}" data-scene="${cur.scene}" data-name="${cur.name}" aria-label="进入 ${cur.name}">
+          ${cur.playable
+            ? `<button type="button" class="im-main-cover" data-action="${cur.action}" data-theme="${cur.themeId}" data-scene="${cur.scene}" data-name="${cur.name}" aria-label="进入 ${cur.name}">
             ${coverInner}
-          </button>
+          </button>`
+            : `<button type="button" class="im-main-cover is-locked" disabled aria-label="${cur.name}（锁定中）">
+            ${coverInner}
+          </button>`}
         </div>
         <div class="im-dots" role="tablist" aria-label="切换浮空岛主题">
           ${islands.map((it, i) => `<button type="button" class="im-dot${i === curIdx ? " on" : ""}" data-action="island-jump" data-idx="${i}" aria-label="切换到 ${it.name}"></button>`).join("")}

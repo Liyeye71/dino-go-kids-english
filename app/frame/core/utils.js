@@ -83,6 +83,15 @@ function ultraSkinOwned(id) {
   return (state.ultraOwned || []).includes(n);
 }
 function ultraExchangeOpen() { return state.growth >= ULTRA_MIN; }
+/* 当前展示的恐龙形态：允许在已解锁的任意图鉴（含低级形态）间自由切换，不影响真实成长阶段 state.stage */
+function displayStage() {
+  if (typeof state === "undefined" || !state) return "egg";
+  const look = state.dinoLook;
+  if (look && Array.isArray(state.dex) && state.dex.includes(look)) {
+    if (look !== "ultra" || ultraBaseOwned()) return look;
+  }
+  return state.stage || "egg";
+}
 function ultraFormMeta(id) {
   const n = Number(id);
   if (n <= 4) return ULTRA_SKINS[n - 1] || ULTRA_SKINS[0];

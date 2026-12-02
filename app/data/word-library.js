@@ -574,6 +574,21 @@ window.DINO_WORD_LIBRARY = {
   "helmet": { word: "helmet", zh: "头盔", phon: "/ˈhelmɪt/", example: "Wear a helmet on your bike.", category: "noun", type: "transport", attrs: ["basic"], emoji: "⛑️" },
   "bus stop": { word: "bus stop", zh: "公交站", phon: "/bʌs stɒp/", example: "We wait at the bus stop.", category: "noun", type: "transport", attrs: ["basic"], emoji: "🚏" },
   "ticket": { word: "ticket", zh: "车票", phon: "/ˈtɪkɪt/", example: "Show your ticket at the gate.", category: "noun", type: "travel", attrs: ["basic"], emoji: "🎫" },
+  /* —— 温馨小家（Home）主题扩展名词 —— */
+  "pillow": { word: "pillow", zh: "枕头", phon: "/ˈpɪləʊ/", example: "The pillow is soft.", category: "noun", type: "home", attrs: ["basic"], emoji: "🛏️" },
+  "blanket": { word: "blanket", zh: "毯子", phon: "/ˈblæŋkɪt/", example: "This blanket is warm.", category: "noun", type: "home", attrs: ["basic"], emoji: "🧶" },
+  "bowl": { word: "bowl", zh: "碗", phon: "/bəʊl/", example: "A bowl of hot soup.", category: "noun", type: "home", attrs: ["basic"], emoji: "🥣" },
+  "mug": { word: "mug", zh: "马克杯", phon: "/mʌɡ/", example: "I drink milk from a mug.", category: "noun", type: "home", attrs: ["basic"], emoji: "☕" },
+  "frying pan": { word: "frying pan", zh: "平底锅", phon: "/ˈfraɪɪŋ pæn/", example: "Mom cooks eggs in a frying pan.", category: "noun", type: "home", attrs: ["basic"], emoji: "🍳" },
+  "kettle": { word: "kettle", zh: "烧水壶", phon: "/ˈketl/", example: "The kettle boils water.", category: "noun", type: "home", attrs: ["basic"], emoji: "🫖" },
+  "ladle": { word: "ladle", zh: "汤勺", phon: "/ˈleɪdl/", example: "Use a ladle for the soup.", category: "noun", type: "home", attrs: ["basic"], emoji: "🥄" },
+  "toaster": { word: "toaster", zh: "烤面包机", phon: "/ˈtəʊstə(r)/", example: "Bread pops out of the toaster.", category: "noun", type: "home", attrs: ["basic"], emoji: "🍞" },
+  "sink": { word: "sink", zh: "洗手池", phon: "/sɪŋk/", example: "Wash your hands at the sink.", category: "noun", type: "home", attrs: ["basic"], emoji: "🚰" },
+  "microwave": { word: "microwave", zh: "微波炉", phon: "/ˈmaɪkrəweɪv/", example: "Warm the milk in the microwave.", category: "noun", type: "home", attrs: ["basic"], emoji: "📦" },
+  "washing machine": { word: "washing machine", zh: "洗衣机", phon: "/ˈwɒʃɪŋ məˈʃiːn/", example: "Put dirty clothes in the washing machine.", category: "noun", type: "home", attrs: ["basic"], emoji: "🧺" },
+  "vacuum": { word: "vacuum", zh: "吸尘器", phon: "/ˈvækjuəm/", example: "Clean the floor with a vacuum.", category: "noun", type: "home", attrs: ["basic"], emoji: "🧹" },
+  "laundry basket": { word: "laundry basket", zh: "洗衣篮", phon: "/ˈlɔːndri ˈbɑːskɪt/", example: "Put your socks in the laundry basket.", category: "noun", type: "home", attrs: ["basic"], emoji: "🧺" },
+  "trash can": { word: "trash can", zh: "垃圾桶", phon: "/træʃ kæn/", example: "Throw the paper in the trash can.", category: "noun", type: "home", attrs: ["basic"], emoji: "🗑️" },
 };
 /* 水果素材：为水果词条补充插画路径（渲染层缺图时仍回退 emoji） */
 const FRUIT_IMAGES = {

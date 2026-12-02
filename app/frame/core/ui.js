@@ -67,7 +67,7 @@ function rewardDraftSum() {
 
 function renderGeneralSettingsTab() {
   const standalone = isStandaloneMode();
-  const ava = typeof avatarArtSrc === "function" ? avatarArtSrc() : dinoArtSrc(state.stage, state.ultraSkin);
+  const ava = typeof avatarArtSrc === "function" ? avatarArtSrc() : dinoArtSrc(displayStage(), state.ultraSkin);
   return `
     <div class="set-sec-title">宝宝与伙伴</div>
     <div class="set-card set-profile-card">

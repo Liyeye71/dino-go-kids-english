@@ -276,7 +276,7 @@
         <div class="rs2-halo" aria-hidden="true"></div>
         <div class="rs2-speech" aria-hidden="true">${meta.speech}</div>
         <button type="button" class="rs2-dino" data-action="cheer-result-dino" aria-label="点小恐龙一起欢呼">
-          ${dino(state.stage)}
+          ${dino(displayStage())}
         </button>
       </div>
     </header>
@@ -438,7 +438,7 @@
         <div class="rs2-halo" aria-hidden="true"></div>
         <div class="rs2-speech" aria-hidden="true">${meta.speech}</div>
         <button type="button" class="rs2-dino" data-action="cheer-result-dino" aria-label="点小恐龙一起欢呼">
-          ${dino(state.stage)}
+          ${dino(displayStage())}
         </button>
       </div>
     </header>
@@ -617,6 +617,7 @@
     const newDex = dexWithStagesUpTo(state.dex, to.key);
     const addedCount = Math.max(0, newDex.length - prevCount);
     state.stage = to.key;
+    state.dinoLook = to.key;
     state.dex = newDex;
     const rewards = grantDexBgRewards(state);
     const dexReward = rewards.length ? rewards.join("、") : null;

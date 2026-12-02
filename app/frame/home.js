@@ -12,7 +12,7 @@ let voiceTimer = null;
 
 /* 头像图标：直接用恐龙大图 + CSS 裁切头部，与 hero 完全一致 */
 function avatarArtSrc() {
-  return dinoArtSrc(state.stage, state.ultraSkin);
+  return dinoArtSrc(displayStage(), state.ultraSkin);
 }
 
 function resetVoice() {
@@ -272,7 +272,7 @@ function speakHomeSoft(text) {
 }
 
 function maybeSpawnHomeSnack(stage) {
-  if (!stage || !stage.isConnected || state.stage === "egg") return;
+  if (!stage || !stage.isConnected || displayStage() === "egg") return;
   if (stage.querySelector(".bc-dino-snack")) return;
   const snack = DINO_HOME_SNACKS[Math.floor(Math.random() * DINO_HOME_SNACKS.length)];
   const side = Math.random() < 0.5 ? "left" : "right";
@@ -433,20 +433,11 @@ function pokeDinoInteraction(btn) {
 }
 
 /* 首页 CTA 按钮专用品牌 Logo（仅此一处使用，不再抽公共组件） */
-const HOME_LOGO_SVG = `<svg class="bc-play-logo" width="720" height="136" viewBox="0 0 720 136" preserveAspectRatio="xMidYMid meet" role="img" aria-label="DinoGo 恐龙英语">
+const HOME_LOGO_SVG = `<svg class="bc-play-logo" width="724" height="132" viewBox="0 0 724 132" preserveAspectRatio="xMidYMid meet" role="img" aria-label="DinoGo 恐龙英语">
   <defs>
     <filter id="dinogo-sticker-shadow" x="-10%" y="-15%" width="120%" height="140%">
-      <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#9A7242" flood-opacity="0.22"/>
+      <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#1A4D2E" flood-opacity="0.28"/>
     </filter>
-    <!-- 小恐龙外轮廓（破壳版） -->
-    <g id="dinogo-dino-shape" transform="translate(268.8 -3.6) scale(1.2556)">
-      <path d="M78 24 Q88 18 87 30 Z"/>
-      <path d="M86 38 Q97 35 93 47 Z"/>
-      <path d="M36 62 C30 44 38 22 59 20 C79 18 90 36 86 62 Z"/>
-      <path d="M24 62 L37 72 L49 58 L61 71 L74 58 L86 70 L96 62 C97 89 82 108 60 108 C38 108 23 89 24 62 Z"/>
-      <ellipse cx="42" cy="64" rx="7" ry="4.5"/>
-      <ellipse cx="78" cy="64" rx="7" ry="4.5"/>
-    </g>
     <!-- 逐字歪头排版：DinoGo -->
     <g id="dinogo-text-en" text-anchor="middle" font-weight="400"
        font-family="'ZCOOL KuaiLe', ui-rounded, 'SF Pro Rounded', sans-serif">
@@ -460,39 +451,27 @@ const HOME_LOGO_SVG = `<svg class="bc-play-logo" width="720" height="136" viewBo
     <!-- 逐字歪头排版：恐龙英语 -->
     <g id="dinogo-text-zh" text-anchor="middle" font-weight="400"
        font-family="'ZCOOL KuaiLe', 'Hiragino Maru Gothic ProN', 'Yuanti SC', 'YouYuan', sans-serif">
-      <text x="358" y="89" font-size="64" transform="rotate(-6 358 89)">恐</text>
-      <text x="424" y="82" font-size="64" transform="rotate(5 424 82)">龙</text>
-      <text x="490" y="90" font-size="64" transform="rotate(-5 490 90)">英</text>
-      <text x="556" y="83" font-size="64" transform="rotate(6 556 83)">语</text>
+      <text x="354" y="89" font-size="64" transform="rotate(-6 354 89)">恐</text>
+      <text x="418" y="82" font-size="64" transform="rotate(5 418 82)">龙</text>
+      <text x="482" y="90" font-size="64" transform="rotate(-5 482 90)">英</text>
+      <text x="546" y="83" font-size="64" transform="rotate(6 546 83)">语</text>
     </g>
   </defs>
 
-  <!-- 第 1 层：蛋壳白色模切贴纸外描边（文字不再加白边，直接以棕描边贴底） -->
-  <g filter="url(#dinogo-sticker-shadow)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round" stroke-linecap="round">
-    <use href="#dinogo-dino-shape" transform="translate(375 4) scale(0.84)"/>
+  <!-- 第 1 层：右侧方案 4 翡翠金冠恐龙徽章 -->
+  <g filter="url(#dinogo-sticker-shadow)" transform="translate(604 8) scale(0.222)">
+    <circle cx="256" cy="264" r="204" fill="#FFFDF5" stroke="#FFD43B" stroke-width="20"/>
+    <path d="M196 138 L212 86 L246 116 L256 76 L266 116 L300 86 L316 138 Z" fill="#FFD43B" stroke="#7A4910" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M148 394 L148 228 C148 164 198 134 268 134 C334 134 374 172 374 228 C374 276 342 308 292 308 L244 308 L244 394 Z" fill="#2EB86A" stroke="#145C3E" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M144 176 L112 162 L134 206 Z M144 232 L110 226 L136 264 Z M144 288 L112 290 L138 320 Z" fill="#FFB81C" stroke="#145C3E" stroke-width="11" stroke-linejoin="round"/>
+    <circle cx="256" cy="204" r="30" fill="#FFFFFF"/>
+    <circle cx="264" cy="204" r="16" fill="#1F2937"/>
+    <circle cx="259" cy="198" r="5.5" fill="#FFFFFF"/>
+    <path d="M294 252 Q322 268 344 246" fill="none" stroke="#145C3E" stroke-width="13" stroke-linecap="round"/>
+    <path d="M388 124 L396 142 L414 150 L396 158 L388 176 L380 158 L362 150 L380 142 Z" fill="#FFD43B"/>
   </g>
 
-  <!-- 第 2 层：右侧卡通小绿恐龙 -->
-  <g transform="translate(375 4) scale(0.84)">
-    <g transform="translate(268.8 -3.6) scale(1.2556)" stroke="#6A401D" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M78 24 Q88 18 87 30 Z" fill="#F8C284"/>
-      <path d="M86 38 Q97 35 93 47 Z" fill="#F8C284"/>
-      <path d="M36 62 C30 44 38 22 59 20 C79 18 90 36 86 62 Z" fill="#B2DC8E"/>
-      <circle cx="49" cy="43" r="3.2" fill="#5D3718" stroke="none"/>
-      <circle cx="71" cy="43" r="3.2" fill="#5D3718" stroke="none"/>
-      <path d="M55 50 Q60 55 65 50" fill="none" stroke="#5D3718" stroke-width="2.8"/>
-      <ellipse cx="41" cy="49" rx="4.5" ry="2.8" fill="#F4A595" stroke="none" opacity=".85"/>
-      <ellipse cx="79" cy="49" rx="4.5" ry="2.8" fill="#F4A595" stroke="none" opacity=".85"/>
-      <path d="M24 62 L37 72 L49 58 L61 71 L74 58 L86 70 L96 62 C97 89 82 108 60 108 C38 108 23 89 24 62 Z" fill="#FFF7DF"/>
-      <circle cx="42" cy="86" r="5.5" fill="#F7C77E" stroke="none" opacity=".75"/>
-      <circle cx="77" cy="83" r="6" fill="#C7E49E" stroke="none" opacity=".8"/>
-      <circle cx="60" cy="96" r="4" fill="#F4B09B" stroke="none" opacity=".75"/>
-      <ellipse cx="42" cy="64" rx="7" ry="4.5" fill="#B2DC8E"/>
-      <ellipse cx="78" cy="64" rx="7" ry="4.5" fill="#B2DC8E"/>
-    </g>
-  </g>
-
-  <!-- 第 3 层：立体底厚（中英统一深棕，保证白字更干净） -->
+  <!-- 第 2 层：立体底厚（中英统一深棕，保证白字更干净） -->
   <g transform="translate(0 5)" fill="#6E3F1C" stroke="#6E3F1C" stroke-width="11" stroke-linejoin="round" paint-order="stroke fill">
     <use href="#dinogo-text-en"/>
   </g>
@@ -500,19 +479,19 @@ const HOME_LOGO_SVG = `<svg class="bc-play-logo" width="720" height="136" viewBo
     <use href="#dinogo-text-zh"/>
   </g>
 
-  <!-- 第 4 层：白色主字 + 描边（绿色按钮上的反色版本） -->
+  <!-- 第 3 层：白色主字 + 描边（绿色按钮上的反色版本） -->
   <use href="#dinogo-text-en" fill="#FFFFFF" stroke="#764422" stroke-width="10" stroke-linejoin="round" paint-order="stroke fill"/>
   <use href="#dinogo-text-zh" fill="#FFFFFF" stroke="#764422" stroke-width="10" stroke-linejoin="round" paint-order="stroke fill"/>
 
-  <!-- 第 5 层：糖果高光点与童趣小星星 -->
+  <!-- 第 4 层：糖果高光点与童趣小星星 -->
   <g fill="#FFFFFF" opacity="0.82">
     <ellipse cx="44" cy="48" rx="6" ry="3" transform="rotate(-24 44 48)"/>
     <ellipse cx="222" cy="48" rx="7" ry="3" transform="rotate(-22 222 48)"/>
-    <ellipse cx="344" cy="46" rx="6" ry="3" transform="rotate(-20 344 46)"/>
-    <ellipse cx="478" cy="46" rx="6" ry="3" transform="rotate(-18 478 46)"/>
+    <ellipse cx="340" cy="46" rx="6" ry="3" transform="rotate(-20 340 46)"/>
+    <ellipse cx="470" cy="46" rx="6" ry="3" transform="rotate(-18 470 46)"/>
   </g>
   <path d="M18 38 L21 45 L28 47 L21 50 L18 57 L15 50 L8 47 L15 45 Z" fill="#FFD36E" stroke="#764422" stroke-width="2" stroke-linejoin="round"/>
-  <circle cx="315" cy="34" r="4" fill="#A7D979" stroke="#764422" stroke-width="2"/>
+  <circle cx="313" cy="34" r="4" fill="#A7D979" stroke="#764422" stroke-width="2"/>
 </svg>`;
 
 /* 首页静态装饰 SVG（模块级常量，避免每次渲染重复拼接） */
@@ -555,7 +534,8 @@ function screenHome() {
   const doneCount = tasks.filter((t) => t.done).length;
   const hasReward = doneCount < 3 || Number(state.spins) > 0;
   const word = reviewWord || (reviewWord = randomWord());
-  const dinoCls = state.stage === "ultra" ? "ultra" : "";
+  const curLook = displayStage();
+  const dinoCls = curLook === "ultra" ? "ultra" : "";
   const evoReady = pending || (atMax && ultraOpen);
   const evoAction = isUltra || (atMax && ultraOpen) ? "open-ultra-dex" : pending ? "evolve" : "growth-info";
   const evoSub = isUltra ? "究极体已解锁" : evoReady ? "可进化 · 点我!" : `成长 ${Math.round(barPct * 100)}% · 连续${streak}天`;
@@ -611,7 +591,7 @@ function screenHome() {
         <div class="bc-bubble">${esc(DINO_GREETINGS[dinoGreetIdx].replaceAll("{name}", dinoName()).replaceAll("{child}", childName()))}</div>
         <div class="bc-dino-pad"></div>
         <div class="bc-dino-shadow"></div>
-        <button class="bc-dino-btn ${dinoCls}" data-action="poke-dino" aria-label="和小恐龙${esc(dinoName())}互动">${dino(state.stage)}</button>
+        <button class="bc-dino-btn ${dinoCls}" data-action="poke-dino" aria-label="和小恐龙${esc(dinoName())}互动">${dino(curLook)}</button>
       </div>
       <button class="bc-prop bc-prop-nest ${hasReward ? "has-reward" : ""}" data-action="nest-open" aria-label="恐龙蛋巢奖励与今日任务">
         ${nestSvg}
@@ -635,7 +615,7 @@ function screenHome() {
 
     <div class="bc-cta-bar">
       <button class="bc-play-btn" data-action="tab" data-screen="map" aria-label="进入恐龙乐园闯关">
-        <span>▶</span>${HOME_LOGO_SVG}
+        ${HOME_LOGO_SVG}
       </button>
     </div>
   </section>`;

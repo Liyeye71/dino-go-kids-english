@@ -71,7 +71,7 @@ const THEME_BY_ID = new Map(WORD_SETS.map((set) => [set.id, set]));
    闯关页顶层按单元组织：basic 已开放，advance 锁定待后续迭代
    themes 为单元内主题地图的展示顺序（唯一来源），后续给 advance 加地图时在此追加 id */
 const UNITS = [
-  { id: "basic", name: "基础乐园", en: "Basic", emoji: "🌱", locked: false, themes: ["animal", "travel", "school"] },
+  { id: "basic", name: "基础乐园", en: "Basic", emoji: "🌱", locked: false, themes: ["animal", "travel", "school", "home"] },
   { id: "advance", name: "进阶岛", en: "Advance", emoji: "🏝️", locked: true, themes: [] },
 ];
 const UNIT_BY_ID = new Map(UNITS.map((u) => [u.id, u]));

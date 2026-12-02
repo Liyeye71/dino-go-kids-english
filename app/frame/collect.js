@@ -8,7 +8,8 @@ let pendingBuy = null;
 
 /* ------------------------------------------------ collect */
 function screenCollect() {
-  const dinoCls = state.stage === "ultra" ? "ultra" : "";
+  const curLook = displayStage();
+  const dinoCls = curLook === "ultra" ? "ultra" : "";
   const stars = starBalance();
   const purchasableBgCount = BACKGROUNDS.filter((bg) => bg.price > 0 && stars >= bg.price && !state.bgOwned.includes(bg.id) && state.bg !== bg.id).length;
   const tabs = `<div class="collect-tabs">
@@ -41,7 +42,7 @@ function screenCollect() {
       ${collectTab === "dex" ? "" : `<div class="collect-preview ${bgClass(state.bg)}">
         ${skyFx()}
         <div class="wearing">${I.check(9, "#2E8B57")} 今日造型</div>
-        <div class="dino ${dinoCls}">${dino(state.stage)}</div>
+        <div class="dino ${dinoCls}">${dino(curLook)}</div>
         <div class="pet">${I.crownMini(12, "#C98B25")} ${esc(dinoName())} · LV.${stageIndex(state.stage) + 1}</div>
       </div>`}
       ${tabs}
@@ -157,6 +158,7 @@ function confirmBuyUltra() {
   const rewards = grantDexBgRewards(state);
   const gift = rewards.length ? `，解锁「${rewards.join("」「")}」背景` : "";
   state.stage = "ultra";
+  state.dinoLook = "ultra";
   state.ultraSkin = n;
   setUltraSkin(n);
   sfx("coin");
@@ -167,10 +169,28 @@ function confirmBuyUltra() {
   render();
 }
 
+function equipStage(key) {
+  if (!key || !STAGES.some((s) => s.key === key)) return;
+  if (key === "ultra") {
+    const skin = ultraSkinOwned(state.ultraSkin) ? state.ultraSkin : ((state.ultraOwned || [])[0] || 0);
+    if (!skin) { toast("先在图鉴里兑换一只究极体吧"); return; }
+    equipUltra(skin);
+    return;
+  }
+  if (!Array.isArray(state.dex) || !state.dex.includes(key)) return;
+  if (displayStage() === key) return;
+  state.dinoLook = key;
+  sfx("tap");
+  toast(`已切换为「${stageMeta(key).name}」`);
+  save();
+  render();
+}
+
 function equipUltra(id) {
   const n = Number(id);
   if (!ultraSkinOwned(n)) return;
   state.stage = "ultra";
+  state.dinoLook = "ultra";
   state.ultraSkin = n;
   setUltraSkin(n);
   sfx("tap");

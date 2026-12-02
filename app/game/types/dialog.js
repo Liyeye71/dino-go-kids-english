@@ -249,7 +249,7 @@
                 <div class="ref-dialog-row">${person(cast && cast.ask, "boy")}
                   <div class="ref-dialog-bubble ref-dialog-ask" data-action="speak-text" data-text="${esc(askSoundText)}" aria-label="点击朗读 A 的句子">${nameTag(cast && cast.ask, "A")}<p>${askText}</p>${askPic}<span class="ref-dialog-ask-say" aria-hidden="true">${I.speaker(13, "#8D6835")}</span></div></div>
                 <div class="ref-dialog-row reply"><div class="ref-dialog-bubble">${replyHtml}</div>
-                  <div class="ref-dialog-person person--player"><img class="ref-dialog-dino" src="${dinoArtSrc(state.stage, state.ultraSkin)}" alt=""></div></div>
+                  <div class="ref-dialog-person person--player"><img class="ref-dialog-dino" src="${dinoArtSrc(typeof displayStage === "function" ? displayStage() : state.stage, state.ultraSkin)}" alt=""></div></div>
               </div>
               ${optionHtml}`,
       btn: choiceButton(),

@@ -166,6 +166,7 @@ const ACTIONS = {
   "buy-bg"(el) { openBuyBg(el.dataset.id); },
   "equip-bg"(el) { equipBg(el.dataset.id); },
   "confirm-buy"() { confirmBuy(); },
+  "pick-stage"(el) { equipStage(el.dataset.stage); },
   "pick-ultra"(el) {
     const skin = Math.min(ULTRA_ART.length, Math.max(1, Number(el.dataset.skin) || 1));
     if (!ultraSkinOwned(skin)) { toast("先在图鉴里兑换这只究极体吧"); return; }

@@ -483,10 +483,10 @@
   }
   function buildDailyTasks(size) {
     const count = Math.max(1, Number(size) || 10);
-    const types = typesForMode(IMPLEMENTED_TYPES);
-    /* 未开放主题（上学了 / 去旅行）只要有适配词表也参与混抽 */
+    const types = IMPLEMENTED_TYPES;
+    /* 仅从已开放主题中混抽，锁定筹备中的主题不提前接入题型玩法 */
     const themes = (window.DINO_WORD_SETS || []).filter(
-      (t) => t && t.isTheme && dailyWordPool(t, types).length
+      (t) => t && t.isTheme && t.playable !== false && dailyWordPool(t, types).length
     );
     if (!themes.length) return [];
     const pools = new Map(themes.map((t) => [t.id, dailyWordPool(t, types)]));

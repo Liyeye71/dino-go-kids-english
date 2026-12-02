@@ -301,6 +301,11 @@
   display: grid; place-items: center;
 }
 .im-main-cover:active { transform: scale(.96); }
+.im-main-cover.is-locked {
+  cursor: default;
+  box-shadow: 0 0.5rem 0 #C8B898, 0 1.2rem 2.2rem rgba(92,65,29,.18);
+}
+.im-main-cover.is-locked:active { transform: none; }
 .im-main-cover img.im-cover-full { width: 100%; height: 100%; object-fit: cover; display: block; }
 .im-cover-ribbon {
   position: absolute; top: 0.85rem; right: 0.85rem; padding: 0.25rem 0.7rem; border-radius: 6rem;
