@@ -17,9 +17,13 @@ const ULTRA_MIN = STAGES.find((s) => s.key === "ultra").min;
 const ULTRA_PRICE = 10;
 
 const BACKGROUNDS = [
-  { id: "jungle", name: "丛林瀑布", sub: "默认场景",     price: 0,   cls: "jungle" },
-  { id: "sunset", name: "静谧湖畔", sub: "背景 · 稀有",   price: 10,  cls: "sunset" },
-  { id: "night",  name: "珊瑚海湾", sub: "背景 · 史诗",   price: 18,  cls: "night" },
+  { id: "jungle", name: "丛林瀑布", sub: "默认场景",     price: 0,  cls: "jungle" },
+  { id: "sunset", name: "静谧湖畔", sub: "背景 · 稀有",  price: 10, cls: "sunset" },
+  { id: "night",  name: "珊瑚海湾", sub: "背景 · 史诗",  price: 10, cls: "night" },
+  { id: "meadow", name: "花田风车", sub: "背景 · 田园",  price: 10, cls: "meadow" },
+  { id: "sakura", name: "樱花山谷", sub: "背景 · 春日",  price: 10, cls: "sakura" },
+  { id: "snow",   name: "冰雪松林", sub: "背景 · 冬日",  price: 10, cls: "snow" },
+  { id: "canyon", name: "彩虹山谷", sub: "背景 · 奇境",  price: 10, cls: "canyon" },
 ];
 
 /* 超级霸王龙（究极体）的四种机甲形态：每种均需 10★ 单独兑换解锁 */

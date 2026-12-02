@@ -1,5 +1,5 @@
 /* DinoGo · offline cache */
-const VERSION = "1.14";
+const VERSION = "1.15";
 const ASSETS = [
   "./",
   "./index.html",
@@ -30,6 +30,10 @@ const ASSETS = [
   "./images/background/jungle.webp",
   "./images/background/sunset.webp",
   "./images/background/night.webp",
+  "./images/background/meadow.webp",
+  "./images/background/sakura.webp",
+  "./images/background/snow.webp",
+  "./images/background/canyon.webp",
   "./images/background/theme-animal.webp",
   "./images/background/theme-school.webp",
   "./images/background/theme-travel.webp"

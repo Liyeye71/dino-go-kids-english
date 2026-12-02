@@ -273,6 +273,15 @@
 .basecamp-screen.bg-jungle { background-image: url("images/background/jungle.webp"); }
 .basecamp-screen.bg-sunset { background-image: url("images/background/sunset.webp"); background-position: center 74%; }
 .basecamp-screen.bg-night  { background-image: url("images/background/night.webp");  background-position: center 74%; }
+.basecamp-screen.bg-meadow { background-image: url("images/background/meadow.webp"); background-position: center 74%; }
+.basecamp-screen.bg-sakura { background-image: url("images/background/sakura.webp"); background-position: center 74%; }
+.basecamp-screen.bg-snow   { background-image: url("images/background/snow.webp");   background-position: center 74%; }
+.basecamp-screen.bg-canyon { background-image: url("images/background/canyon.webp"); background-position: center 74%; }
+/* 首页太阳/月亮避开左右两角道具（恐龙帐篷与单词本）及顶部 HUD，落在中上方开阔天空 */
+.basecamp-screen .sky-fx.dawn .sf-sun { left: 34%; right: auto; top: 14%; }
+.basecamp-screen .sky-fx.day  .sf-sun { left: 58%; right: auto; top: 12%; }
+.basecamp-screen .sky-fx.dusk .sf-sun { left: 56%; right: auto; top: 14%; }
+.basecamp-screen .sky-fx.night .sf-moon { left: 58%; right: auto; top: 12%; }
 .basecamp-screen::before {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:

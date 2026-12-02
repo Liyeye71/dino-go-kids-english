@@ -7,9 +7,15 @@
 let SCREEN_FN = {};
 function render() {
   const prevScreen = $("#view > .screen")?.dataset?.screen;
-  const prevScroll = prevScreen === current ? ($(".scroll")?.scrollTop || 0) : 0;
+  const sameScreen = prevScreen === current;
+  const prevScroll = sameScreen ? ($(".scroll")?.scrollTop || 0) : 0;
   const fn = SCREEN_FN[current] || screenHome;
   $("#view").innerHTML = fn();
+  /* 同页刷新跳过 screenIn 入场动画，避免切换场景、兑换图鉴、筛选等操作整页白闪 */
+  if (sameScreen) {
+    const nextScreen = $("#view > .screen");
+    if (nextScreen) nextScreen.style.animation = "none";
+  }
   if (prevScroll > 0) {
     const sc = $(".scroll");
     if (sc) sc.scrollTop = prevScroll;

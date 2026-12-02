@@ -1946,14 +1946,94 @@ h1,h2,h3,h4,p{margin:0}
   box-shadow:0 0.0625rem 0.25rem rgba(60,40,10,.2);z-index:2}
 .ref-listen-mark.bad{background:#E8604A;color:#fff}
 
-/* 情景对话：动物园贴纸对话框（角色头像 + 名字牌 + 气泡尾巴 + 场景小装饰） */
-.ref-dialog-card{position:relative;display:flex;flex-direction:column;gap:0.75rem;flex:none}
+/* 情景对话：贴纸对话框（多套纯 CSS 场景背景 + 角色头像 + 名字牌 + 气泡尾巴） */
+.ref-dialog-card{position:relative;display:flex;flex-direction:column;gap:0.7rem;flex:none;
+  padding:0.9rem 0.85rem 0.75rem;border-radius:1.45rem;overflow:hidden;isolation:isolate;
+  border:0.14rem solid var(--dlg-border,#DEC497);
+  background:var(--dlg-bg,linear-gradient(180deg,#F5FBE8 0%,#E5F4CE 100%));
+  box-shadow:0 0.28rem 0 var(--dlg-shade,rgba(92,65,29,.14)),inset 0 0.125rem 0 rgba(255,255,255,.78)}
+.ref-dialog-card::before,.ref-dialog-card::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0}
+
+/* 背景 1：森林草坪（暖阳 + 双层草坡） */
+.ref-dialog-card[data-bg="meadow"]{
+  --dlg-border:#9EC481;--dlg-shade:rgba(93,138,63,.22);
+  --dlg-reply-bg:#EFFCE6;--dlg-name-bg:#FFE49A;--dlg-reply-name-bg:#D6F3C4;
+  --dlg-story-bg:rgba(255,252,238,.92);--dlg-story-border:#B7D69A;
+  --dlg-bg:
+    radial-gradient(circle at 88% 14%,rgba(255,244,178,.85) 0 1.9rem,rgba(255,244,178,0) 4.4rem),
+    radial-gradient(115% 58% at 18% 106%,rgba(147,207,112,.45) 0 58%,transparent 59%),
+    radial-gradient(110% 56% at 86% 108%,rgba(123,191,92,.38) 0 56%,transparent 57%),
+    linear-gradient(180deg,#F2FBEC 0%,#E1F4D3 62%,#D3EEBE 100%);
+}
+/* 背景 2：晴空白云（柔蓝天空 + 多层蓬松云朵） */
+.ref-dialog-card[data-bg="sky"]{
+  --dlg-border:#8FBFDF;--dlg-shade:rgba(76,127,168,.2);
+  --dlg-reply-bg:#EDF7FF;--dlg-name-bg:#FFE69B;--dlg-reply-name-bg:#CDE9FF;
+  --dlg-story-bg:rgba(255,255,255,.88);--dlg-story-border:#A6CFE9;
+  --dlg-bg:
+    radial-gradient(circle at 16% 20%,rgba(255,255,255,.9) 0 1.65rem,transparent 1.7rem),
+    radial-gradient(circle at 24% 24%,rgba(255,255,255,.88) 0 2.1rem,transparent 2.15rem),
+    radial-gradient(circle at 33% 22%,rgba(255,255,255,.85) 0 1.45rem,transparent 1.5rem),
+    radial-gradient(circle at 76% 18%,rgba(255,255,255,.86) 0 1.5rem,transparent 1.55rem),
+    radial-gradient(circle at 84% 22%,rgba(255,255,255,.84) 0 1.9rem,transparent 1.95rem),
+    radial-gradient(120% 42% at 50% 108%,rgba(255,255,255,.7) 0 52%,transparent 53%),
+    linear-gradient(180deg,#DDF1FF 0%,#EAF7FF 58%,#F7FCFF 100%);
+}
+/* 背景 3：蜜桃日落（落日暖晕 + 柔粉晚霞） */
+.ref-dialog-card[data-bg="sunset"]{
+  --dlg-border:#E3A985;--dlg-shade:rgba(176,104,64,.2);
+  --dlg-reply-bg:#FFF1EB;--dlg-name-bg:#FFD996;--dlg-reply-name-bg:#FFD5C8;
+  --dlg-story-bg:rgba(255,248,238,.92);--dlg-story-border:#EAB996;
+  --dlg-bg:
+    radial-gradient(circle at 82% 20%,rgba(255,232,163,.95) 0 2.1rem,rgba(255,196,136,.35) 3.8rem,transparent 5.6rem),
+    radial-gradient(115% 52% at 22% 108%,rgba(246,177,138,.36) 0 56%,transparent 57%),
+    radial-gradient(110% 48% at 84% 110%,rgba(237,156,129,.32) 0 54%,transparent 55%),
+    linear-gradient(180deg,#FFE7D6 0%,#FFF0DF 54%,#FFE2CC 100%);
+}
+/* 背景 4：绘本方格纸（淡蓝格子 + 左侧装订红线） */
+.ref-dialog-card[data-bg="notebook"]{
+  --dlg-border:#CBB896;--dlg-shade:rgba(128,104,70,.18);
+  --dlg-reply-bg:#FFF8E3;--dlg-name-bg:#FFE29A;--dlg-reply-name-bg:#FFE7B8;
+  --dlg-story-bg:rgba(255,253,245,.94);--dlg-story-border:#D6C4A3;
+  --dlg-bg:
+    linear-gradient(90deg,transparent 0 1.45rem,rgba(232,126,118,.28) 1.45rem 1.56rem,transparent 1.56rem),
+    repeating-linear-gradient(0deg,transparent 0 1.25rem,rgba(124,167,204,.18) 1.25rem 1.32rem),
+    repeating-linear-gradient(90deg,transparent 0 1.25rem,rgba(124,167,204,.14) 1.25rem 1.32rem),
+    linear-gradient(180deg,#FFFDF7 0%,#FBF5E6 100%);
+}
+/* 背景 5：暖阳野餐（柔和草莓奶黄格纹） */
+.ref-dialog-card[data-bg="picnic"]{
+  --dlg-border:#E3B498;--dlg-shade:rgba(170,108,82,.18);
+  --dlg-reply-bg:#FFF0F3;--dlg-name-bg:#FFE394;--dlg-reply-name-bg:#FFD8E2;
+  --dlg-story-bg:rgba(255,252,246,.92);--dlg-story-border:#E9C3AB;
+  --dlg-bg:
+    radial-gradient(circle at 50% 45%,rgba(255,253,247,.58) 0%,rgba(255,253,247,0) 74%),
+    repeating-linear-gradient(90deg,rgba(244,173,164,.16) 0 1.35rem,transparent 1.35rem 2.7rem),
+    repeating-linear-gradient(0deg,rgba(248,205,134,.18) 0 1.35rem,transparent 1.35rem 2.7rem),
+    linear-gradient(180deg,#FFF9EE 0%,#FFF2E3 100%);
+}
+/* 背景 6：星光剧场（薰衣草浅紫 + 散落星点与柔月晕） */
+.ref-dialog-card[data-bg="starry"]{
+  --dlg-border:#B29EDB;--dlg-shade:rgba(104,84,158,.2);
+  --dlg-reply-bg:#F4EEFF;--dlg-name-bg:#FFE6A3;--dlg-reply-name-bg:#E1D4FF;
+  --dlg-story-bg:rgba(255,252,255,.9);--dlg-story-border:#C4B3E6;
+  --dlg-bg:
+    radial-gradient(circle at 14% 18%,rgba(255,248,204,.9) 0 1.3rem,rgba(255,248,204,0) 3.4rem),
+    radial-gradient(circle at 28% 24%,rgba(255,255,255,.95) 0 0.16rem,transparent 0.22rem),
+    radial-gradient(circle at 64% 16%,rgba(255,245,186,.95) 0 0.2rem,transparent 0.26rem),
+    radial-gradient(circle at 82% 28%,rgba(255,255,255,.92) 0 0.15rem,transparent 0.21rem),
+    radial-gradient(circle at 46% 32%,rgba(255,245,186,.85) 0 0.13rem,transparent 0.19rem),
+    radial-gradient(circle at 88% 72%,rgba(255,255,255,.88) 0 0.16rem,transparent 0.22rem),
+    radial-gradient(circle at 18% 78%,rgba(255,245,186,.88) 0 0.15rem,transparent 0.21rem),
+    linear-gradient(180deg,#EAE3FF 0%,#F3EEFF 56%,#FBEFFF 100%);
+}
+
 /* 角落藤叶 / 草地 / 脚印：只在动物园场景渲染，放在气泡下层 */
 .ref-dialog-zoo{position:absolute;inset:0;pointer-events:none;z-index:0}
 .ref-dialog-zoo svg{position:absolute;display:block}
-.ref-dialog-zoo .zd-vine{top:-0.75rem;right:-0.5rem;width:5.25rem}
-.ref-dialog-zoo .zd-paws{bottom:-0.5rem;left:-0.375rem;width:4.25rem;opacity:.9}
-.ref-dialog-zoo .zd-grass{bottom:-0.375rem;right:0.5rem;width:3.25rem;opacity:.9}
+.ref-dialog-zoo .zd-vine{top:-0.35rem;right:-0.35rem;width:5rem;opacity:.88}
+.ref-dialog-zoo .zd-paws{bottom:-0.25rem;left:-0.15rem;width:4rem;opacity:.78}
+.ref-dialog-zoo .zd-grass{bottom:-0.2rem;right:0.45rem;width:3.1rem;opacity:.82}
 .ref-dialog-row{position:relative;z-index:1;display:flex;align-items:flex-end;gap:0.75rem}
 .ref-dialog-row.reply{justify-content:flex-end}
 .ref-dialog-person{width:4.5rem;height:5.75rem;flex:none;display:grid;place-items:end center}
@@ -1967,8 +2047,8 @@ h1,h2,h3,h4,p{margin:0}
 /* 气泡小尾巴，指向说话的角色 */
 .ref-dialog-bubble::after{content:"";position:absolute;left:-0.4rem;bottom:0.5rem;width:0.65rem;height:0.65rem;background:var(--sticker-paper);
   border-left:0.125rem solid var(--sticker-ink);border-bottom:0.125rem solid var(--sticker-ink);border-bottom-left-radius:0.2rem;transform:rotate(45deg)}
-.ref-dialog-row.reply .ref-dialog-bubble{border-radius:1.25rem 1.25rem 0.25rem 1.25rem;background:#FFF0F3}
-.ref-dialog-row.reply .ref-dialog-bubble::after{left:auto;right:-0.4rem;border-left:0;border-bottom:0;
+.ref-dialog-row.reply .ref-dialog-bubble{border-radius:1.25rem 1.25rem 0.25rem 1.25rem;background:var(--dlg-reply-bg,#FFF0F3)}
+.ref-dialog-row.reply .ref-dialog-bubble::after{left:auto;right:-0.4rem;border-left:0;border-bottom:0;background:var(--dlg-reply-bg,#FFF0F3);
   border-right:0.125rem solid var(--sticker-ink);border-bottom:0.125rem solid var(--sticker-ink);border-bottom-left-radius:0;border-bottom-right-radius:0.2rem}
 .ref-dialog-bubble p{flex:1;min-width:0;font-size:0.9375rem;font-weight:var(--w-bold);line-height:1.4;color:#4B3626}
 /* A 的提问气泡：点击即可朗读整句，右下角附迷你喇叭角标提示可点读 */
@@ -1981,9 +2061,9 @@ h1,h2,h3,h4,p{margin:0}
   text-decoration:underline dashed #E0A458;text-underline-offset:0.22em;text-decoration-thickness:0.09em}
 /* 名字牌：压在气泡上边缘的小贴纸 */
 .ref-dialog-name{position:absolute;top:-0.65rem;left:0.75rem;z-index:2;display:inline-flex;align-items:center;width:auto;height:auto;
-  padding:0.0625rem 0.5rem;border:0.09375rem solid var(--sticker-ink);border-radius:999px;background:#FFE49A;color:var(--sticker-ink);
+  padding:0.0625rem 0.5rem;border:0.09375rem solid var(--sticker-ink);border-radius:999px;background:var(--dlg-name-bg,#FFE49A);color:var(--sticker-ink);
   font-size:0.6875rem;font-weight:var(--w-black);line-height:1.5;white-space:nowrap;box-shadow:0 0.125rem 0 rgba(92,65,29,.28)}
-.ref-dialog-row.reply .ref-dialog-name{left:auto;right:0.75rem;background:#FFD9E3}
+.ref-dialog-row.reply .ref-dialog-name{left:auto;right:0.75rem;background:var(--dlg-reply-name-bg,#FFD9E3)}
 /* 气泡里的动物照片：小相框 + 轻微倾斜 */
 .ref-dialog-pic{width:3rem;height:3rem;flex:none;margin-left:auto;display:grid;place-items:center;padding:0.125rem;
   border:0.09375rem solid var(--sticker-line);border-radius:0.75rem;background:#FFFDF6;box-shadow:0 0.125rem 0 rgba(92,65,29,.16);transform:rotate(3deg)}
@@ -2003,7 +2083,7 @@ h1,h2,h3,h4,p{margin:0}
 .quiz-ref-page .ref-dialog-sentences .option .dlg-sentence{font-size:clamp(0.8125rem,3vw,1rem);line-height:1.35;font-weight:var(--w-bold);white-space:normal;overflow-wrap:anywhere}
 /* 故事剧场串联条（半程微剧场 / Mini-BOSS / 终极 BOSS） */
 .ref-dialog-story{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;
-  padding:0.3rem 0.65rem;border:0.1rem solid #DEC394;border-radius:999px;background:#FFF8E6;
+  padding:0.3rem 0.65rem;border:0.1rem solid var(--dlg-story-border,#DEC394);border-radius:999px;background:var(--dlg-story-bg,#FFF8E6);
   font-size:0.75rem;font-weight:var(--w-bold);color:#7B5628}
 .ref-dialog-story .rds-tag{font-weight:var(--w-black);color:#9A5B1A;white-space:nowrap}
 .ref-dialog-story .rds-step{color:#8D7558;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2499,6 +2579,10 @@ h1,h2,h3,h4,p{margin:0}
 .collect-preview.bg-jungle{background-image:url("images/background/jungle.webp")}
 .collect-preview.bg-sunset{background-image:url("images/background/sunset.webp");background-position:center 74%;border-color:#CFE2DE}
 .collect-preview.bg-night{background-image:url("images/background/night.webp");background-position:center 74%;border-color:#E6D8C0}
+.collect-preview.bg-meadow{background-image:url("images/background/meadow.webp");background-position:center 74%;border-color:#CFE5BE}
+.collect-preview.bg-sakura{background-image:url("images/background/sakura.webp");background-position:center 74%;border-color:#F0D2DB}
+.collect-preview.bg-snow{background-image:url("images/background/snow.webp");background-position:center 74%;border-color:#CBE0EE}
+.collect-preview.bg-canyon{background-image:url("images/background/canyon.webp");background-position:center 74%;border-color:#EBD4BD}
 
 .collect-tabs{display:flex;align-items:center;gap:1.125rem;padding:0 0.125rem;height:2.75rem;margin-top:0.25rem}
 .collect-tabs .tab{font-size:0.875rem;font-weight:var(--w-bold);color:#A3AF9F;position:relative;height:2.75rem;display:flex;align-items:center}
@@ -2513,11 +2597,14 @@ h1,h2,h3,h4,p{margin:0}
 .bg-item{display:flex;align-items:center;gap:0.6875rem;border-radius:1.25rem;background:#fff;border:0.09375rem solid var(--line);
   padding:0.5625rem;text-align:left;box-shadow:0 0.375rem 0.875rem rgba(94,70,30,.05);transition:transform .15s ease}
 .bg-item:active{transform:scale(.98)}
-.bg-item .bg-thumb{width:5.5rem;height:3.875rem;border-radius:0.875rem;flex:none;overflow:hidden;position:relative;border:0.0625rem solid rgba(120,75,40,.10)}
+.bg-item .bg-thumb{width:5.5rem;height:3.875rem;border-radius:0.875rem;flex:none;overflow:hidden;position:relative;border:0.0625rem solid rgba(120,75,40,.10);background-size:cover;background-position:center 80%;background-repeat:no-repeat}
 .bg-thumb.jungle{background-image:url("images/background/jungle.webp")}
 .bg-thumb.sunset{background-image:url("images/background/sunset.webp")}
 .bg-thumb.night{background-image:url("images/background/night.webp")}
-.bg-thumb.jungle,.bg-thumb.sunset,.bg-thumb.night{background-size:cover;background-position:center 80%;background-repeat:no-repeat}
+.bg-thumb.meadow{background-image:url("images/background/meadow.webp")}
+.bg-thumb.sakura{background-image:url("images/background/sakura.webp")}
+.bg-thumb.snow{background-image:url("images/background/snow.webp")}
+.bg-thumb.canyon{background-image:url("images/background/canyon.webp")}
 .bg-item .bg-info b{font-size:0.8125rem;font-weight:var(--w-bold);display:block}
 .bg-item .bg-info span{font-size:0.65625rem;color:#9AA89B;display:block;margin-top:0.125rem}
 .bg-item .bg-info .price{margin-top:0.3125rem;display:inline-flex;width:fit-content}
@@ -3111,6 +3198,15 @@ h1,h2,h3,h4,p{margin:0}
 .basecamp-screen.bg-jungle { background-image: url("images/background/jungle.webp"); }
 .basecamp-screen.bg-sunset { background-image: url("images/background/sunset.webp"); background-position: center 74%; }
 .basecamp-screen.bg-night  { background-image: url("images/background/night.webp");  background-position: center 74%; }
+.basecamp-screen.bg-meadow { background-image: url("images/background/meadow.webp"); background-position: center 74%; }
+.basecamp-screen.bg-sakura { background-image: url("images/background/sakura.webp"); background-position: center 74%; }
+.basecamp-screen.bg-snow   { background-image: url("images/background/snow.webp");   background-position: center 74%; }
+.basecamp-screen.bg-canyon { background-image: url("images/background/canyon.webp"); background-position: center 74%; }
+/* 首页太阳/月亮避开左右两角道具（恐龙帐篷与单词本）及顶部 HUD，落在中上方开阔天空 */
+.basecamp-screen .sky-fx.dawn .sf-sun { left: 34%; right: auto; top: 14%; }
+.basecamp-screen .sky-fx.day  .sf-sun { left: 58%; right: auto; top: 12%; }
+.basecamp-screen .sky-fx.dusk .sf-sun { left: 56%; right: auto; top: 14%; }
+.basecamp-screen .sky-fx.night .sf-moon { left: 58%; right: auto; top: 12%; }
 .basecamp-screen::before {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
@@ -3213,12 +3309,66 @@ h1,h2,h3,h4,p{margin:0}
 }
 .bc-dino-btn.ultra { filter: drop-shadow(0 0 1.25rem rgba(255,210,90,.55)) drop-shadow(0 0.75rem 1rem rgba(48,104,64,.22)); }
 .bc-dino-btn.is-poked { animation: bcDinoJump .55s var(--pop-ease) both; }
+.bc-dino-btn.is-wiggle { animation: bcDinoWiggle .58s ease-in-out both; }
+.bc-dino-btn.is-spin { animation: bcDinoSpin .66s cubic-bezier(.34,1.35,.64,1) both; }
+.bc-dino-btn.is-cheer { animation: bcDinoCheer .64s var(--pop-ease) both; }
+.bc-dino-btn.is-dizzy { animation: bcDinoDizzy .72s ease-in-out both; }
+.bc-dino-btn.is-eat { animation: bcDinoEat .58s ease-in-out both; }
 .bc-dino-btn img, .bc-dino-btn svg { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 @keyframes bcDinoBreathe { 0%,100%{transform:translateY(0) scale(1,1)} 50%{transform:translateY(-0.35rem) scale(.985,1.028)} }
 @keyframes bcDinoJump {
   0%{transform:translateY(0) scale(1,1)} 25%{transform:translateY(0.25rem) scale(1.08,.9)}
   58%{transform:translateY(-1.75rem) scale(.95,1.06)} 82%{transform:translateY(0.1rem) scale(1.04,.96)} 100%{transform:translateY(0) scale(1,1)}
 }
+@keyframes bcDinoWiggle {
+  0%,100%{transform:rotate(0) scale(1)} 20%{transform:rotate(-9deg) scale(1.03,.97)}
+  45%{transform:rotate(9deg) scale(.98,1.04)} 70%{transform:rotate(-6deg) scale(1.02,.98)} 88%{transform:rotate(4deg)}
+}
+@keyframes bcDinoSpin {
+  0%{transform:translateY(0) rotate(0) scale(1)} 35%{transform:translateY(-1.1rem) rotate(190deg) scale(1.06)}
+  75%{transform:translateY(-0.35rem) rotate(368deg) scale(.97,1.04)} 100%{transform:translateY(0) rotate(360deg) scale(1)}
+}
+@keyframes bcDinoCheer {
+  0%{transform:translateY(0) scale(1)} 22%{transform:translateY(0.2rem) scale(1.1,.88)}
+  52%{transform:translateY(-2.1rem) scale(1.08,1.12)} 78%{transform:translateY(-0.2rem) scale(1.03,.96)} 100%{transform:translateY(0) scale(1)}
+}
+@keyframes bcDinoDizzy {
+  0%,100%{transform:translateX(0) rotate(0)} 18%{transform:translateX(-0.55rem) rotate(-11deg) scale(.97,1.03)}
+  38%{transform:translateX(0.55rem) rotate(11deg) scale(1.03,.97)} 58%{transform:translateX(-0.4rem) rotate(-8deg)}
+  78%{transform:translateX(0.35rem) rotate(6deg)}
+}
+@keyframes bcDinoEat {
+  0%,100%{transform:scale(1,1)} 25%{transform:scale(1.1,.9)} 45%{transform:scale(.96,1.06)}
+  68%{transform:scale(1.07,.93)} 85%{transform:scale(.99,1.02)}
+}
+.bc-bubble.is-pop { animation: bcBubblePop .34s var(--pop-ease) both, bcBubbleFloat 3.6s ease-in-out .34s infinite; }
+@keyframes bcBubblePop {
+  0%{transform:translateX(-50%) scale(.84)} 65%{transform:translateX(-50%) scale(1.06)} 100%{transform:translateX(-50%) scale(1)}
+}
+/* 首页恐龙互动：随机掉落的可点击小零食 */
+.bc-dino-snack {
+  position: absolute; bottom: 38%; z-index: 12; display: inline-flex; align-items: center; gap: 0.25rem;
+  padding: 0.3rem 0.65rem; border-radius: 999px; background: #FFFDF7;
+  border: 0.125rem solid #5C411D; box-shadow: 0 0.22rem 0 #D8BA88, 0 0.45rem 0.9rem rgba(92,65,29,.16);
+  font-size: 0.78rem; font-weight: var(--w-black); color: var(--sticker-ink); cursor: pointer;
+  animation: bcSnackPop .38s var(--pop-ease) both, bcSnackBob 2.2s ease-in-out .38s infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-dino-snack.is-left { left: -1.6rem; }
+.bc-dino-snack.is-right { right: -1.6rem; }
+.bc-dino-snack .bc-snack-em { font-size: 1.2rem; line-height: 1; }
+.bc-dino-snack .bc-snack-tag { white-space: nowrap; }
+.bc-dino-snack.is-flying { pointer-events: none; animation: bcSnackFeed .42s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes bcSnackPop { 0%{opacity:0;transform:scale(.4) translateY(0.6rem)} 100%{opacity:1;transform:scale(1) translateY(0)} }
+@keyframes bcSnackBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-0.3rem)} }
+@keyframes bcSnackFeed {
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(0,-1.2rem) scale(.25)}
+}
+.bc-dino-snack.is-left.is-flying { animation: bcSnackFeedL .42s cubic-bezier(.4,0,.2,1) forwards; }
+.bc-dino-snack.is-right.is-flying { animation: bcSnackFeedR .42s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes bcSnackFeedL { 0%{opacity:1;transform:translate(0,0) scale(1)} 100%{opacity:0;transform:translate(4.5rem,-1.1rem) scale(.25)} }
+@keyframes bcSnackFeedR { 0%{opacity:1;transform:translate(0,0) scale(1)} 100%{opacity:0;transform:translate(-4.5rem,-1.1rem) scale(.25)} }
 .bc-bubble {
   position: absolute; top: -1.75rem; left: 50%; transform: translateX(-50%);
   padding: 0.375rem 0.875rem; border-radius: 6.1875rem; background: var(--sticker-paper);
@@ -6183,8 +6333,20 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     tryPattern(/\banimals?\b/gi);
   }
 
+  /* 情景对话卡片多套纯 CSS 背景主题，按题轮换且相邻两题不重复 */
+  const DIALOG_BG_STYLES = ["meadow", "sky", "sunset", "notebook", "picnic", "starry"];
+  let _lastDialogBg = "";
+  function pickDialogBg() {
+    const candidates = DIALOG_BG_STYLES.filter((id) => id !== _lastDialogBg);
+    const list = candidates.length ? candidates : DIALOG_BG_STYLES;
+    const picked = list[Math.floor(Math.random() * list.length)];
+    _lastDialogBg = picked;
+    return picked;
+  }
+
   /* 情景对话 build */
   function buildDialog(task, pool) {
+    task.dialogBg = pickDialogBg();
     /* 模板库：按题目来源主题 / 场景收紧对话内容，每日混抽时使用原主题句式 */
     const dlg = window.DialogTemplates
       ? window.DialogTemplates.build(task, pool, { themeId: task.themeId || currentTheme().id, sceneId: task.sceneId || state.scene })
@@ -6352,7 +6514,7 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
       ? `<div class="ref-dialog-story"><span class="rds-tag">📖 ${esc(q.storyBeat.title)}</span><span class="rds-step">${q.storyBeat.step}/${q.storyBeat.total} · ${esc(q.storyBeat.label)}</span></div>`
       : "";
     return {
-      body: `<div class="ref-dialog-card">
+      body: `<div class="ref-dialog-card" data-bg="${esc(q.dialogBg || "meadow")}">
                 ${storyBanner}
                 ${zooDeco}
                 <div class="ref-dialog-row">${person(cast && cast.ask, "boy")}
@@ -7039,6 +7201,20 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
     };
   }
 
+  /* 检查词池是否足以支撑情景对话（保证同词性干扰项达标，避免退化为简陋兜底问答） */
+  function canBoostDialog(pool, isEnlighten) {
+    const minSameCat = isEnlighten ? 2 : 3;
+    const dialogWords = (pool || []).filter((w) => fitsRule(w, RULE_BY_KEY.dialog));
+    if (dialogWords.length < minSameCat) return false;
+    const byCat = {};
+    for (let i = 0; i < dialogWords.length; i++) {
+      const cat = dialogWords[i].category || "";
+      byCat[cat] = (byCat[cat] || 0) + 1;
+      if (byCat[cat] >= minSameCat) return true;
+    }
+    return false;
+  }
+
   /* 组卷策略（以 16 关为例，按比例自动适配任意总关数）：
      - 每关固定 5 道题，6 种题型轮换，确保同关视觉结构尽量不重复
      - 前期（1~7 关）：1 pic + 1 action + 1 memory + 2 互动，不出对话
@@ -7077,6 +7253,22 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
         dialogQuota = 2;
       } else if (level > halfLevel) {
         dialogQuota = level % 2 === 0 ? 2 : 1;
+      }
+      /* 5 星关卡复习（直接叠加）：普通关按阶段提高情景对话概率，里程碑/BOSS 保持原剧情幕数 */
+      if (opts && opts.fullStarReview && !storyTier && canBoostDialog(pool, isEnlighten)) {
+        const maxReviewDialog = isEnlighten ? Math.min(3, size) : Math.min(4, size);
+        const dialogWordCount = pool.filter((w) => fitsRule(w, RULE_BY_KEY.dialog)).length;
+        if (level < halfLevel) {
+          const boost = Math.random() < 0.7 ? 1 : 2;
+          dialogQuota = dialogWordCount < 4 ? 1 : boost;
+        } else if (level > miniBossLevel) {
+          const r = Math.random();
+          if (r < 0.55) dialogQuota += 1;
+          else if (r < 0.85) dialogQuota += 2;
+        } else {
+          if (Math.random() < 0.8) dialogQuota += 1;
+        }
+        dialogQuota = Math.min(dialogQuota, maxReviewDialog);
       }
     }
 
@@ -7300,10 +7492,12 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
         targetPool = new Set(allSceneWords.filter((w) => wrongWords.has(w.word)).map((w) => w.word));
       }
 
-      /* 满星关重玩：只从当前场景已解锁的单词出题，题干与选项都不引入新词 */
+      /* 满星关重玩：从当前场景已解锁词 + 本场景未消除错词出题，避免未解锁错词被过滤而无法消错 */
       let practicePool = null;
       if (opts.fromUnlocked && typeof isWordUnlocked === "function") {
-        const unlockedWords = allSceneWords.filter((w) => isWordUnlocked(w.word, theme.id, sceneId));
+        const unlockedWords = allSceneWords.filter(
+          (w) => isWordUnlocked(w.word, theme.id, sceneId) || (targetPool && targetPool.has(w.word))
+        );
         if (unlockedWords.length >= 3) practicePool = unlockedWords;
       }
 
@@ -7323,17 +7517,19 @@ window.DINO_WORD_SETS = window.DINO_WORD_SETS || [];
 
       const questions = buildSession(level, sessionPool, sceneId, null, targetPool, totalLevels, {
         skipColor: Boolean(practicePool),
+        fullStarReview: Boolean(opts.fullStarReview),
       });
       const levelCtx = { level, totalLevels };
       const tasks = questions
         .filter((q) => theme.games[q.gameType] && theme.games[q.gameType].render)
         .map((q) => toTask(q, optionPool, dlg, sceneId, sessionPool, null, wordMap, levelCtx));
 
-      /* 兜底补题：普通 BOSS 关优先补 dialog，前 50% 关（不含半程第 8 关）不补 dialog */
+      /* 兜底补题：普通 BOSS 关优先补 dialog，前 50% 关（不含半程第 8 关与 5 星复习）不补 dialog */
       const isBoss = level === totalLevels && !enlightenOn();
+      const allowEarlyDialog = Boolean(opts.fullStarReview);
       const allowed = isBoss
         ? typesForCurrentTheme(["dialog"])
-        : typesForCurrentTheme(IMPLEMENTED_TYPES).filter((t) => level >= Math.floor(totalLevels / 2) || t !== "dialog");
+        : typesForCurrentTheme(IMPLEMENTED_TYPES).filter((t) => allowEarlyDialog || level >= Math.floor(totalLevels / 2) || t !== "dialog");
       const filled = fillTasks(tasks, size, optionPool, dlg, sceneId, allowed.length ? allowed : IMPLEMENTED_TYPES, sessionPool, targetPool, wordMap).slice(0, size);
       /* 选项图片按本场景词池解析：动作动词取 action 目录，保证听音戳泡泡能显示动词图片 */
       return filled.map((task) => (task.isColor ? task : attachOptionArt(task, allSceneWords, wordMap)));
@@ -9097,7 +9293,7 @@ function shuffle(arr) {
   }
   return a;
 }
-function bgClass(bg) { return bg === "sunset" ? "bg-sunset" : bg === "night" ? "bg-night" : "bg-jungle"; }
+function bgClass(bg) { return `bg-${bgMeta(bg).cls}`; }
 let _bgMetaMap = null;
 function bgMeta(id) {
   if (!_bgMetaMap) _bgMetaMap = new Map(BACKGROUNDS.map((b) => [b.id, b]));
@@ -9504,9 +9700,13 @@ const ULTRA_MIN = STAGES.find((s) => s.key === "ultra").min;
 const ULTRA_PRICE = 10;
 
 const BACKGROUNDS = [
-  { id: "jungle", name: "丛林瀑布", sub: "默认场景",     price: 0,   cls: "jungle" },
-  { id: "sunset", name: "静谧湖畔", sub: "背景 · 稀有",   price: 10,  cls: "sunset" },
-  { id: "night",  name: "珊瑚海湾", sub: "背景 · 史诗",   price: 18,  cls: "night" },
+  { id: "jungle", name: "丛林瀑布", sub: "默认场景",     price: 0,  cls: "jungle" },
+  { id: "sunset", name: "静谧湖畔", sub: "背景 · 稀有",  price: 10, cls: "sunset" },
+  { id: "night",  name: "珊瑚海湾", sub: "背景 · 史诗",  price: 10, cls: "night" },
+  { id: "meadow", name: "花田风车", sub: "背景 · 田园",  price: 10, cls: "meadow" },
+  { id: "sakura", name: "樱花山谷", sub: "背景 · 春日",  price: 10, cls: "sakura" },
+  { id: "snow",   name: "冰雪松林", sub: "背景 · 冬日",  price: 10, cls: "snow" },
+  { id: "canyon", name: "彩虹山谷", sub: "背景 · 奇境",  price: 10, cls: "canyon" },
 ];
 
 /* 超级霸王龙（究极体）的四种机甲形态：每种均需 10★ 单独兑换解锁 */
@@ -10725,6 +10925,7 @@ const ACTIONS = {
   "record-say"() { recordSay(); },
   "play-voice"() { playVoice(); },
   "poke-dino"(el) { pokeDinoInteraction(el); },
+  "feed-home-dino"(el) { feedHomeDino(el); },
   "cheer-result-dino"(el) { if (window.ResultView) ResultView.cheerDino(el); },
   "island-prev"() { shiftIsland(-1); },
   "island-next"() { shiftIsland(1); },
@@ -10821,9 +11022,15 @@ document.addEventListener("dragstart", (e) => {
 let SCREEN_FN = {};
 function render() {
   const prevScreen = $("#view > .screen")?.dataset?.screen;
-  const prevScroll = prevScreen === current ? ($(".scroll")?.scrollTop || 0) : 0;
+  const sameScreen = prevScreen === current;
+  const prevScroll = sameScreen ? ($(".scroll")?.scrollTop || 0) : 0;
   const fn = SCREEN_FN[current] || screenHome;
   $("#view").innerHTML = fn();
+  /* 同页刷新跳过 screenIn 入场动画，避免切换场景、兑换图鉴、筛选等操作整页白闪 */
+  if (sameScreen) {
+    const nextScreen = $("#view > .screen");
+    if (nextScreen) nextScreen.style.animation = "none";
+  }
   if (prevScroll > 0) {
     const sc = $(".scroll");
     if (sc) sc.scrollTop = prevScroll;
@@ -12329,6 +12536,9 @@ function startQuiz(level, opts = {}) {
   const prog = themeProgress();
   const cleared = Boolean(prog.cleared && prog.cleared[lvl]);
   const replay = Boolean(opts.replay) || cleared || lvl < prog.level;
+  const fullStar = window.STARS_PER_LEVEL || 5;
+  const best = (prog.stars && prog.stars[lvl]) || 0;
+  const fullStarReview = Boolean(opts.fullStarReview) || (cleared && best >= fullStar);
   if (lvl > prog.level) {
     toast("先完成前面的关卡吧");
     return;
@@ -12336,7 +12546,11 @@ function startQuiz(level, opts = {}) {
   cancelTaskPrompt();
   quiz = createQuiz({
     level: lvl,
-    order: DynamicEngine.buildTasks(lvl, { replay, fromUnlocked: Boolean(opts.fromUnlocked) }),
+    order: DynamicEngine.buildTasks(lvl, {
+      replay,
+      fromUnlocked: Boolean(opts.fromUnlocked),
+      fullStarReview,
+    }),
   });
   lastResult = null;
   levelCue(currentTheme().id);
@@ -12903,36 +13117,278 @@ const DINO_GREETINGS = [
   "Let's go! 冒险开始!",
   "今天也要开心学单词!",
   "Roar~ 我是最勇敢的{name}!",
+  "{child}，今天也要加油哦!",
 ];
-let dinoGreetIdx = 0;
+const DINO_EGG_GREETINGS = [
+  "咚咚！{name}快破壳啦~",
+  "蛋壳里暖烘烘的，再点点我!",
+  "Hi {child}! 我在里面听你读英语!",
+  "摇一摇，快要见到你啦 ✨",
+];
+const DINO_ULTRA_GREETINGS = [
+  "Roar! 究极{name}能量满满 ⚡",
+  "Super power! 一起去征服新关卡!",
+  "闪闪发光！今天也所向披靡 ★",
+];
+const DINO_HOME_SNACKS = [
+  { word: "apple", zh: "苹果", emoji: "🍎" },
+  { word: "banana", zh: "香蕉", emoji: "🍌" },
+  { word: "strawberry", zh: "草莓", emoji: "🍓" },
+  { word: "orange", zh: "橙子", emoji: "🍊" },
+  { word: "watermelon", zh: "西瓜", emoji: "🍉" },
+  { word: "cake", zh: "蛋糕", emoji: "🍰" },
+  { word: "milk", zh: "牛奶", emoji: "🥛" },
+  { word: "carrot", zh: "胡萝卜", emoji: "🥕" },
+];
+const DINO_POKE_ANIMS = ["is-poked", "is-wiggle", "is-spin", "is-cheer", "is-dizzy", "is-eat"];
+const DINO_DAILY_POKE_KEY = "dinogo.dailyPoke";
 
-function pokeDinoInteraction(btn) {
-  sfx("star");
-  if (DINO_GREETINGS.length > 1) {
-    let next = dinoGreetIdx;
-    while (next === dinoGreetIdx) next = Math.floor(Math.random() * DINO_GREETINGS.length);
-    dinoGreetIdx = next;
-  }
-  const bubble = $(".bc-bubble");
-  if (bubble) bubble.textContent = DINO_GREETINGS[dinoGreetIdx].replaceAll("{name}", dinoName());
-  if (btn) {
-    btn.classList.remove("is-poked");
-    void btn.offsetWidth;
-    btn.classList.add("is-poked");
-    setTimeout(() => btn.classList.remove("is-poked"), 580);
-    const stage = btn.closest(".bc-dino-stage");
-    if (stage) {
-      ["💛", "✨", "💚"].forEach((sym, i) => {
-        const sp = document.createElement("span");
-        sp.className = "bc-heart-pop";
-        sp.textContent = sym;
-        sp.style.setProperty("--hx", `${(i - 1) * 34}px`);
-        sp.style.animationDelay = `${i * 75}ms`;
-        stage.appendChild(sp);
-        setTimeout(() => sp.remove(), 950);
-      });
+let dinoGreetIdx = 0;
+let dinoTapStreak = 0;
+let dinoLastTapAt = 0;
+let dinoLastSpeakAt = 0;
+let dinoLastAnim = "";
+let dinoAnimTimer = null;
+let dinoComboTimer = null;
+let dinoSnackTimer = null;
+let _homeUnlockedCache = { len: -1, list: [] };
+
+function localDayStamp() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+function getHomeUnlockedWords() {
+  const len = (state && Array.isArray(state.unlocked)) ? state.unlocked.length : 0;
+  if (_homeUnlockedCache.len === len) return _homeUnlockedCache.list;
+  const list = (typeof allThemeWords === "function" && typeof isWordUnlocked === "function")
+    ? allThemeWords().filter((w) => w && w.word && isWordUnlocked(w.word, w.themeId, w.sceneId))
+    : [];
+  _homeUnlockedCache = { len, list };
+  return list;
+}
+
+function pickHomeReviewWord() {
+  const unlocked = getHomeUnlockedWords();
+  if (!unlocked.length) return null;
+  /* 有未消除错词时 40% 概率优先冒出提醒复习 */
+  if (typeof WrongBank !== "undefined" && Math.random() < 0.4) {
+    const wrongMatches = unlocked.filter((w) => WrongBank.isWrongWord(WrongBank.makeId(w.sceneId || w.themeId, w.word)));
+    if (wrongMatches.length) {
+      return { word: wrongMatches[Math.floor(Math.random() * wrongMatches.length)], isWrong: true };
     }
   }
+  return { word: unlocked[Math.floor(Math.random() * unlocked.length)], isWrong: false };
+}
+
+function setDinoBubble(text) {
+  const bubble = $(".bc-bubble");
+  if (!bubble) return;
+  bubble.textContent = text;
+  bubble.classList.remove("is-pop");
+  void bubble.offsetWidth;
+  bubble.classList.add("is-pop");
+}
+
+function triggerDinoAnim(btn, cls, dur = 600) {
+  if (!btn || !btn.isConnected) return;
+  if (dinoAnimTimer) { clearTimeout(dinoAnimTimer); dinoAnimTimer = null; }
+  DINO_POKE_ANIMS.forEach((c) => btn.classList.remove(c));
+  void btn.offsetWidth;
+  btn.classList.add(cls);
+  dinoAnimTimer = setTimeout(() => {
+    if (btn.isConnected) btn.classList.remove(cls);
+    dinoAnimTimer = null;
+  }, dur);
+}
+
+function spawnDinoParticles(stage, symbols) {
+  if (!stage || !stage.isConnected) return;
+  /* 限制同时存在的粒子数量，防止连续狂点造成 DOM 堆积 */
+  const existing = stage.querySelectorAll(".bc-heart-pop");
+  if (existing.length > 9) {
+    for (let i = 0; i < existing.length - 6; i++) existing[i].remove();
+  }
+  const mid = (symbols.length - 1) / 2;
+  symbols.forEach((sym, i) => {
+    const sp = document.createElement("span");
+    sp.className = "bc-heart-pop";
+    sp.textContent = sym;
+    sp.style.setProperty("--hx", `${Math.round((i - mid) * 32)}px`);
+    sp.style.animationDelay = `${i * 65}ms`;
+    stage.appendChild(sp);
+    setTimeout(() => { if (sp.isConnected) sp.remove(); }, 950);
+  });
+}
+
+function speakHomeSoft(text) {
+  if (!text || typeof speak !== "function") return;
+  const now = Date.now();
+  if (now - dinoLastSpeakAt < 420) return;
+  dinoLastSpeakAt = now;
+  if (typeof stopSpeak === "function") stopSpeak();
+  speak(text);
+}
+
+function maybeSpawnHomeSnack(stage) {
+  if (!stage || !stage.isConnected || state.stage === "egg") return;
+  if (stage.querySelector(".bc-dino-snack")) return;
+  const snack = DINO_HOME_SNACKS[Math.floor(Math.random() * DINO_HOME_SNACKS.length)];
+  const side = Math.random() < 0.5 ? "left" : "right";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `bc-dino-snack is-${side}`;
+  btn.dataset.action = "feed-home-dino";
+  btn.dataset.word = snack.word;
+  btn.dataset.zh = snack.zh;
+  btn.dataset.emoji = snack.emoji;
+  btn.setAttribute("aria-label", `喂小恐龙吃 ${snack.word}`);
+  btn.innerHTML = `<span class="bc-snack-em" aria-hidden="true">${snack.emoji}</span><span class="bc-snack-tag">${snack.word}</span>`;
+  stage.appendChild(btn);
+  if (dinoSnackTimer) clearTimeout(dinoSnackTimer);
+  dinoSnackTimer = setTimeout(() => {
+    if (btn.isConnected && !btn.classList.contains("is-flying")) btn.remove();
+    dinoSnackTimer = null;
+  }, 6000);
+}
+
+function feedHomeDino(el) {
+  if (!el || !el.isConnected || el.classList.contains("is-flying")) return;
+  if (dinoSnackTimer) { clearTimeout(dinoSnackTimer); dinoSnackTimer = null; }
+  const word = el.dataset.word || "apple";
+  const zh = el.dataset.zh || "小零食";
+  const emoji = el.dataset.emoji || "🍎";
+  const stage = el.closest(".bc-dino-stage");
+  const dinoBtn = stage && stage.querySelector(".bc-dino-btn");
+  el.classList.add("is-flying");
+  sfx("crunch");
+  triggerDinoAnim(dinoBtn, "is-eat", 620);
+  setDinoBubble(`😋 Yummy! ${word} · ${zh}真好吃!`);
+  spawnDinoParticles(stage, [emoji, "😋", "✨"]);
+  speakHomeSoft(word);
+  setTimeout(() => { if (el.isConnected) el.remove(); }, 460);
+}
+
+function pokeDinoInteraction(btn) {
+  const now = Date.now();
+  dinoTapStreak = (now - dinoLastTapAt < 1400) ? dinoTapStreak + 1 : 1;
+  dinoLastTapAt = now;
+  if (dinoComboTimer) clearTimeout(dinoComboTimer);
+  dinoComboTimer = setTimeout(() => { dinoTapStreak = 0; dinoComboTimer = null; }, 1600);
+
+  const stage = btn && btn.closest(".bc-dino-stage");
+  const st = stageMeta(state.stage);
+  const next = nextStage(st.key);
+  const canEvoNow = Boolean(next && state.growth >= next.min);
+  const isEgg = st.key === "egg";
+  const isPower = st.key === "super" || st.key === "ultra";
+
+  /* 1. 连击彩蛋（6 连击：好痒转晕；3 连击：兴奋欢呼撒花） */
+  if (dinoTapStreak >= 6) {
+    dinoTapStreak = 0;
+    sfx("boing");
+    triggerDinoAnim(btn, "is-dizzy", 760);
+    setDinoBubble(`😆 哈哈好痒！${dinoName()}要转晕啦~`);
+    spawnDinoParticles(stage, ["💫", "😆", "🌀", "✨"]);
+    return;
+  }
+  if (dinoTapStreak === 3) {
+    sfx("excellent");
+    triggerDinoAnim(btn, "is-cheer", 680);
+    setDinoBubble(`🎉 Yay! ${childName()}和我超合拍!`);
+    spawnDinoParticles(stage, ["🌟", "💛", "🎉", "✨", "💚"]);
+    return;
+  }
+
+  /* 2. 每日首次点恐龙：时段英语问候 + 惊喜彩星 */
+  const today = localDayStamp();
+  let isFirstToday = false;
+  try {
+    if (localStorage.getItem(DINO_DAILY_POKE_KEY) !== today) {
+      localStorage.setItem(DINO_DAILY_POKE_KEY, today);
+      isFirstToday = true;
+    }
+  } catch (e) { /* private mode */ }
+  if (isFirstToday) {
+    const h = new Date().getHours();
+    const greet = h < 12
+      ? { en: "Good morning", zh: "早安，新的一天加油!" }
+      : h < 18
+        ? { en: "Good afternoon", zh: "下午好，一起玩英语吧!" }
+        : { en: "Good evening", zh: "晚上好，学一会儿再休息!" };
+    sfx("excellent");
+    triggerDinoAnim(btn, isEgg ? "is-wiggle" : "is-cheer", 680);
+    setDinoBubble(`✨ ${greet.en}! ${greet.zh}`);
+    spawnDinoParticles(stage, ["🌟", "💛", "✨", "💚"]);
+    speakHomeSoft(greet.en);
+    return;
+  }
+
+  /* 3. 状态感知提示（小概率触发，贴心不打扰） */
+  const roll = Math.random();
+  if (canEvoNow && roll < 0.22) {
+    sfx("excellent");
+    triggerDinoAnim(btn, "is-cheer", 660);
+    setDinoBubble(`✨ 我准备好进化啦！点左上角看看!`);
+    spawnDinoParticles(stage, ["✨", "🌟", "💫"]);
+    return;
+  }
+  if (Number(state.spins) > 0 && roll < 0.16) {
+    sfx("star");
+    triggerDinoAnim(btn, "is-wiggle", 600);
+    setDinoBubble(`🎁 右边蛋巢还有 ${state.spins} 次转盘礼物哦!`);
+    spawnDinoParticles(stage, ["🎁", "✨", "💛"]);
+    return;
+  }
+
+  /* 4. 开口说英语（约 38% 概率读已学单词/错题词） */
+  if (roll < 0.38) {
+    const picked = pickHomeReviewWord();
+    if (picked && picked.word) {
+      const w = picked.word;
+      const em = w.emoji || "📖";
+      const anim = isEgg ? "is-wiggle" : (Math.random() < 0.5 ? "is-poked" : "is-cheer");
+      sfx("tap");
+      triggerDinoAnim(btn, anim, 580);
+      setDinoBubble(picked.isWrong
+        ? `${em} 记住我哦：${w.word} · ${w.zh}`
+        : `${em} ${w.word} · ${w.zh}`);
+      spawnDinoParticles(stage, isPower ? ["⚡", "🌟", "✨"] : ["🎵", "✨", "💛"]);
+      speakHomeSoft(w.word);
+      if (Math.random() < 0.2) maybeSpawnHomeSnack(stage);
+      return;
+    }
+  }
+
+  /* 5. 日常多动作轮换 + 阶段专属台词 + 随机掉落投喂小零食 */
+  sfx("star");
+  const animPool = isEgg
+    ? ["is-wiggle", "is-poked"]
+    : ["is-poked", "is-wiggle", "is-spin", "is-cheer"];
+  const freshAnims = animPool.filter((a) => a !== dinoLastAnim);
+  const chosenAnim = freshAnims[Math.floor(Math.random() * freshAnims.length)] || animPool[0];
+  dinoLastAnim = chosenAnim;
+  triggerDinoAnim(btn, chosenAnim, chosenAnim === "is-spin" ? 680 : 580);
+
+  const lines = isEgg
+    ? DINO_EGG_GREETINGS
+    : (isPower && Math.random() < 0.35 ? DINO_ULTRA_GREETINGS : DINO_GREETINGS);
+  let nextIdx = Math.floor(Math.random() * lines.length);
+  if (lines === DINO_GREETINGS && lines.length > 1) {
+    while (nextIdx === dinoGreetIdx) nextIdx = Math.floor(Math.random() * lines.length);
+    dinoGreetIdx = nextIdx;
+  }
+  const text = lines[nextIdx]
+    .replaceAll("{name}", dinoName())
+    .replaceAll("{child}", childName());
+  setDinoBubble(text);
+
+  const particleSets = isPower
+    ? [["⚡", "🌟", "🔥"], ["✨", "👑", "💛"]]
+    : [["💛", "✨", "💚"], ["🎵", "⭐", "💕"], ["🍀", "✨", "💛"]];
+  spawnDinoParticles(stage, particleSets[Math.floor(Math.random() * particleSets.length)]);
+
+  if (Math.random() < 0.25) maybeSpawnHomeSnack(stage);
 }
 
 /* 首页 CTA 按钮专用品牌 Logo（仅此一处使用，不再抽公共组件） */
@@ -13111,7 +13567,7 @@ function screenHome() {
         ${HOME_WORDS_BAG_SVG}<span class="bc-prop-label">单词本</span>
       </button>
       <div class="bc-dino-stage">
-        <div class="bc-bubble">${DINO_GREETINGS[dinoGreetIdx].replace("{name}", dinoName())}</div>
+        <div class="bc-bubble">${DINO_GREETINGS[dinoGreetIdx].replaceAll("{name}", dinoName()).replaceAll("{child}", childName())}</div>
         <div class="bc-dino-pad"></div>
         <div class="bc-dino-shadow"></div>
         <button class="bc-dino-btn ${dinoCls}" data-action="poke-dino" aria-label="和小恐龙${dinoName()}互动">${dino(state.stage)}</button>
@@ -14588,10 +15044,37 @@ function confirmBuy() {
 }
 function equipBg(id) {
   if (!state.bgOwned.includes(id)) return;
+  if (state.bg === id) return;
   state.bg = id;
   sfx("tap");
   save();
-  render();
+  /* 原地更新预览区与卡片选中态，不重建整页 DOM，避免恐龙与天空动画重置 */
+  const preview = $(".collect-preview");
+  const grid = $(".bg-grid");
+  if (preview && grid) {
+    BACKGROUNDS.forEach((b) => preview.classList.remove(`bg-${b.cls}`));
+    preview.classList.add(bgClass(id));
+    grid.querySelectorAll(".bg-item[data-id]").forEach((item) => {
+      const itemId = item.dataset.id;
+      const owned = state.bgOwned.includes(itemId) || state.bg === itemId;
+      if (!owned) return;
+      const using = state.bg === itemId;
+      item.classList.toggle("using", using);
+      const priceEl = item.querySelector(".price");
+      if (priceEl) {
+        priceEl.className = "price owned";
+        priceEl.textContent = using ? "使用中" : "已拥有";
+      }
+      const oldIco = item.querySelector(".check-ico, .action");
+      if (oldIco) {
+        oldIco.outerHTML = using
+          ? `<span class="check-ico">${I.check(12)}</span>`
+          : `<span class="action" style="width:1.625rem;height:1.625rem;border-radius:0.5625rem;background:#2E8B57;color:#fff;display:grid;place-items:center">${I.arrow(12)}</span>`;
+      }
+    });
+  } else {
+    render();
+  }
   toast(`场景已切换为「${bgMeta(id).name}」`);
 }
 

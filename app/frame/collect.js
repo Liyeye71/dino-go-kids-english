@@ -87,10 +87,37 @@ function confirmBuy() {
 }
 function equipBg(id) {
   if (!state.bgOwned.includes(id)) return;
+  if (state.bg === id) return;
   state.bg = id;
   sfx("tap");
   save();
-  render();
+  /* 原地更新预览区与卡片选中态，不重建整页 DOM，避免恐龙与天空动画重置 */
+  const preview = $(".collect-preview");
+  const grid = $(".bg-grid");
+  if (preview && grid) {
+    BACKGROUNDS.forEach((b) => preview.classList.remove(`bg-${b.cls}`));
+    preview.classList.add(bgClass(id));
+    grid.querySelectorAll(".bg-item[data-id]").forEach((item) => {
+      const itemId = item.dataset.id;
+      const owned = state.bgOwned.includes(itemId) || state.bg === itemId;
+      if (!owned) return;
+      const using = state.bg === itemId;
+      item.classList.toggle("using", using);
+      const priceEl = item.querySelector(".price");
+      if (priceEl) {
+        priceEl.className = "price owned";
+        priceEl.textContent = using ? "使用中" : "已拥有";
+      }
+      const oldIco = item.querySelector(".check-ico, .action");
+      if (oldIco) {
+        oldIco.outerHTML = using
+          ? `<span class="check-ico">${I.check(12)}</span>`
+          : `<span class="action" style="width:1.625rem;height:1.625rem;border-radius:0.5625rem;background:#2E8B57;color:#fff;display:grid;place-items:center">${I.arrow(12)}</span>`;
+      }
+    });
+  } else {
+    render();
+  }
   toast(`场景已切换为「${bgMeta(id).name}」`);
 }
 

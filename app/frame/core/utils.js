@@ -105,7 +105,7 @@ function shuffle(arr) {
   }
   return a;
 }
-function bgClass(bg) { return bg === "sunset" ? "bg-sunset" : bg === "night" ? "bg-night" : "bg-jungle"; }
+function bgClass(bg) { return `bg-${bgMeta(bg).cls}`; }
 let _bgMetaMap = null;
 function bgMeta(id) {
   if (!_bgMetaMap) _bgMetaMap = new Map(BACKGROUNDS.map((b) => [b.id, b]));
