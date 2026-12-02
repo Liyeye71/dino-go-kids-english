@@ -101,14 +101,94 @@
   box-shadow:0 0.0625rem 0.25rem rgba(60,40,10,.2);z-index:2}
 .ref-listen-mark.bad{background:#E8604A;color:#fff}
 
-/* 情景对话：动物园贴纸对话框（角色头像 + 名字牌 + 气泡尾巴 + 场景小装饰） */
-.ref-dialog-card{position:relative;display:flex;flex-direction:column;gap:0.75rem;flex:none}
+/* 情景对话：贴纸对话框（多套纯 CSS 场景背景 + 角色头像 + 名字牌 + 气泡尾巴） */
+.ref-dialog-card{position:relative;display:flex;flex-direction:column;gap:0.7rem;flex:none;
+  padding:0.9rem 0.85rem 0.75rem;border-radius:1.45rem;overflow:hidden;isolation:isolate;
+  border:0.14rem solid var(--dlg-border,#DEC497);
+  background:var(--dlg-bg,linear-gradient(180deg,#F5FBE8 0%,#E5F4CE 100%));
+  box-shadow:0 0.28rem 0 var(--dlg-shade,rgba(92,65,29,.14)),inset 0 0.125rem 0 rgba(255,255,255,.78)}
+.ref-dialog-card::before,.ref-dialog-card::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0}
+
+/* 背景 1：森林草坪（暖阳 + 双层草坡） */
+.ref-dialog-card[data-bg="meadow"]{
+  --dlg-border:#9EC481;--dlg-shade:rgba(93,138,63,.22);
+  --dlg-reply-bg:#EFFCE6;--dlg-name-bg:#FFE49A;--dlg-reply-name-bg:#D6F3C4;
+  --dlg-story-bg:rgba(255,252,238,.92);--dlg-story-border:#B7D69A;
+  --dlg-bg:
+    radial-gradient(circle at 88% 14%,rgba(255,244,178,.85) 0 1.9rem,rgba(255,244,178,0) 4.4rem),
+    radial-gradient(115% 58% at 18% 106%,rgba(147,207,112,.45) 0 58%,transparent 59%),
+    radial-gradient(110% 56% at 86% 108%,rgba(123,191,92,.38) 0 56%,transparent 57%),
+    linear-gradient(180deg,#F2FBEC 0%,#E1F4D3 62%,#D3EEBE 100%);
+}
+/* 背景 2：晴空白云（柔蓝天空 + 多层蓬松云朵） */
+.ref-dialog-card[data-bg="sky"]{
+  --dlg-border:#8FBFDF;--dlg-shade:rgba(76,127,168,.2);
+  --dlg-reply-bg:#EDF7FF;--dlg-name-bg:#FFE69B;--dlg-reply-name-bg:#CDE9FF;
+  --dlg-story-bg:rgba(255,255,255,.88);--dlg-story-border:#A6CFE9;
+  --dlg-bg:
+    radial-gradient(circle at 16% 20%,rgba(255,255,255,.9) 0 1.65rem,transparent 1.7rem),
+    radial-gradient(circle at 24% 24%,rgba(255,255,255,.88) 0 2.1rem,transparent 2.15rem),
+    radial-gradient(circle at 33% 22%,rgba(255,255,255,.85) 0 1.45rem,transparent 1.5rem),
+    radial-gradient(circle at 76% 18%,rgba(255,255,255,.86) 0 1.5rem,transparent 1.55rem),
+    radial-gradient(circle at 84% 22%,rgba(255,255,255,.84) 0 1.9rem,transparent 1.95rem),
+    radial-gradient(120% 42% at 50% 108%,rgba(255,255,255,.7) 0 52%,transparent 53%),
+    linear-gradient(180deg,#DDF1FF 0%,#EAF7FF 58%,#F7FCFF 100%);
+}
+/* 背景 3：蜜桃日落（落日暖晕 + 柔粉晚霞） */
+.ref-dialog-card[data-bg="sunset"]{
+  --dlg-border:#E3A985;--dlg-shade:rgba(176,104,64,.2);
+  --dlg-reply-bg:#FFF1EB;--dlg-name-bg:#FFD996;--dlg-reply-name-bg:#FFD5C8;
+  --dlg-story-bg:rgba(255,248,238,.92);--dlg-story-border:#EAB996;
+  --dlg-bg:
+    radial-gradient(circle at 82% 20%,rgba(255,232,163,.95) 0 2.1rem,rgba(255,196,136,.35) 3.8rem,transparent 5.6rem),
+    radial-gradient(115% 52% at 22% 108%,rgba(246,177,138,.36) 0 56%,transparent 57%),
+    radial-gradient(110% 48% at 84% 110%,rgba(237,156,129,.32) 0 54%,transparent 55%),
+    linear-gradient(180deg,#FFE7D6 0%,#FFF0DF 54%,#FFE2CC 100%);
+}
+/* 背景 4：绘本方格纸（淡蓝格子 + 左侧装订红线） */
+.ref-dialog-card[data-bg="notebook"]{
+  --dlg-border:#CBB896;--dlg-shade:rgba(128,104,70,.18);
+  --dlg-reply-bg:#FFF8E3;--dlg-name-bg:#FFE29A;--dlg-reply-name-bg:#FFE7B8;
+  --dlg-story-bg:rgba(255,253,245,.94);--dlg-story-border:#D6C4A3;
+  --dlg-bg:
+    linear-gradient(90deg,transparent 0 1.45rem,rgba(232,126,118,.28) 1.45rem 1.56rem,transparent 1.56rem),
+    repeating-linear-gradient(0deg,transparent 0 1.25rem,rgba(124,167,204,.18) 1.25rem 1.32rem),
+    repeating-linear-gradient(90deg,transparent 0 1.25rem,rgba(124,167,204,.14) 1.25rem 1.32rem),
+    linear-gradient(180deg,#FFFDF7 0%,#FBF5E6 100%);
+}
+/* 背景 5：暖阳野餐（柔和草莓奶黄格纹） */
+.ref-dialog-card[data-bg="picnic"]{
+  --dlg-border:#E3B498;--dlg-shade:rgba(170,108,82,.18);
+  --dlg-reply-bg:#FFF0F3;--dlg-name-bg:#FFE394;--dlg-reply-name-bg:#FFD8E2;
+  --dlg-story-bg:rgba(255,252,246,.92);--dlg-story-border:#E9C3AB;
+  --dlg-bg:
+    radial-gradient(circle at 50% 45%,rgba(255,253,247,.58) 0%,rgba(255,253,247,0) 74%),
+    repeating-linear-gradient(90deg,rgba(244,173,164,.16) 0 1.35rem,transparent 1.35rem 2.7rem),
+    repeating-linear-gradient(0deg,rgba(248,205,134,.18) 0 1.35rem,transparent 1.35rem 2.7rem),
+    linear-gradient(180deg,#FFF9EE 0%,#FFF2E3 100%);
+}
+/* 背景 6：星光剧场（薰衣草浅紫 + 散落星点与柔月晕） */
+.ref-dialog-card[data-bg="starry"]{
+  --dlg-border:#B29EDB;--dlg-shade:rgba(104,84,158,.2);
+  --dlg-reply-bg:#F4EEFF;--dlg-name-bg:#FFE6A3;--dlg-reply-name-bg:#E1D4FF;
+  --dlg-story-bg:rgba(255,252,255,.9);--dlg-story-border:#C4B3E6;
+  --dlg-bg:
+    radial-gradient(circle at 14% 18%,rgba(255,248,204,.9) 0 1.3rem,rgba(255,248,204,0) 3.4rem),
+    radial-gradient(circle at 28% 24%,rgba(255,255,255,.95) 0 0.16rem,transparent 0.22rem),
+    radial-gradient(circle at 64% 16%,rgba(255,245,186,.95) 0 0.2rem,transparent 0.26rem),
+    radial-gradient(circle at 82% 28%,rgba(255,255,255,.92) 0 0.15rem,transparent 0.21rem),
+    radial-gradient(circle at 46% 32%,rgba(255,245,186,.85) 0 0.13rem,transparent 0.19rem),
+    radial-gradient(circle at 88% 72%,rgba(255,255,255,.88) 0 0.16rem,transparent 0.22rem),
+    radial-gradient(circle at 18% 78%,rgba(255,245,186,.88) 0 0.15rem,transparent 0.21rem),
+    linear-gradient(180deg,#EAE3FF 0%,#F3EEFF 56%,#FBEFFF 100%);
+}
+
 /* 角落藤叶 / 草地 / 脚印：只在动物园场景渲染，放在气泡下层 */
 .ref-dialog-zoo{position:absolute;inset:0;pointer-events:none;z-index:0}
 .ref-dialog-zoo svg{position:absolute;display:block}
-.ref-dialog-zoo .zd-vine{top:-0.75rem;right:-0.5rem;width:5.25rem}
-.ref-dialog-zoo .zd-paws{bottom:-0.5rem;left:-0.375rem;width:4.25rem;opacity:.9}
-.ref-dialog-zoo .zd-grass{bottom:-0.375rem;right:0.5rem;width:3.25rem;opacity:.9}
+.ref-dialog-zoo .zd-vine{top:-0.35rem;right:-0.35rem;width:5rem;opacity:.88}
+.ref-dialog-zoo .zd-paws{bottom:-0.25rem;left:-0.15rem;width:4rem;opacity:.78}
+.ref-dialog-zoo .zd-grass{bottom:-0.2rem;right:0.45rem;width:3.1rem;opacity:.82}
 .ref-dialog-row{position:relative;z-index:1;display:flex;align-items:flex-end;gap:0.75rem}
 .ref-dialog-row.reply{justify-content:flex-end}
 .ref-dialog-person{width:4.5rem;height:5.75rem;flex:none;display:grid;place-items:end center}
@@ -122,8 +202,8 @@
 /* 气泡小尾巴，指向说话的角色 */
 .ref-dialog-bubble::after{content:"";position:absolute;left:-0.4rem;bottom:0.5rem;width:0.65rem;height:0.65rem;background:var(--sticker-paper);
   border-left:0.125rem solid var(--sticker-ink);border-bottom:0.125rem solid var(--sticker-ink);border-bottom-left-radius:0.2rem;transform:rotate(45deg)}
-.ref-dialog-row.reply .ref-dialog-bubble{border-radius:1.25rem 1.25rem 0.25rem 1.25rem;background:#FFF0F3}
-.ref-dialog-row.reply .ref-dialog-bubble::after{left:auto;right:-0.4rem;border-left:0;border-bottom:0;
+.ref-dialog-row.reply .ref-dialog-bubble{border-radius:1.25rem 1.25rem 0.25rem 1.25rem;background:var(--dlg-reply-bg,#FFF0F3)}
+.ref-dialog-row.reply .ref-dialog-bubble::after{left:auto;right:-0.4rem;border-left:0;border-bottom:0;background:var(--dlg-reply-bg,#FFF0F3);
   border-right:0.125rem solid var(--sticker-ink);border-bottom:0.125rem solid var(--sticker-ink);border-bottom-left-radius:0;border-bottom-right-radius:0.2rem}
 .ref-dialog-bubble p{flex:1;min-width:0;font-size:0.9375rem;font-weight:var(--w-bold);line-height:1.4;color:#4B3626}
 /* A 的提问气泡：点击即可朗读整句，右下角附迷你喇叭角标提示可点读 */
@@ -136,9 +216,9 @@
   text-decoration:underline dashed #E0A458;text-underline-offset:0.22em;text-decoration-thickness:0.09em}
 /* 名字牌：压在气泡上边缘的小贴纸 */
 .ref-dialog-name{position:absolute;top:-0.65rem;left:0.75rem;z-index:2;display:inline-flex;align-items:center;width:auto;height:auto;
-  padding:0.0625rem 0.5rem;border:0.09375rem solid var(--sticker-ink);border-radius:999px;background:#FFE49A;color:var(--sticker-ink);
+  padding:0.0625rem 0.5rem;border:0.09375rem solid var(--sticker-ink);border-radius:999px;background:var(--dlg-name-bg,#FFE49A);color:var(--sticker-ink);
   font-size:0.6875rem;font-weight:var(--w-black);line-height:1.5;white-space:nowrap;box-shadow:0 0.125rem 0 rgba(92,65,29,.28)}
-.ref-dialog-row.reply .ref-dialog-name{left:auto;right:0.75rem;background:#FFD9E3}
+.ref-dialog-row.reply .ref-dialog-name{left:auto;right:0.75rem;background:var(--dlg-reply-name-bg,#FFD9E3)}
 /* 气泡里的动物照片：小相框 + 轻微倾斜 */
 .ref-dialog-pic{width:3rem;height:3rem;flex:none;margin-left:auto;display:grid;place-items:center;padding:0.125rem;
   border:0.09375rem solid var(--sticker-line);border-radius:0.75rem;background:#FFFDF6;box-shadow:0 0.125rem 0 rgba(92,65,29,.16);transform:rotate(3deg)}
@@ -158,7 +238,7 @@
 .quiz-ref-page .ref-dialog-sentences .option .dlg-sentence{font-size:clamp(0.8125rem,3vw,1rem);line-height:1.35;font-weight:var(--w-bold);white-space:normal;overflow-wrap:anywhere}
 /* 故事剧场串联条（半程微剧场 / Mini-BOSS / 终极 BOSS） */
 .ref-dialog-story{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;
-  padding:0.3rem 0.65rem;border:0.1rem solid #DEC394;border-radius:999px;background:#FFF8E6;
+  padding:0.3rem 0.65rem;border:0.1rem solid var(--dlg-story-border,#DEC394);border-radius:999px;background:var(--dlg-story-bg,#FFF8E6);
   font-size:0.75rem;font-weight:var(--w-bold);color:#7B5628}
 .ref-dialog-story .rds-tag{font-weight:var(--w-black);color:#9A5B1A;white-space:nowrap}
 .ref-dialog-story .rds-step{color:#8D7558;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -7534,6 +7534,8 @@ const TRAVEL_SAFETY_IMGS = {
   "zebra crossing": "images/words/transport/zebra-crossing.webp",
   seatbelt: "images/words/transport/seatbelt.webp",
   helmet: "images/words/transport/helmet.webp",
+  "bus stop": "images/words/transport/bus-stop.webp",
+  ticket: "images/words/transport/ticket.webp",
 };
 const TRAVEL_SAFETY_WORDS = [
   ["traffic light", "红绿灯", "/ˈtræfɪk laɪt/", "Red means stop, green means go.", "🚦"],
@@ -7653,7 +7655,14 @@ const TRAVEL_LIFE_RULES = {
 /* 从全局词库 DINO_WORD_LIBRARY 扩充旅途高频词（自带音标、例句与离线 Ana 语音） */
 const TRAVEL_LIB_VEHICLES = buildLibraryWords(
   ["subway", "ship", "truck"],
-  { picHint: "猜猜这是什么交通工具" }
+  {
+    picHint: "猜猜这是什么交通工具",
+    imgMap: {
+      subway: "images/words/transport/subway.webp",
+      ship: "images/words/transport/ship.webp",
+      truck: "images/words/transport/truck.webp",
+    },
+  }
 );
 const TRAVEL_LIB_PLACES = buildLibraryWords(
   ["city", "village", "country", "hospital", "supermarket", "cinema", "farm"],
@@ -8184,6 +8193,9 @@ const SCHOOL_SCENE_CLUES = {
 /* 校园礼仪与生活好习惯词表（暂用 emoji 兜底展示，后续可逐步补插画） */
 const SCHOOL_HABIT_WORD_IMGS = {
   soap: "images/words/tool/soap.webp",
+  towel: "images/words/tool/towel.webp",
+  lunchbox: "images/words/tool/lunchbox.webp",
+  "trash bin": "images/words/tool/trash-bin.webp",
 };
 const SCHOOL_HABIT_WORDS = [
   ["soap", "肥皂", "/səʊp/", "Wash hands with soap.", "🧼"],
@@ -8207,6 +8219,8 @@ const SCHOOL_HABIT_ACTION_IMGS = {
   "line up": "images/words/action/school-line-up.webp",
   "wash hands": "images/words/action/school-wash-hands.webp",
   "take a nap": "images/words/action/school-take-a-nap.webp",
+  "wash dishes": "images/words/action/school-wash-dishes.webp",
+  "tidy up": "images/words/action/school-tidy-up.webp",
 };
 const SCHOOL_HABIT_ACTIONS = [
   { word: "raise hand", zh: "举手", phon: "/reɪz hænd/", example: "Raise your hand to answer.", emoji: "✋", motion: "stand" },
@@ -8337,12 +8351,22 @@ const SCHOOL_LIB_TABLEWARE = buildLibraryWords(
 );
 const SCHOOL_LIB_FOOD = buildLibraryWords(
   ["noodles", "egg", "sandwich", "dumpling", "soup", "salad", "pear", "tomato"],
-  { subType: "food", picHint: "猜猜这是什么食物", imgMap: { pear: "images/words/food/pear.webp" } }
+  {
+    subType: "food",
+    picHint: "猜猜这是什么食物",
+    imgMap: {
+      pear: "images/words/food/pear.webp",
+      noodles: "images/words/food/noodles.webp",
+    },
+  }
 );
 const SCHOOL_LIB_ACTIONS = buildLibraryWords(
   ["learn", "listen", "think", "paint", "fold", "show", "clean", "sweep", "wash", "share", "help", "thank"],
-  { category: "verb" }
-).map((w) => (w.word === "clean" ? { ...w, zh: "打扫" } : w));
+  {
+    category: "verb",
+    imgMap: { clean: "images/words/action/school-clean.webp" },
+  }
+).map((w) => (w.word === "clean" ? { ...w, zh: "打扫", motion: "dance" } : w));
 
 const SCHOOL_ALL_WORDS = [
   ...SCHOOL_WORDS,
@@ -11264,7 +11288,7 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
     listEl.innerHTML = buildRecordsHtml();
   }
 
-  function buildOverlay(fromChest) {
+  function wheelUiState(fromChest) {
     const free = pendingSpins();
     const balance = starBalance();
     const coupons = Array.isArray(state.coupons) ? state.coupons : [];
@@ -11283,10 +11307,12 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
         ? "免费机会不消耗星星，未使用会保留到下次"
         : `每 ${WHEEL_COST} ★ 转一次，抽中的奖励找爸爸妈妈兑换`;
     const hint = `${baseHint}；今天还剩 ${dailyLeft}/${DAILY_LIMIT} 次`;
+    return { free, balance, coupons, dailyLeft, btnText, disabled, hint };
+  }
 
-    const records = buildRecordsHtml();
-
-    const winPop = lastWon ? `<div class="lw-win-mask">
+  function buildWinPopHtml() {
+    if (!lastWon) return "";
+    return `<div class="lw-win-mask">
       <div class="lw-win-card">
         <div class="lw-win-ribbon">🎉 恭喜中奖啦！ 🎉</div>
         <div class="lw-win-ico">${lastWon.icon}</div>
@@ -11294,7 +11320,37 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
         <p>已放入下方抽奖记录，快找爸爸妈妈兑换吧~</p>
         <button type="button" class="btn lw-win-ok" data-action="wheel-win-ok">开心收下！</button>
       </div>
-    </div>` : "";
+    </div>`;
+  }
+
+  /* 仅局部同步转盘抽屉状态与中奖浮层，避免 openOverlay 重建整棵 DOM 触发抽屉重弹顿挫 */
+  function syncWheelPanel() {
+    const sheet = document.querySelector("#overlay-root .lucky-wheel-sheet");
+    if (!sheet) return;
+    const ui = wheelUiState(false);
+    const hintEl = sheet.querySelector(".lw-head p");
+    const starEl = sheet.querySelector("#lw-star-val");
+    const freeEl = sheet.querySelector("#lw-free-val");
+    const btnEl = sheet.querySelector("#lw-spin-btn");
+    const countEl = sheet.querySelector(".lw-history-head span");
+    const listEl = sheet.querySelector(".lw-history-list");
+    if (hintEl) hintEl.textContent = ui.hint;
+    if (starEl) starEl.textContent = fmt(ui.balance);
+    if (freeEl) freeEl.textContent = ui.free;
+    if (btnEl) {
+      btnEl.textContent = ui.btnText;
+      btnEl.disabled = ui.disabled;
+    }
+    if (countEl) countEl.textContent = `已抽 ${ui.coupons.length} 次 · 兑换请家长核销`;
+    if (listEl) listEl.innerHTML = buildRecordsHtml();
+    sheet.querySelectorAll(".lw-win-mask").forEach((el) => el.remove());
+    if (lastWon) sheet.insertAdjacentHTML("beforeend", buildWinPopHtml());
+  }
+
+  function buildOverlay(fromChest) {
+    const { free, balance, coupons, btnText, disabled, hint } = wheelUiState(fromChest);
+    const records = buildRecordsHtml();
+    const winPop = buildWinPopHtml();
 
     return `<div class="overlay"><div class="sheet lucky-wheel-sheet">
       <div class="lw-paper">
@@ -11454,8 +11510,7 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
         if (rimEl) rimEl.classList.remove("spinning-fast");
         sfx("win");
         launchConfetti();
-        const root = document.getElementById("overlay-root");
-        if (root && root.querySelector(".lucky-wheel-sheet")) openOverlay(buildOverlay(false));
+        syncWheelPanel();
         render();
       }
     }
@@ -11465,7 +11520,9 @@ if ("serviceWorker" in navigator && !window.__DINOGO_SINGLE__ && /^https?:$/.tes
   function closeWinPop() {
     lastWon = null;
     sfx("tap");
-    openOverlay(buildOverlay(false));
+    const masks = document.querySelectorAll("#overlay-root .lucky-wheel-sheet .lw-win-mask");
+    if (masks.length) masks.forEach((el) => el.remove());
+    else syncWheelPanel();
   }
 
   /* 家长核销：先点「家长核销」进入确认，再由家长点「确认」 */

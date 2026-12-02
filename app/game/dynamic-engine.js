@@ -131,6 +131,20 @@
     };
   }
 
+  /* 检查词池是否足以支撑情景对话（保证同词性干扰项达标，避免退化为简陋兜底问答） */
+  function canBoostDialog(pool, isEnlighten) {
+    const minSameCat = isEnlighten ? 2 : 3;
+    const dialogWords = (pool || []).filter((w) => fitsRule(w, RULE_BY_KEY.dialog));
+    if (dialogWords.length < minSameCat) return false;
+    const byCat = {};
+    for (let i = 0; i < dialogWords.length; i++) {
+      const cat = dialogWords[i].category || "";
+      byCat[cat] = (byCat[cat] || 0) + 1;
+      if (byCat[cat] >= minSameCat) return true;
+    }
+    return false;
+  }
+
   /* 组卷策略（以 16 关为例，按比例自动适配任意总关数）：
      - 每关固定 5 道题，6 种题型轮换，确保同关视觉结构尽量不重复
      - 前期（1~7 关）：1 pic + 1 action + 1 memory + 2 互动，不出对话
@@ -169,6 +183,22 @@
         dialogQuota = 2;
       } else if (level > halfLevel) {
         dialogQuota = level % 2 === 0 ? 2 : 1;
+      }
+      /* 5 星关卡复习（直接叠加）：普通关按阶段提高情景对话概率，里程碑/BOSS 保持原剧情幕数 */
+      if (opts && opts.fullStarReview && !storyTier && canBoostDialog(pool, isEnlighten)) {
+        const maxReviewDialog = isEnlighten ? Math.min(3, size) : Math.min(4, size);
+        const dialogWordCount = pool.filter((w) => fitsRule(w, RULE_BY_KEY.dialog)).length;
+        if (level < halfLevel) {
+          const boost = Math.random() < 0.7 ? 1 : 2;
+          dialogQuota = dialogWordCount < 4 ? 1 : boost;
+        } else if (level > miniBossLevel) {
+          const r = Math.random();
+          if (r < 0.55) dialogQuota += 1;
+          else if (r < 0.85) dialogQuota += 2;
+        } else {
+          if (Math.random() < 0.8) dialogQuota += 1;
+        }
+        dialogQuota = Math.min(dialogQuota, maxReviewDialog);
       }
     }
 
@@ -392,10 +422,12 @@
         targetPool = new Set(allSceneWords.filter((w) => wrongWords.has(w.word)).map((w) => w.word));
       }
 
-      /* 满星关重玩：只从当前场景已解锁的单词出题，题干与选项都不引入新词 */
+      /* 满星关重玩：从当前场景已解锁词 + 本场景未消除错词出题，避免未解锁错词被过滤而无法消错 */
       let practicePool = null;
       if (opts.fromUnlocked && typeof isWordUnlocked === "function") {
-        const unlockedWords = allSceneWords.filter((w) => isWordUnlocked(w.word, theme.id, sceneId));
+        const unlockedWords = allSceneWords.filter(
+          (w) => isWordUnlocked(w.word, theme.id, sceneId) || (targetPool && targetPool.has(w.word))
+        );
         if (unlockedWords.length >= 3) practicePool = unlockedWords;
       }
 
@@ -415,17 +447,19 @@
 
       const questions = buildSession(level, sessionPool, sceneId, null, targetPool, totalLevels, {
         skipColor: Boolean(practicePool),
+        fullStarReview: Boolean(opts.fullStarReview),
       });
       const levelCtx = { level, totalLevels };
       const tasks = questions
         .filter((q) => theme.games[q.gameType] && theme.games[q.gameType].render)
         .map((q) => toTask(q, optionPool, dlg, sceneId, sessionPool, null, wordMap, levelCtx));
 
-      /* 兜底补题：普通 BOSS 关优先补 dialog，前 50% 关（不含半程第 8 关）不补 dialog */
+      /* 兜底补题：普通 BOSS 关优先补 dialog，前 50% 关（不含半程第 8 关与 5 星复习）不补 dialog */
       const isBoss = level === totalLevels && !enlightenOn();
+      const allowEarlyDialog = Boolean(opts.fullStarReview);
       const allowed = isBoss
         ? typesForCurrentTheme(["dialog"])
-        : typesForCurrentTheme(IMPLEMENTED_TYPES).filter((t) => level >= Math.floor(totalLevels / 2) || t !== "dialog");
+        : typesForCurrentTheme(IMPLEMENTED_TYPES).filter((t) => allowEarlyDialog || level >= Math.floor(totalLevels / 2) || t !== "dialog");
       const filled = fillTasks(tasks, size, optionPool, dlg, sceneId, allowed.length ? allowed : IMPLEMENTED_TYPES, sessionPool, targetPool, wordMap).slice(0, size);
       /* 选项图片按本场景词池解析：动作动词取 action 目录，保证听音戳泡泡能显示动词图片 */
       return filled.map((task) => (task.isColor ? task : attachOptionArt(task, allSceneWords, wordMap)));

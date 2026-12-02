@@ -89,6 +89,8 @@ const TRAVEL_SAFETY_IMGS = {
   "zebra crossing": "images/words/transport/zebra-crossing.webp",
   seatbelt: "images/words/transport/seatbelt.webp",
   helmet: "images/words/transport/helmet.webp",
+  "bus stop": "images/words/transport/bus-stop.webp",
+  ticket: "images/words/transport/ticket.webp",
 };
 const TRAVEL_SAFETY_WORDS = [
   ["traffic light", "红绿灯", "/ˈtræfɪk laɪt/", "Red means stop, green means go.", "🚦"],
@@ -208,7 +210,14 @@ const TRAVEL_LIFE_RULES = {
 /* 从全局词库 DINO_WORD_LIBRARY 扩充旅途高频词（自带音标、例句与离线 Ana 语音） */
 const TRAVEL_LIB_VEHICLES = buildLibraryWords(
   ["subway", "ship", "truck"],
-  { picHint: "猜猜这是什么交通工具" }
+  {
+    picHint: "猜猜这是什么交通工具",
+    imgMap: {
+      subway: "images/words/transport/subway.webp",
+      ship: "images/words/transport/ship.webp",
+      truck: "images/words/transport/truck.webp",
+    },
+  }
 );
 const TRAVEL_LIB_PLACES = buildLibraryWords(
   ["city", "village", "country", "hospital", "supermarket", "cinema", "farm"],

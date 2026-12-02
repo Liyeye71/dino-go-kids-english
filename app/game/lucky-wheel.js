@@ -281,7 +281,7 @@
     listEl.innerHTML = buildRecordsHtml();
   }
 
-  function buildOverlay(fromChest) {
+  function wheelUiState(fromChest) {
     const free = pendingSpins();
     const balance = starBalance();
     const coupons = Array.isArray(state.coupons) ? state.coupons : [];
@@ -300,10 +300,12 @@
         ? "免费机会不消耗星星，未使用会保留到下次"
         : `每 ${WHEEL_COST} ★ 转一次，抽中的奖励找爸爸妈妈兑换`;
     const hint = `${baseHint}；今天还剩 ${dailyLeft}/${DAILY_LIMIT} 次`;
+    return { free, balance, coupons, dailyLeft, btnText, disabled, hint };
+  }
 
-    const records = buildRecordsHtml();
-
-    const winPop = lastWon ? `<div class="lw-win-mask">
+  function buildWinPopHtml() {
+    if (!lastWon) return "";
+    return `<div class="lw-win-mask">
       <div class="lw-win-card">
         <div class="lw-win-ribbon">🎉 恭喜中奖啦！ 🎉</div>
         <div class="lw-win-ico">${lastWon.icon}</div>
@@ -311,7 +313,37 @@
         <p>已放入下方抽奖记录，快找爸爸妈妈兑换吧~</p>
         <button type="button" class="btn lw-win-ok" data-action="wheel-win-ok">开心收下！</button>
       </div>
-    </div>` : "";
+    </div>`;
+  }
+
+  /* 仅局部同步转盘抽屉状态与中奖浮层，避免 openOverlay 重建整棵 DOM 触发抽屉重弹顿挫 */
+  function syncWheelPanel() {
+    const sheet = document.querySelector("#overlay-root .lucky-wheel-sheet");
+    if (!sheet) return;
+    const ui = wheelUiState(false);
+    const hintEl = sheet.querySelector(".lw-head p");
+    const starEl = sheet.querySelector("#lw-star-val");
+    const freeEl = sheet.querySelector("#lw-free-val");
+    const btnEl = sheet.querySelector("#lw-spin-btn");
+    const countEl = sheet.querySelector(".lw-history-head span");
+    const listEl = sheet.querySelector(".lw-history-list");
+    if (hintEl) hintEl.textContent = ui.hint;
+    if (starEl) starEl.textContent = fmt(ui.balance);
+    if (freeEl) freeEl.textContent = ui.free;
+    if (btnEl) {
+      btnEl.textContent = ui.btnText;
+      btnEl.disabled = ui.disabled;
+    }
+    if (countEl) countEl.textContent = `已抽 ${ui.coupons.length} 次 · 兑换请家长核销`;
+    if (listEl) listEl.innerHTML = buildRecordsHtml();
+    sheet.querySelectorAll(".lw-win-mask").forEach((el) => el.remove());
+    if (lastWon) sheet.insertAdjacentHTML("beforeend", buildWinPopHtml());
+  }
+
+  function buildOverlay(fromChest) {
+    const { free, balance, coupons, btnText, disabled, hint } = wheelUiState(fromChest);
+    const records = buildRecordsHtml();
+    const winPop = buildWinPopHtml();
 
     return `<div class="overlay"><div class="sheet lucky-wheel-sheet">
       <div class="lw-paper">
@@ -471,8 +503,7 @@
         if (rimEl) rimEl.classList.remove("spinning-fast");
         sfx("win");
         launchConfetti();
-        const root = document.getElementById("overlay-root");
-        if (root && root.querySelector(".lucky-wheel-sheet")) openOverlay(buildOverlay(false));
+        syncWheelPanel();
         render();
       }
     }
@@ -482,7 +513,9 @@
   function closeWinPop() {
     lastWon = null;
     sfx("tap");
-    openOverlay(buildOverlay(false));
+    const masks = document.querySelectorAll("#overlay-root .lucky-wheel-sheet .lw-win-mask");
+    if (masks.length) masks.forEach((el) => el.remove());
+    else syncWheelPanel();
   }
 
   /* 家长核销：先点「家长核销」进入确认，再由家长点「确认」 */

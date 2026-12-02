@@ -62,8 +62,20 @@
     tryPattern(/\banimals?\b/gi);
   }
 
+  /* 情景对话卡片多套纯 CSS 背景主题，按题轮换且相邻两题不重复 */
+  const DIALOG_BG_STYLES = ["meadow", "sky", "sunset", "notebook", "picnic", "starry"];
+  let _lastDialogBg = "";
+  function pickDialogBg() {
+    const candidates = DIALOG_BG_STYLES.filter((id) => id !== _lastDialogBg);
+    const list = candidates.length ? candidates : DIALOG_BG_STYLES;
+    const picked = list[Math.floor(Math.random() * list.length)];
+    _lastDialogBg = picked;
+    return picked;
+  }
+
   /* 情景对话 build */
   function buildDialog(task, pool) {
+    task.dialogBg = pickDialogBg();
     /* 模板库：按题目来源主题 / 场景收紧对话内容，每日混抽时使用原主题句式 */
     const dlg = window.DialogTemplates
       ? window.DialogTemplates.build(task, pool, { themeId: task.themeId || currentTheme().id, sceneId: task.sceneId || state.scene })
@@ -231,7 +243,7 @@
       ? `<div class="ref-dialog-story"><span class="rds-tag">📖 ${esc(q.storyBeat.title)}</span><span class="rds-step">${q.storyBeat.step}/${q.storyBeat.total} · ${esc(q.storyBeat.label)}</span></div>`
       : "";
     return {
-      body: `<div class="ref-dialog-card">
+      body: `<div class="ref-dialog-card" data-bg="${esc(q.dialogBg || "meadow")}">
                 ${storyBanner}
                 ${zooDeco}
                 <div class="ref-dialog-row">${person(cast && cast.ask, "boy")}

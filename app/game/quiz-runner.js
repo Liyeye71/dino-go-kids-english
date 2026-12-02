@@ -85,6 +85,9 @@ function startQuiz(level, opts = {}) {
   const prog = themeProgress();
   const cleared = Boolean(prog.cleared && prog.cleared[lvl]);
   const replay = Boolean(opts.replay) || cleared || lvl < prog.level;
+  const fullStar = window.STARS_PER_LEVEL || 5;
+  const best = (prog.stars && prog.stars[lvl]) || 0;
+  const fullStarReview = Boolean(opts.fullStarReview) || (cleared && best >= fullStar);
   if (lvl > prog.level) {
     toast("先完成前面的关卡吧");
     return;
@@ -92,7 +95,11 @@ function startQuiz(level, opts = {}) {
   cancelTaskPrompt();
   quiz = createQuiz({
     level: lvl,
-    order: DynamicEngine.buildTasks(lvl, { replay, fromUnlocked: Boolean(opts.fromUnlocked) }),
+    order: DynamicEngine.buildTasks(lvl, {
+      replay,
+      fromUnlocked: Boolean(opts.fromUnlocked),
+      fullStarReview,
+    }),
   });
   lastResult = null;
   levelCue(currentTheme().id);

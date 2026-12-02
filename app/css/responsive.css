@@ -375,12 +375,66 @@
 }
 .bc-dino-btn.ultra { filter: drop-shadow(0 0 1.25rem rgba(255,210,90,.55)) drop-shadow(0 0.75rem 1rem rgba(48,104,64,.22)); }
 .bc-dino-btn.is-poked { animation: bcDinoJump .55s var(--pop-ease) both; }
+.bc-dino-btn.is-wiggle { animation: bcDinoWiggle .58s ease-in-out both; }
+.bc-dino-btn.is-spin { animation: bcDinoSpin .66s cubic-bezier(.34,1.35,.64,1) both; }
+.bc-dino-btn.is-cheer { animation: bcDinoCheer .64s var(--pop-ease) both; }
+.bc-dino-btn.is-dizzy { animation: bcDinoDizzy .72s ease-in-out both; }
+.bc-dino-btn.is-eat { animation: bcDinoEat .58s ease-in-out both; }
 .bc-dino-btn img, .bc-dino-btn svg { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 @keyframes bcDinoBreathe { 0%,100%{transform:translateY(0) scale(1,1)} 50%{transform:translateY(-0.35rem) scale(.985,1.028)} }
 @keyframes bcDinoJump {
   0%{transform:translateY(0) scale(1,1)} 25%{transform:translateY(0.25rem) scale(1.08,.9)}
   58%{transform:translateY(-1.75rem) scale(.95,1.06)} 82%{transform:translateY(0.1rem) scale(1.04,.96)} 100%{transform:translateY(0) scale(1,1)}
 }
+@keyframes bcDinoWiggle {
+  0%,100%{transform:rotate(0) scale(1)} 20%{transform:rotate(-9deg) scale(1.03,.97)}
+  45%{transform:rotate(9deg) scale(.98,1.04)} 70%{transform:rotate(-6deg) scale(1.02,.98)} 88%{transform:rotate(4deg)}
+}
+@keyframes bcDinoSpin {
+  0%{transform:translateY(0) rotate(0) scale(1)} 35%{transform:translateY(-1.1rem) rotate(190deg) scale(1.06)}
+  75%{transform:translateY(-0.35rem) rotate(368deg) scale(.97,1.04)} 100%{transform:translateY(0) rotate(360deg) scale(1)}
+}
+@keyframes bcDinoCheer {
+  0%{transform:translateY(0) scale(1)} 22%{transform:translateY(0.2rem) scale(1.1,.88)}
+  52%{transform:translateY(-2.1rem) scale(1.08,1.12)} 78%{transform:translateY(-0.2rem) scale(1.03,.96)} 100%{transform:translateY(0) scale(1)}
+}
+@keyframes bcDinoDizzy {
+  0%,100%{transform:translateX(0) rotate(0)} 18%{transform:translateX(-0.55rem) rotate(-11deg) scale(.97,1.03)}
+  38%{transform:translateX(0.55rem) rotate(11deg) scale(1.03,.97)} 58%{transform:translateX(-0.4rem) rotate(-8deg)}
+  78%{transform:translateX(0.35rem) rotate(6deg)}
+}
+@keyframes bcDinoEat {
+  0%,100%{transform:scale(1,1)} 25%{transform:scale(1.1,.9)} 45%{transform:scale(.96,1.06)}
+  68%{transform:scale(1.07,.93)} 85%{transform:scale(.99,1.02)}
+}
+.bc-bubble.is-pop { animation: bcBubblePop .34s var(--pop-ease) both, bcBubbleFloat 3.6s ease-in-out .34s infinite; }
+@keyframes bcBubblePop {
+  0%{transform:translateX(-50%) scale(.84)} 65%{transform:translateX(-50%) scale(1.06)} 100%{transform:translateX(-50%) scale(1)}
+}
+/* 首页恐龙互动：随机掉落的可点击小零食 */
+.bc-dino-snack {
+  position: absolute; bottom: 38%; z-index: 12; display: inline-flex; align-items: center; gap: 0.25rem;
+  padding: 0.3rem 0.65rem; border-radius: 999px; background: #FFFDF7;
+  border: 0.125rem solid #5C411D; box-shadow: 0 0.22rem 0 #D8BA88, 0 0.45rem 0.9rem rgba(92,65,29,.16);
+  font-size: 0.78rem; font-weight: var(--w-black); color: var(--sticker-ink); cursor: pointer;
+  animation: bcSnackPop .38s var(--pop-ease) both, bcSnackBob 2.2s ease-in-out .38s infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-dino-snack.is-left { left: -1.6rem; }
+.bc-dino-snack.is-right { right: -1.6rem; }
+.bc-dino-snack .bc-snack-em { font-size: 1.2rem; line-height: 1; }
+.bc-dino-snack .bc-snack-tag { white-space: nowrap; }
+.bc-dino-snack.is-flying { pointer-events: none; animation: bcSnackFeed .42s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes bcSnackPop { 0%{opacity:0;transform:scale(.4) translateY(0.6rem)} 100%{opacity:1;transform:scale(1) translateY(0)} }
+@keyframes bcSnackBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-0.3rem)} }
+@keyframes bcSnackFeed {
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(0,-1.2rem) scale(.25)}
+}
+.bc-dino-snack.is-left.is-flying { animation: bcSnackFeedL .42s cubic-bezier(.4,0,.2,1) forwards; }
+.bc-dino-snack.is-right.is-flying { animation: bcSnackFeedR .42s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes bcSnackFeedL { 0%{opacity:1;transform:translate(0,0) scale(1)} 100%{opacity:0;transform:translate(4.5rem,-1.1rem) scale(.25)} }
+@keyframes bcSnackFeedR { 0%{opacity:1;transform:translate(0,0) scale(1)} 100%{opacity:0;transform:translate(-4.5rem,-1.1rem) scale(.25)} }
 .bc-bubble {
   position: absolute; top: -1.75rem; left: 50%; transform: translateX(-50%);
   padding: 0.375rem 0.875rem; border-radius: 6.1875rem; background: var(--sticker-paper);

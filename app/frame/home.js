@@ -149,36 +149,278 @@ const DINO_GREETINGS = [
   "Let's go! 冒险开始!",
   "今天也要开心学单词!",
   "Roar~ 我是最勇敢的{name}!",
+  "{child}，今天也要加油哦!",
 ];
-let dinoGreetIdx = 0;
+const DINO_EGG_GREETINGS = [
+  "咚咚！{name}快破壳啦~",
+  "蛋壳里暖烘烘的，再点点我!",
+  "Hi {child}! 我在里面听你读英语!",
+  "摇一摇，快要见到你啦 ✨",
+];
+const DINO_ULTRA_GREETINGS = [
+  "Roar! 究极{name}能量满满 ⚡",
+  "Super power! 一起去征服新关卡!",
+  "闪闪发光！今天也所向披靡 ★",
+];
+const DINO_HOME_SNACKS = [
+  { word: "apple", zh: "苹果", emoji: "🍎" },
+  { word: "banana", zh: "香蕉", emoji: "🍌" },
+  { word: "strawberry", zh: "草莓", emoji: "🍓" },
+  { word: "orange", zh: "橙子", emoji: "🍊" },
+  { word: "watermelon", zh: "西瓜", emoji: "🍉" },
+  { word: "cake", zh: "蛋糕", emoji: "🍰" },
+  { word: "milk", zh: "牛奶", emoji: "🥛" },
+  { word: "carrot", zh: "胡萝卜", emoji: "🥕" },
+];
+const DINO_POKE_ANIMS = ["is-poked", "is-wiggle", "is-spin", "is-cheer", "is-dizzy", "is-eat"];
+const DINO_DAILY_POKE_KEY = "dinogo.dailyPoke";
 
-function pokeDinoInteraction(btn) {
-  sfx("star");
-  if (DINO_GREETINGS.length > 1) {
-    let next = dinoGreetIdx;
-    while (next === dinoGreetIdx) next = Math.floor(Math.random() * DINO_GREETINGS.length);
-    dinoGreetIdx = next;
-  }
-  const bubble = $(".bc-bubble");
-  if (bubble) bubble.textContent = DINO_GREETINGS[dinoGreetIdx].replaceAll("{name}", dinoName());
-  if (btn) {
-    btn.classList.remove("is-poked");
-    void btn.offsetWidth;
-    btn.classList.add("is-poked");
-    setTimeout(() => btn.classList.remove("is-poked"), 580);
-    const stage = btn.closest(".bc-dino-stage");
-    if (stage) {
-      ["💛", "✨", "💚"].forEach((sym, i) => {
-        const sp = document.createElement("span");
-        sp.className = "bc-heart-pop";
-        sp.textContent = sym;
-        sp.style.setProperty("--hx", `${(i - 1) * 34}px`);
-        sp.style.animationDelay = `${i * 75}ms`;
-        stage.appendChild(sp);
-        setTimeout(() => sp.remove(), 950);
-      });
+let dinoGreetIdx = 0;
+let dinoTapStreak = 0;
+let dinoLastTapAt = 0;
+let dinoLastSpeakAt = 0;
+let dinoLastAnim = "";
+let dinoAnimTimer = null;
+let dinoComboTimer = null;
+let dinoSnackTimer = null;
+let _homeUnlockedCache = { len: -1, list: [] };
+
+function localDayStamp() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+function getHomeUnlockedWords() {
+  const len = (state && Array.isArray(state.unlocked)) ? state.unlocked.length : 0;
+  if (_homeUnlockedCache.len === len) return _homeUnlockedCache.list;
+  const list = (typeof allThemeWords === "function" && typeof isWordUnlocked === "function")
+    ? allThemeWords().filter((w) => w && w.word && isWordUnlocked(w.word, w.themeId, w.sceneId))
+    : [];
+  _homeUnlockedCache = { len, list };
+  return list;
+}
+
+function pickHomeReviewWord() {
+  const unlocked = getHomeUnlockedWords();
+  if (!unlocked.length) return null;
+  /* 有未消除错词时 40% 概率优先冒出提醒复习 */
+  if (typeof WrongBank !== "undefined" && Math.random() < 0.4) {
+    const wrongMatches = unlocked.filter((w) => WrongBank.isWrongWord(WrongBank.makeId(w.sceneId || w.themeId, w.word)));
+    if (wrongMatches.length) {
+      return { word: wrongMatches[Math.floor(Math.random() * wrongMatches.length)], isWrong: true };
     }
   }
+  return { word: unlocked[Math.floor(Math.random() * unlocked.length)], isWrong: false };
+}
+
+function setDinoBubble(text) {
+  const bubble = $(".bc-bubble");
+  if (!bubble) return;
+  bubble.textContent = text;
+  bubble.classList.remove("is-pop");
+  void bubble.offsetWidth;
+  bubble.classList.add("is-pop");
+}
+
+function triggerDinoAnim(btn, cls, dur = 600) {
+  if (!btn || !btn.isConnected) return;
+  if (dinoAnimTimer) { clearTimeout(dinoAnimTimer); dinoAnimTimer = null; }
+  DINO_POKE_ANIMS.forEach((c) => btn.classList.remove(c));
+  void btn.offsetWidth;
+  btn.classList.add(cls);
+  dinoAnimTimer = setTimeout(() => {
+    if (btn.isConnected) btn.classList.remove(cls);
+    dinoAnimTimer = null;
+  }, dur);
+}
+
+function spawnDinoParticles(stage, symbols) {
+  if (!stage || !stage.isConnected) return;
+  /* 限制同时存在的粒子数量，防止连续狂点造成 DOM 堆积 */
+  const existing = stage.querySelectorAll(".bc-heart-pop");
+  if (existing.length > 9) {
+    for (let i = 0; i < existing.length - 6; i++) existing[i].remove();
+  }
+  const mid = (symbols.length - 1) / 2;
+  symbols.forEach((sym, i) => {
+    const sp = document.createElement("span");
+    sp.className = "bc-heart-pop";
+    sp.textContent = sym;
+    sp.style.setProperty("--hx", `${Math.round((i - mid) * 32)}px`);
+    sp.style.animationDelay = `${i * 65}ms`;
+    stage.appendChild(sp);
+    setTimeout(() => { if (sp.isConnected) sp.remove(); }, 950);
+  });
+}
+
+function speakHomeSoft(text) {
+  if (!text || typeof speak !== "function") return;
+  const now = Date.now();
+  if (now - dinoLastSpeakAt < 420) return;
+  dinoLastSpeakAt = now;
+  if (typeof stopSpeak === "function") stopSpeak();
+  speak(text);
+}
+
+function maybeSpawnHomeSnack(stage) {
+  if (!stage || !stage.isConnected || state.stage === "egg") return;
+  if (stage.querySelector(".bc-dino-snack")) return;
+  const snack = DINO_HOME_SNACKS[Math.floor(Math.random() * DINO_HOME_SNACKS.length)];
+  const side = Math.random() < 0.5 ? "left" : "right";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `bc-dino-snack is-${side}`;
+  btn.dataset.action = "feed-home-dino";
+  btn.dataset.word = snack.word;
+  btn.dataset.zh = snack.zh;
+  btn.dataset.emoji = snack.emoji;
+  btn.setAttribute("aria-label", `喂小恐龙吃 ${snack.word}`);
+  btn.innerHTML = `<span class="bc-snack-em" aria-hidden="true">${snack.emoji}</span><span class="bc-snack-tag">${snack.word}</span>`;
+  stage.appendChild(btn);
+  if (dinoSnackTimer) clearTimeout(dinoSnackTimer);
+  dinoSnackTimer = setTimeout(() => {
+    if (btn.isConnected && !btn.classList.contains("is-flying")) btn.remove();
+    dinoSnackTimer = null;
+  }, 6000);
+}
+
+function feedHomeDino(el) {
+  if (!el || !el.isConnected || el.classList.contains("is-flying")) return;
+  if (dinoSnackTimer) { clearTimeout(dinoSnackTimer); dinoSnackTimer = null; }
+  const word = el.dataset.word || "apple";
+  const zh = el.dataset.zh || "小零食";
+  const emoji = el.dataset.emoji || "🍎";
+  const stage = el.closest(".bc-dino-stage");
+  const dinoBtn = stage && stage.querySelector(".bc-dino-btn");
+  el.classList.add("is-flying");
+  sfx("crunch");
+  triggerDinoAnim(dinoBtn, "is-eat", 620);
+  setDinoBubble(`😋 Yummy! ${word} · ${zh}真好吃!`);
+  spawnDinoParticles(stage, [emoji, "😋", "✨"]);
+  speakHomeSoft(word);
+  setTimeout(() => { if (el.isConnected) el.remove(); }, 460);
+}
+
+function pokeDinoInteraction(btn) {
+  const now = Date.now();
+  dinoTapStreak = (now - dinoLastTapAt < 1400) ? dinoTapStreak + 1 : 1;
+  dinoLastTapAt = now;
+  if (dinoComboTimer) clearTimeout(dinoComboTimer);
+  dinoComboTimer = setTimeout(() => { dinoTapStreak = 0; dinoComboTimer = null; }, 1600);
+
+  const stage = btn && btn.closest(".bc-dino-stage");
+  const st = stageMeta(state.stage);
+  const next = nextStage(st.key);
+  const canEvoNow = Boolean(next && state.growth >= next.min);
+  const isEgg = st.key === "egg";
+  const isPower = st.key === "super" || st.key === "ultra";
+
+  /* 1. 连击彩蛋（6 连击：好痒转晕；3 连击：兴奋欢呼撒花） */
+  if (dinoTapStreak >= 6) {
+    dinoTapStreak = 0;
+    sfx("boing");
+    triggerDinoAnim(btn, "is-dizzy", 760);
+    setDinoBubble(`😆 哈哈好痒！${dinoName()}要转晕啦~`);
+    spawnDinoParticles(stage, ["💫", "😆", "🌀", "✨"]);
+    return;
+  }
+  if (dinoTapStreak === 3) {
+    sfx("excellent");
+    triggerDinoAnim(btn, "is-cheer", 680);
+    setDinoBubble(`🎉 Yay! ${childName()}和我超合拍!`);
+    spawnDinoParticles(stage, ["🌟", "💛", "🎉", "✨", "💚"]);
+    return;
+  }
+
+  /* 2. 每日首次点恐龙：时段英语问候 + 惊喜彩星 */
+  const today = localDayStamp();
+  let isFirstToday = false;
+  try {
+    if (localStorage.getItem(DINO_DAILY_POKE_KEY) !== today) {
+      localStorage.setItem(DINO_DAILY_POKE_KEY, today);
+      isFirstToday = true;
+    }
+  } catch (e) { /* private mode */ }
+  if (isFirstToday) {
+    const h = new Date().getHours();
+    const greet = h < 12
+      ? { en: "Good morning", zh: "早安，新的一天加油!" }
+      : h < 18
+        ? { en: "Good afternoon", zh: "下午好，一起玩英语吧!" }
+        : { en: "Good evening", zh: "晚上好，学一会儿再休息!" };
+    sfx("excellent");
+    triggerDinoAnim(btn, isEgg ? "is-wiggle" : "is-cheer", 680);
+    setDinoBubble(`✨ ${greet.en}! ${greet.zh}`);
+    spawnDinoParticles(stage, ["🌟", "💛", "✨", "💚"]);
+    speakHomeSoft(greet.en);
+    return;
+  }
+
+  /* 3. 状态感知提示（小概率触发，贴心不打扰） */
+  const roll = Math.random();
+  if (canEvoNow && roll < 0.22) {
+    sfx("excellent");
+    triggerDinoAnim(btn, "is-cheer", 660);
+    setDinoBubble(`✨ 我准备好进化啦！点左上角看看!`);
+    spawnDinoParticles(stage, ["✨", "🌟", "💫"]);
+    return;
+  }
+  if (Number(state.spins) > 0 && roll < 0.16) {
+    sfx("star");
+    triggerDinoAnim(btn, "is-wiggle", 600);
+    setDinoBubble(`🎁 右边蛋巢还有 ${state.spins} 次转盘礼物哦!`);
+    spawnDinoParticles(stage, ["🎁", "✨", "💛"]);
+    return;
+  }
+
+  /* 4. 开口说英语（约 38% 概率读已学单词/错题词） */
+  if (roll < 0.38) {
+    const picked = pickHomeReviewWord();
+    if (picked && picked.word) {
+      const w = picked.word;
+      const em = w.emoji || "📖";
+      const anim = isEgg ? "is-wiggle" : (Math.random() < 0.5 ? "is-poked" : "is-cheer");
+      sfx("tap");
+      triggerDinoAnim(btn, anim, 580);
+      setDinoBubble(picked.isWrong
+        ? `${em} 记住我哦：${w.word} · ${w.zh}`
+        : `${em} ${w.word} · ${w.zh}`);
+      spawnDinoParticles(stage, isPower ? ["⚡", "🌟", "✨"] : ["🎵", "✨", "💛"]);
+      speakHomeSoft(w.word);
+      if (Math.random() < 0.2) maybeSpawnHomeSnack(stage);
+      return;
+    }
+  }
+
+  /* 5. 日常多动作轮换 + 阶段专属台词 + 随机掉落投喂小零食 */
+  sfx("star");
+  const animPool = isEgg
+    ? ["is-wiggle", "is-poked"]
+    : ["is-poked", "is-wiggle", "is-spin", "is-cheer"];
+  const freshAnims = animPool.filter((a) => a !== dinoLastAnim);
+  const chosenAnim = freshAnims[Math.floor(Math.random() * freshAnims.length)] || animPool[0];
+  dinoLastAnim = chosenAnim;
+  triggerDinoAnim(btn, chosenAnim, chosenAnim === "is-spin" ? 680 : 580);
+
+  const lines = isEgg
+    ? DINO_EGG_GREETINGS
+    : (isPower && Math.random() < 0.35 ? DINO_ULTRA_GREETINGS : DINO_GREETINGS);
+  let nextIdx = Math.floor(Math.random() * lines.length);
+  if (lines === DINO_GREETINGS && lines.length > 1) {
+    while (nextIdx === dinoGreetIdx) nextIdx = Math.floor(Math.random() * lines.length);
+    dinoGreetIdx = nextIdx;
+  }
+  const text = lines[nextIdx]
+    .replaceAll("{name}", dinoName())
+    .replaceAll("{child}", childName());
+  setDinoBubble(text);
+
+  const particleSets = isPower
+    ? [["⚡", "🌟", "🔥"], ["✨", "👑", "💛"]]
+    : [["💛", "✨", "💚"], ["🎵", "⭐", "💕"], ["🍀", "✨", "💛"]];
+  spawnDinoParticles(stage, particleSets[Math.floor(Math.random() * particleSets.length)]);
+
+  if (Math.random() < 0.25) maybeSpawnHomeSnack(stage);
 }
 
 /* 首页 CTA 按钮专用品牌 Logo（仅此一处使用，不再抽公共组件） */
@@ -357,7 +599,7 @@ function screenHome() {
         ${HOME_WORDS_BAG_SVG}<span class="bc-prop-label">单词本</span>
       </button>
       <div class="bc-dino-stage">
-        <div class="bc-bubble">${DINO_GREETINGS[dinoGreetIdx].replace("{name}", dinoName())}</div>
+        <div class="bc-bubble">${DINO_GREETINGS[dinoGreetIdx].replaceAll("{name}", dinoName()).replaceAll("{child}", childName())}</div>
         <div class="bc-dino-pad"></div>
         <div class="bc-dino-shadow"></div>
         <button class="bc-dino-btn ${dinoCls}" data-action="poke-dino" aria-label="和小恐龙${dinoName()}互动">${dino(state.stage)}</button>

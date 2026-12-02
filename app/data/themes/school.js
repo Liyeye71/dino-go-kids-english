@@ -126,6 +126,9 @@ const SCHOOL_SCENE_CLUES = {
 /* 校园礼仪与生活好习惯词表（暂用 emoji 兜底展示，后续可逐步补插画） */
 const SCHOOL_HABIT_WORD_IMGS = {
   soap: "images/words/tool/soap.webp",
+  towel: "images/words/tool/towel.webp",
+  lunchbox: "images/words/tool/lunchbox.webp",
+  "trash bin": "images/words/tool/trash-bin.webp",
 };
 const SCHOOL_HABIT_WORDS = [
   ["soap", "肥皂", "/səʊp/", "Wash hands with soap.", "🧼"],
@@ -149,6 +152,8 @@ const SCHOOL_HABIT_ACTION_IMGS = {
   "line up": "images/words/action/school-line-up.webp",
   "wash hands": "images/words/action/school-wash-hands.webp",
   "take a nap": "images/words/action/school-take-a-nap.webp",
+  "wash dishes": "images/words/action/school-wash-dishes.webp",
+  "tidy up": "images/words/action/school-tidy-up.webp",
 };
 const SCHOOL_HABIT_ACTIONS = [
   { word: "raise hand", zh: "举手", phon: "/reɪz hænd/", example: "Raise your hand to answer.", emoji: "✋", motion: "stand" },
@@ -279,12 +284,22 @@ const SCHOOL_LIB_TABLEWARE = buildLibraryWords(
 );
 const SCHOOL_LIB_FOOD = buildLibraryWords(
   ["noodles", "egg", "sandwich", "dumpling", "soup", "salad", "pear", "tomato"],
-  { subType: "food", picHint: "猜猜这是什么食物", imgMap: { pear: "images/words/food/pear.webp" } }
+  {
+    subType: "food",
+    picHint: "猜猜这是什么食物",
+    imgMap: {
+      pear: "images/words/food/pear.webp",
+      noodles: "images/words/food/noodles.webp",
+    },
+  }
 );
 const SCHOOL_LIB_ACTIONS = buildLibraryWords(
   ["learn", "listen", "think", "paint", "fold", "show", "clean", "sweep", "wash", "share", "help", "thank"],
-  { category: "verb" }
-).map((w) => (w.word === "clean" ? { ...w, zh: "打扫" } : w));
+  {
+    category: "verb",
+    imgMap: { clean: "images/words/action/school-clean.webp" },
+  }
+).map((w) => (w.word === "clean" ? { ...w, zh: "打扫", motion: "dance" } : w));
 
 const SCHOOL_ALL_WORDS = [
   ...SCHOOL_WORDS,
