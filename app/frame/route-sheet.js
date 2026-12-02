@@ -47,6 +47,12 @@ function routeFocusLevel(level, smooth = false) {
 
 /* 桌面端辅助：鼠标拖拽横滑 + 垂直滚轮转为横向滚动（用 AbortController 避免重复打开抽屉泄漏 window 监听） */
 let _routeScrollAbort = null;
+function cleanupRouteSheet() {
+  if (_routeScrollAbort) {
+    _routeScrollAbort.abort();
+    _routeScrollAbort = null;
+  }
+}
 function bindRouteScrollInteractions() {
   const viewport = routeViewportEl();
   if (!viewport || viewport.dataset.scrollBound) return;
@@ -468,9 +474,6 @@ function defaultRouteTheme(theme, scene, total) {
     hillFar: "#D7E8C2",
     hillNear: "#BEDA9E",
     ground: "#DCECC6",
-    roadFill: "#F8E9C8",
-    roadStroke: "#C9A56B",
-    roadDash: "#D8B982",
     accent: "#4F9E62",
     zones: [
       { name: "启程探索", emoji: (scene && scene.emoji) || "🌱", from: 1, to: Math.max(1, half), deco: [] },

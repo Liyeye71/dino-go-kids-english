@@ -142,9 +142,26 @@
     const newUnlocked = [...new Set(quiz.newWords || [])];
     /* 满星收藏只在首次拿到满星（5 ★）时 +1，重玩补到满星同样计入 */
     if (stars >= total && prevBest < total) state.threeStars += 1;
-    state.tasks.level = true;
     /* 学习日志记录本次实际获得的星星，重玩不虚增 */
     recordLevel(starGain);
+    /* 今日任务按自然日重置并实际发放首次达成奖励 */
+    const today = dateKey();
+    if (state.tasksDay !== today) {
+      state.tasksDay = today;
+      state.tasks = { level: false, words: false, streak: false };
+    }
+    if (!state.tasks.level) {
+      state.tasks.level = true;
+      state.growth += 60;
+    }
+    if (!state.tasks.words && todayLevels() >= 1) {
+      state.tasks.words = true;
+      state.growth += 40;
+    }
+    if (!state.tasks.streak && typeof streakDays === "function" && streakDays() >= 3) {
+      state.tasks.streak = true;
+      state.stars += 10;
+    }
     const target = stageForGrowth(state.growth);
     const canEvolve = stageIndex(target.key) > stageIndex(state.stage);
     lastResult = {
@@ -182,21 +199,50 @@
     go("result", { replace: true });
   }
 
-  /* 每日随机挑战结算页：10 题 10 星、大星冲击滚数、恐龙欢呼舞台 */
+  /* 每日挑战趣味探险勋章 */
+  function dailyBadgeMeta(r) {
+    if (r.stars >= r.total) return { ico: "🏆", text: "满星飞艇王" };
+    if (r.accuracy >= 80 && r.seconds <= 60) return { ico: "⚡", text: "极速小恐龙" };
+    if (r.accuracy >= 80) return { ico: "🌟", text: "星光探险家" };
+    return { ico: "🎈", text: "飞艇小勇士" };
+  }
+
+  /* 每日随机挑战结算页：「飞艇星光航线」+ 大星滚数爆发 + 可点读萌趣词条 */
   function screenDailyResult(r) {
     const meta = resultMeta(r);
-    const mm = String(Math.floor(r.seconds / 60)).padStart(2, "0");
-    const ss = String(r.seconds % 60).padStart(2, "0");
-    const slotLen = 31;
+    const badge = dailyBadgeMeta(r);
+    const isPerfect = r.stars >= r.total;
+    const pct = Math.round((r.correct / Math.max(1, r.total)) * 100);
+    const startPct = r._fxPlayed ? pct : 0;
+    const balloonStart = Math.max(8, Math.min(92, startPct));
+    const balloonEnd = Math.max(8, Math.min(92, pct));
+
+    const slotLen = 25;
     const slotReel = Array.from({ length: slotLen - 1 }, (_, i) => `<i>${(i + 1) % 10}</i>`).join("") + `<i>${r.correct}</i>`;
     const slotEnd = -((slotLen - 1) * 1.35);
-    const confettiPieces = renderConfetti(r.stars >= r.total ? 32 : 22, "result");
-    const chips = r.wordList.map((w) => `<span class="dv2-chip ${w.ok ? "ok" : "no"}">${w.word} ${w.ok ? "✓" : "✗"}</span>`).join("");
+    const confettiPieces = renderConfetti(isPerfect ? 34 : 22, "result");
 
+    const lib = window.DINO_WORD_LIBRARY || {};
+    const chips = (r.wordList || []).map((w) => {
+      const m = lib[w.word] || {};
+      const ico = m.emoji ? `<span class="dv2-chip-ico" aria-hidden="true">${m.emoji}</span>` : "";
+      const tag = w.ok
+        ? `<span class="dv2-chip-tag" aria-hidden="true">★</span>`
+        : `<span class="dv2-chip-tag" aria-hidden="true">${I.speaker(11, "#B06D18")}</span>`;
+      return `<button type="button" class="dv2-chip ${w.ok ? "ok" : "retry"}" data-action="speak-word" data-word="${esc(w.word)}" aria-label="朗读 ${w.word}">${ico}<span>${esc(w.word)}</span>${tag}</button>`;
+    }).join("");
+
+    const flightText = isPerfect
+      ? `🎈 飞艇冲过终点！满载 <b>${r.stars}</b> 颗星光！`
+      : `🎈 飞艇航程 <b>${pct}%</b> · 再答对 <b>${Math.max(1, r.total - r.correct)}</b> 题冲过皇冠`;
+
+    const canWheel = starBalance() >= 6 || Number(state.spins) > 0;
     const leftBtn = `<button type="button" class="rs2-btn secondary" data-action="close-quiz">回地图</button>`;
     const rightBtn = r.dailyLeft > 0
-      ? `<button type="button" class="rs2-btn primary" data-action="daily-start">再抽一次（剩 ${r.dailyLeft}） ▶</button>`
-      : `<button type="button" class="rs2-btn primary" disabled>明天再来 🌙</button>`;
+      ? `<button type="button" class="rs2-btn primary" data-action="daily-start">再飞一次（剩 ${r.dailyLeft}） ▶</button>`
+      : canWheel
+        ? `<button type="button" class="rs2-btn primary evolve" data-action="wheel-open">🎡 去抽大转盘 ▶</button>`
+        : `<button type="button" class="rs2-btn primary" data-action="home">🦕 回乐园逛逛 ▶</button>`;
 
     return `<section class="screen result-page result-stage-v2 daily-v2 tier-${meta.tier}" data-screen="result">
     <button class="circle-btn result-close" data-action="close-quiz" aria-label="关闭">${I.close(16)}</button>
@@ -207,14 +253,19 @@
     <header class="rs2-hero">
       <div class="rs2-ribbon-wrap">
         <div class="rs2-ribbon">
-          ${meta.tier === "perfect" ? `<span class="rs2-ribbon-ic">${I.crownMini(18, "#8A4F08")}</span>` : ""}
+          ${isPerfect ? `<span class="rs2-ribbon-ic">${I.crownMini(18, "#8A4F08")}</span>` : `<span class="rs2-ribbon-ic">🎈</span>`}
           <h1 class="rs2-title">${meta.banner}</h1>
         </div>
-        <div class="rs2-sub-pill">每日挑战 · 答对 ${r.correct}/${r.total}</div>
+        <div class="rs2-sub-pill">每日飞艇 · 答对 ${r.correct}/${r.total}</div>
       </div>
 
-      <div class="dv2-slot" role="img" aria-label="答对 ${r.correct} 题，获得 ${r.correct} 颗星星">
-        <span class="dv2-slot-emoji" aria-hidden="true">${bigStarSvg(true, 99)}</span>
+      <div class="dv2-slot${r._fxPlayed ? " is-landed" : ""}${isPerfect && r._fxPlayed ? " is-perfect-done" : ""}" role="img" aria-label="答对 ${r.correct} 题，获得 ${r.correct} 颗星星">
+        ${isPerfect ? `<span class="dv2-slot-crown" aria-hidden="true">${I.crownMini(22, "#E59819")}</span>` : ""}
+        <span class="dv2-slot-emoji" aria-hidden="true">
+          ${bigStarSvg(true, 99)}
+          <span class="dv2-slot-ring"></span>
+          <span class="dv2-slot-sparks"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </span>
         <span class="dv2-slot-times" aria-hidden="true">×</span>
         <span class="dv2-slot-window" aria-hidden="true">
           <span class="dv2-slot-reel" style="--dv2-slot-end:${slotEnd}em">${slotReel}</span>
@@ -235,31 +286,30 @@
         <div class="rs2-pills">
           <div class="rs2-pill star">
             <span class="rs2-pill-ic">${star(15, "#FFF2A6", "#B56A10")}</span>
-            <span class="num">+<em class="rs2-count" data-count-to="${r.starGain}">${r.starGain}</em> 星星</span>
+            <span class="num">+<em class="rs2-count" data-count-to="${r.starGain}">${r._fxPlayed ? r.starGain : 0}</em> 星星</span>
           </div>
           <div class="rs2-pill daily">
-            <span class="rs2-pill-ic">🎲</span>
-            <span class="num">今日剩 ${r.dailyLeft} 次</span>
+            <span class="rs2-pill-ic">${badge.ico}</span>
+            <span class="num">${badge.text}</span>
           </div>
         </div>
 
-        <div class="dv2-stats">
-          <div class="ds-stat"><b>${r.accuracy}%</b><span>正确率</span></div>
-          <div class="ds-stat"><b>${mm}:${ss}</b><span>用时</span></div>
-          <div class="ds-stat"><b>${r.total} 题</b><span>本局总量</span></div>
+        <div class="dv2-flight${isPerfect ? " is-perfect" : ""}">
+          <div class="dv2-flight-txt">${flightText}</div>
+          <div class="dv2-flight-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
+            <div class="dv2-flight-fill" data-to-pct="${pct}" style="width:${startPct}%"></div>
+            <span class="dv2-flight-balloon" data-to-left="${balloonEnd}" style="left:${balloonStart}%" aria-hidden="true">🎈</span>
+            <span class="dv2-flight-goal${isPerfect ? " is-lit" : ""}" aria-hidden="true">${I.crownMini(14, isPerfect ? "#8A4F08" : "#B9A582")}</span>
+          </div>
         </div>
 
-        <div class="dv2-chips-row" aria-label="本局单词">
+        <div class="dv2-chips-row" aria-label="本局单词，点击可听发音">
           ${chips}
         </div>
 
         <div class="rs2-actions">
           ${leftBtn}
           ${rightBtn}
-        </div>
-
-        <div class="dv2-note">
-          ${r.enlighten ? "启蒙模式 · " : ""}随机挑战不推进关卡，不计成长值
         </div>
       </div>
     </div>
@@ -507,13 +557,29 @@
       }, startDelay + i * stepMs);
     });
 
-    /* 2. 落星完成后：满星爆发 + 恐龙欢呼 + 奖励数字滚涨 + 成长进度条平滑增长 */
-    const settleAt = slots.length ? startDelay + slots.length * stepMs + 120 : 320;
+    /* 2. 落星/滚数完成后：爆发 + 恐龙欢呼 + 奖励数字滚涨 + 成长条/飞艇航线平滑推进 */
+    const settleAt = slots.length
+      ? startDelay + slots.length * stepMs + 120
+      : (r.mode === "daily" ? 1450 : 320);
     setTimer(() => {
-      if (isPerfect) {
+      if (r.mode === "daily") {
+        const slot = page.querySelector(".dv2-slot");
+        if (slot) {
+          slot.classList.add("is-landed");
+          if (isPerfect) slot.classList.add("is-perfect-done");
+        }
+        playStarChime(isPerfect ? 4 : 3);
+        const fFill = page.querySelector(".dv2-flight-fill[data-to-pct]");
+        const fBalloon = page.querySelector(".dv2-flight-balloon[data-to-left]");
+        if (fFill) {
+          fFill.classList.add("is-growing");
+          fFill.style.width = `${fFill.dataset.toPct}%`;
+        }
+        if (fBalloon) fBalloon.style.left = `${fBalloon.dataset.toLeft}%`;
+      } else if (isPerfect) {
         const arch = page.querySelector(".rs2-stars-arch");
         if (arch) arch.classList.add("is-perfect-done");
-        if (r.mode !== "daily" && typeof sfx === "function") sfx("win");
+        if (typeof sfx === "function") sfx("win");
       }
       cheerDino(page.querySelector(".rs2-dino"));
       animateCounters(page);
@@ -571,9 +637,7 @@
     const fromSrc = dinoArtSrc(info.from.key, state.ultraSkin);
     const toSrc = dinoArtSrc(info.to.key, state.ultraSkin);
 
-    const subNote = info.to.key === "ultra"
-      ? "4 种究极体机甲形态可在图鉴中自由切换"
-      : "已收录进图鉴，外形和能力都更强了！";
+    const subNote = "已收录进图鉴，外形和能力都更强了！";
 
     return `<section class="screen" data-screen="evolution" style="background:#FBF3E3">
     <div class="evo-page evo-stage-v2">

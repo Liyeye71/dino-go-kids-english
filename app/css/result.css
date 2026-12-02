@@ -657,32 +657,85 @@
 }
 
 /* ============================================================
-   🎲 每日挑战专属 (.daily-v2 / .dv2-*)
+   🎈 每日飞艇挑战专属 (.daily-v2 / .dv2-*)
    ============================================================ */
 .daily-v2 .rs2-pill.daily {
   background: linear-gradient(180deg, #F6A9B8 0%, #E77A8C 100%);
   border: 0.125rem solid #C95C70;
-  box-shadow: 0 0.28rem 0 #B24A5D, inset 0 0.15rem 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0.28rem 0 #B24A5D, 0 0.45rem 0.9rem rgba(201, 92, 112, 0.22), inset 0 0.15rem 0 rgba(255, 255, 255, 0.45);
 }
 .dv2-slot {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.22rem;
-  margin-top: 0.15rem;
+  gap: 0.25rem;
+  margin-top: 0.2rem;
+  z-index: 4;
+}
+.dv2-slot-crown {
+  position: absolute;
+  top: -0.95rem;
+  left: 50%;
+  transform: translateX(-50%) scale(0) rotate(-14deg);
+  opacity: 0;
+  filter: drop-shadow(0 0.15rem 0.25rem rgba(180, 110, 15, 0.35));
+  pointer-events: none;
+}
+.dv2-slot.is-perfect-done .dv2-slot-crown {
+  animation: rs2CrownPop 0.52s cubic-bezier(0.2, 1.45, 0.4, 1) forwards;
 }
 .dv2-slot-emoji {
+  position: relative;
   display: flex;
   align-items: center;
   line-height: 1;
   filter: drop-shadow(0 0.25rem 0.35rem rgba(200, 125, 18, 0.38));
   animation: dv2Sparkle 1.4s ease-in-out 0.4s infinite;
 }
+.dv2-slot.is-landed .dv2-slot-emoji {
+  animation: rs2StarSlam 0.46s cubic-bezier(0.16, 1.32, 0.36, 1) both;
+}
 .dv2-slot-emoji svg {
   display: block;
   width: clamp(3rem, 8.6cqw, 4rem);
   height: auto;
 }
+.dv2-slot-ring {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  border: 0.22rem solid #FFE066;
+  opacity: 0;
+  transform: scale(0.45);
+  pointer-events: none;
+}
+.dv2-slot.is-landed .dv2-slot-ring {
+  animation: rs2RingBurst 0.58s ease-out forwards;
+}
+.dv2-slot-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.dv2-slot-sparks i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.38rem;
+  height: 0.38rem;
+  margin: -0.19rem 0 0 -0.19rem;
+  border-radius: 50%;
+  background: #FFE066;
+  opacity: 0;
+}
+.dv2-slot-sparks i:nth-child(even) { background: #FF9F43; width: 0.3rem; height: 0.3rem; }
+.dv2-slot.is-landed .dv2-slot-sparks i:nth-child(1) { --sx: 0rem; --sy: -2.4rem; animation: rs2SparkFly 0.56s ease-out forwards; }
+.dv2-slot.is-landed .dv2-slot-sparks i:nth-child(2) { --sx: 2.15rem; --sy: -1.2rem; animation: rs2SparkFly 0.56s ease-out 0.03s forwards; }
+.dv2-slot.is-landed .dv2-slot-sparks i:nth-child(3) { --sx: 2.15rem; --sy: 1.2rem; animation: rs2SparkFly 0.56s ease-out forwards; }
+.dv2-slot.is-landed .dv2-slot-sparks i:nth-child(4) { --sx: 0rem; --sy: 2.3rem; animation: rs2SparkFly 0.56s ease-out 0.03s forwards; }
+.dv2-slot.is-landed .dv2-slot-sparks i:nth-child(5) { --sx: -2.15rem; --sy: 1.2rem; animation: rs2SparkFly 0.56s ease-out forwards; }
+.dv2-slot.is-landed .dv2-slot-sparks i:nth-child(6) { --sx: -2.15rem; --sy: -1.2rem; animation: rs2SparkFly 0.56s ease-out 0.03s forwards; }
 .dv2-slot-times {
   font-size: clamp(1.15rem, 3.2cqw, 1.5rem);
   font-weight: var(--w-black);
@@ -704,7 +757,7 @@
 .dv2-slot-reel {
   display: flex;
   flex-direction: column;
-  animation: dv2SlotRoll 1.75s cubic-bezier(0.13, 0.86, 0.16, 1) both;
+  animation: dv2SlotRoll 1.48s cubic-bezier(0.13, 0.86, 0.16, 1) both;
 }
 .dv2-slot-reel i {
   display: block;
@@ -714,69 +767,116 @@
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-.dv2-stats {
-  display: flex;
+
+/* 飞艇星光航线进度条（与普通关进化条同款视觉语言） */
+.dv2-flight {
   width: min(100%, 30rem);
-  border-radius: 0.9375rem;
-  background: #F8F1DF;
-  border: 0.09375rem solid #E8D9B3;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.42rem;
 }
-.dv2-stats .ds-stat {
-  flex: 1;
-  text-align: center;
-  padding: 0.45rem 0.25rem;
-  position: relative;
-}
-.dv2-stats .ds-stat + .ds-stat::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 20%;
-  bottom: 20%;
-  width: 0.09375rem;
-  background: #E8D9B3;
-}
-.dv2-stats .ds-stat b {
-  display: block;
-  font-size: clamp(1rem, 2.8cqw, 1.35rem);
+.dv2-flight-txt {
+  font-size: clamp(0.82rem, 2.3cqw, 0.98rem);
   font-weight: var(--w-black);
   color: #5C411D;
-  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
-.dv2-stats .ds-stat span {
-  display: block;
-  font-size: 0.6875rem;
-  font-weight: var(--w-bold);
-  color: #A88F68;
-  margin-top: 0.1rem;
+.dv2-flight-txt b { color: #C97A14; }
+.dv2-flight-track {
+  position: relative;
+  width: 100%;
+  height: 0.95rem;
+  border-radius: 6.1875rem;
+  background: #F4EAD6;
+  border: 0.125rem solid #DFB76C;
+  box-shadow: inset 0 0.125rem 0.25rem rgba(92, 65, 29, 0.1);
 }
+.dv2-flight.is-perfect .dv2-flight-track {
+  border-color: #D8911E;
+  box-shadow: 0 0 0 0.22rem rgba(255, 210, 82, 0.35);
+}
+.dv2-flight-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 6.1875rem;
+  overflow: hidden;
+  background: linear-gradient(90deg, #FFE27A 0%, #F5A628 100%);
+  transition: width 0.85s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+.dv2-flight-fill.is-growing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.72) 50%, transparent 75%);
+  animation: rs2Shimmer 1.1s ease-out 1;
+}
+.dv2-flight-balloon {
+  position: absolute;
+  top: 50%;
+  width: 2.05rem;
+  height: 2.05rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #FFFDF7;
+  border: 0.15625rem solid #E69A32;
+  box-shadow: 0 0.1875rem 0.45rem rgba(180, 110, 18, 0.28);
+  display: grid;
+  place-items: center;
+  font-size: 1.08rem;
+  line-height: 1;
+  z-index: 2;
+  transition: left 0.85s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+.dv2-flight-goal {
+  position: absolute;
+  right: -0.15rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: #F6EFE0;
+  border: 0.125rem solid #DFCCA8;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+.dv2-flight-goal.is-lit {
+  background: linear-gradient(180deg, #FFE47A 0%, #F5AD2B 100%);
+  border-color: #C97F14;
+  box-shadow: 0 0 0 0.18rem rgba(255, 212, 84, 0.35);
+}
+
+/* 可点读萌趣单词贴纸条（答对嫩绿星标 / 未答对暖黄点听，去掉红叉） */
 .dv2-chips-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
+  gap: 0.36rem;
   width: 100%;
 }
 .dv2-chip {
-  padding: 0.22rem 0.58rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+  padding: 0.24rem 0.56rem;
   border-radius: 6.1875rem;
-  font-size: clamp(0.78rem, 2.1cqw, 0.95rem);
-  font-weight: var(--w-bold);
+  font-family: inherit;
+  font-size: clamp(0.76rem, 2.05cqw, 0.92rem);
+  font-weight: var(--w-black);
   white-space: nowrap;
+  cursor: pointer;
   transition: transform 0.14s var(--pop-ease);
 }
-.dv2-chip.ok { background: #E9F7D9; color: #3E6E33; border: 0.09375rem solid #CFE7B7; }
-.dv2-chip.no { background: #FDEDE9; color: #B4543C; border: 0.09375rem solid #F5D2C9; }
-.dv2-chip:active { transform: scale(0.93); }
-.dv2-note {
-  font-size: 0.6875rem;
-  font-weight: var(--w-read);
-  color: #A88F68;
-  text-align: center;
-  line-height: 1.45;
-}
+.dv2-chip-ico { font-size: 0.95em; line-height: 1; }
+.dv2-chip-tag { display: inline-flex; align-items: center; font-size: 0.72rem; line-height: 1; }
+.dv2-chip.ok { background: #E9F7D9; color: #36662C; border: 0.09375rem solid #C7E3AC; }
+.dv2-chip.ok .dv2-chip-tag { color: #E29B1B; }
+.dv2-chip.retry { background: #FFF5DC; color: #8A5B15; border: 0.09375rem solid #EED59D; }
+.dv2-chip:active { transform: scale(0.92); }
+.dv2-chip.is-shaking { animation: shakeAudio .52s cubic-bezier(.36,.07,.19,.97) both; }
 
 /* ============================================================
    进化页专属 (.ev2-*)

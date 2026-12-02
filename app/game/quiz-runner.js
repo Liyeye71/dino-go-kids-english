@@ -18,14 +18,27 @@ function cancelTaskPrompt() {
   if (typeof stopSpeak === "function") stopSpeak();
 }
 
-/* 当前主题（或场景）的「单词 → 插图」索引，避免每个选项都线性查找 */
+/* 当前主题（或场景）的「单词 → 插图」索引，每日挑战跨主题时回退全局索引 */
+let allArtMap = null;
 function artOf(word) {
   const theme = currentTheme();
   const key = `${theme.id}:${state.scene || ""}`;
   if (!artMap || artMap.key !== key) {
     artMap = { key, map: new Map(themeWords().map((w) => [w.word, w.art])) };
   }
-  return artMap.map.get(word) || (() => UNKNOWN_ART(word));
+  const hit = artMap.map.get(word);
+  if (hit) return hit;
+  if (!allArtMap) {
+    allArtMap = new Map();
+    THEMES.forEach((t) => {
+      if (t.scenes && t.scenes.length) {
+        t.scenes.forEach((sc) => (sc.words || []).forEach((w) => { if (w && w.word && w.art && !allArtMap.has(w.word)) allArtMap.set(w.word, w.art); }));
+      } else {
+        (t.words || []).forEach((w) => { if (w && w.word && w.art && !allArtMap.has(w.word)) allArtMap.set(w.word, w.art); });
+      }
+    });
+  }
+  return allArtMap.get(word) || (() => UNKNOWN_ART(word));
 }
 
 /* 每日挑战按题目来源取题型实现；复用 words.js 的 THEME_BY_ID，回退到只读公共实现 */
@@ -133,13 +146,6 @@ function correctFx() {
   </div>`;
 }
 
-/* 答完题后统一的手动“下一题”按钮 */
-function quizNextButton() {
-  if (!quiz) return "";
-  const label = quiz.index >= quiz.order.length - 1 ? "See results" : "Next";
-  return `<button class="btn" data-action="next">${label} ${I.arrow(18)}</button>`;
-}
-
 function screenQuiz() {
   if (!quiz) {
     setTimeout(() => go("home", { replace: true }), 0);
@@ -158,7 +164,7 @@ function screenQuiz() {
     }
     return opt === selected ? `${base} sel` : base;
   };
-  const choiceButton = () => (revealed ? quizNextButton() : "");
+  const choiceButton = () => "";
   const options = (list) => list.map((opt) => {
     const cls = optionClass(opt);
     let mark = "";

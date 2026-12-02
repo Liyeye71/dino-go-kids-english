@@ -200,3 +200,134 @@
 }
 
 
+
+
+/* ---------------- PART 2: 浮空岛游乐场地图页 (.island-map-screen) ---------------- */
+.island-map-screen {
+  position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 16%, rgba(255,255,255,.88) 0%, transparent 42%),
+    radial-gradient(circle at 84% 22%, rgba(255,232,190,.6) 0%, transparent 46%),
+    linear-gradient(180deg, #E8F6E8 0%, #FBF3E3 56%, #F3E5CA 100%);
+  container-type: size; isolation: isolate;
+}
+.im-clouds { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.im-cloud {
+  position: absolute; border-radius: 6rem; background: rgba(255,255,255,.86);
+  box-shadow: 1.5rem 0.35rem 0 -0.15rem rgba(255,255,255,.82), -1.4rem 0.4rem 0 -0.2rem rgba(255,255,255,.76);
+  animation: skyDrift 30s ease-in-out infinite alternate;
+}
+.im-cloud.c1 { width: 5.5rem; height: 1.85rem; left: 6%; top: 16%; }
+.im-cloud.c2 { width: 4.5rem; height: 1.5rem; right: 12%; top: 24%; animation-duration: 24s; opacity: .82; }
+.im-cloud.c3 { width: 6.5rem; height: 2rem; left: 32%; bottom: 20%; animation-duration: 36s; opacity: .62; }
+
+.im-top {
+  position: relative; z-index: 10; flex: none;
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: calc(0.75rem + var(--safe-top)) clamp(0.875rem, 3cqw, 1.5rem) 0.25rem;
+}
+.im-top .unit-tabs { margin: 0; flex: 0 1 auto; }
+.im-top .enlighten-btn { margin-left: auto; }
+
+/* 漂浮的每日随机热气球飞艇 */
+.im-balloon {
+  position: absolute; right: clamp(0.75rem, 3.5cqw, 2rem); top: clamp(4.5rem, 11cqh, 6.2rem);
+  z-index: 11; display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
+  cursor: pointer; animation: zooBalloonFloat 4.6s ease-in-out infinite;
+  transition: transform .15s var(--pop-ease);
+}
+.im-balloon:active { transform: scale(.92); }
+.im-balloon.is-empty { opacity: .58; filter: grayscale(.35); }
+.im-balloon svg { width: clamp(3.2rem, 9.5cqw, 4.75rem); height: auto; filter: drop-shadow(0 0.4rem 0.6rem rgba(120,75,40,.2)); }
+.im-balloon-tag {
+  padding: 0.18rem 0.56rem; border-radius: 6rem; background: #FFFDF7; border: 0.125rem solid #E4CFA9;
+  box-shadow: 0 0.16rem 0 #D4BC91; font-size: 0.65625rem; font-weight: var(--w-black); color: var(--sticker-ink); white-space: nowrap;
+}
+
+/* 浮空岛主舞台（含左右轮播箭头 + 扩大中央主题框） */
+.im-stage {
+  position: relative; z-index: 8; flex: 1; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0.25rem clamp(3.4rem, 9cqw, 5.25rem);
+}
+
+/* 左 / 右 3D 切换箭头按钮 */
+.im-nav-btn {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 14;
+  width: clamp(2.85rem, 7.5cqw, 3.85rem); height: clamp(2.85rem, 7.5cqw, 3.85rem);
+  border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(180deg, #FFFDF7 0%, #FBEED3 100%);
+  border: 0.1875rem solid #5C411D; color: #5C411D;
+  box-shadow: 0 0.3125rem 0 #C89B63, 0 0.65rem 1.25rem rgba(92,65,29,.18), inset 0 0.15rem 0 rgba(255,255,255,.9);
+  cursor: pointer; transition: transform .14s var(--pop-ease), box-shadow .1s ease;
+}
+.im-nav-btn.prev { left: clamp(0.5rem, 2.2cqw, 1.5rem); }
+.im-nav-btn.next { right: clamp(0.5rem, 2.2cqw, 1.5rem); }
+.im-nav-btn:active {
+  transform: translateY(calc(-50% + 0.1875rem)) scale(.92);
+  box-shadow: 0 0.125rem 0 #C89B63, 0 0.25rem 0.625rem rgba(92,65,29,.16);
+}
+.im-nav-btn svg { width: 52%; height: 52%; display: block; }
+
+/* 中央立体浮空主岛（显著放大当前主题框） */
+.im-main-island {
+  position: relative; flex: 0 1 34rem; display: flex; flex-direction: column; align-items: center;
+  animation: imIslandFloat 4.4s ease-in-out infinite;
+}
+.im-main-island.slide-next { animation: imSlideFromRight .34s var(--pop-ease) both; }
+.im-main-island.slide-prev { animation: imSlideFromLeft .34s var(--pop-ease) both; }
+@keyframes imIslandFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-0.42rem)} }
+@keyframes imSlideFromRight { from{opacity:.25;transform:translateX(3.5rem) scale(.92)} to{opacity:1;transform:none} }
+@keyframes imSlideFromLeft  { from{opacity:.25;transform:translateX(-3.5rem) scale(.92)} to{opacity:1;transform:none} }
+
+.im-main-sign {
+  padding: 0.42rem 1.35rem; border-radius: 6rem; background: #FFFDF7; border: 0.1875rem solid #5C411D;
+  box-shadow: 0 0.28rem 0 #D4BC91, 0 0.55rem 1.1rem rgba(92,65,29,.14);
+  font-size: clamp(1.02rem, 3cqw, 1.3rem); font-weight: var(--w-black); color: var(--sticker-ink);
+  margin-bottom: -0.85rem; z-index: 4; white-space: nowrap;
+}
+.im-main-body {
+  position: relative;
+  /* 随屏幕高度放大主题框：优先吃满竖向空间，同时保留左右安全边距 */
+  width: clamp(17rem, min(74cqw, 76cqh), 32rem);
+  display: flex; flex-direction: column; align-items: center;
+}
+.im-main-cover {
+  position: relative; z-index: 3; width: 96%; aspect-ratio: 3 / 2; border-radius: 2rem; overflow: hidden;
+  border: 0.3125rem solid #FFFFFF;
+  background: linear-gradient(180deg, #E8F6E8 0%, #FFF9E8 100%);
+  box-shadow: 0 0.5rem 0 #89BE67, 0 1.2rem 2.2rem rgba(46,107,62,.24);
+  cursor: pointer; transition: transform .16s var(--pop-ease);
+  display: grid; place-items: center;
+}
+.im-main-cover:active { transform: scale(.96); }
+.im-main-cover img.im-cover-full { width: 100%; height: 100%; object-fit: cover; display: block; }
+.im-cover-ribbon {
+  position: absolute; top: 0.85rem; right: 0.85rem; padding: 0.25rem 0.7rem; border-radius: 6rem;
+  background: rgba(255,253,247,.95); border: 0.125rem solid #E4CFA9;
+  font-size: 0.75rem; font-weight: var(--w-black); color: #8A6415;
+  box-shadow: 0 0.2rem 0.5rem rgba(92,65,29,.16);
+}
+/* 轮播指示小圆点 */
+.im-dots {
+  display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+  margin-top: 0.55rem; z-index: 6;
+}
+.im-dot {
+  width: 0.5625rem; height: 0.5625rem; border-radius: 6rem; background: #D9C8AA;
+  border: 0; padding: 0; cursor: pointer; transition: width .22s ease, background .22s ease;
+}
+.im-dot.on { width: 1.65rem; background: var(--green); }
+
+/* 浮空岛底部悬浮旅程宝箱轨 */
+.im-bottom {
+  position: relative; z-index: 10; flex: none;
+  width: min(100%, 42rem); margin: 0 auto;
+  padding: 0 1rem calc(5.25rem + var(--safe-bottom));
+}
+.im-bottom .journey { margin: 0; }
+@media (max-width:560px) {
+  .im-stage { padding: 0.25rem 3.1rem; gap: 0.25rem; }
+  .im-main-body { width: min(100%, 21rem); }
+  .im-balloon { top: 4.5rem; right: 0.45rem; }
+}

@@ -42,6 +42,10 @@ async function recordSay() {
   setRecBtn("准备录音…", true);
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (!$("#rec-btn")) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
     voiceChunks = [];
     voiceRec = new MediaRecorder(stream);
     voiceRec.ondataavailable = (e) => { if (e.data && e.data.size) voiceChunks.push(e.data); };
@@ -104,9 +108,19 @@ function streakDays() {
   }
   return n;
 }
+function joinedDays() {
+  const startKey = state.joinedAt || Object.keys(state.log || {}).sort()[0] || dateKey();
+  const [y, m, d] = startKey.split("-").map(Number);
+  if (!y || !m || !d) return 1;
+  const start = new Date(y, m - 1, d);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(1, Math.floor((today - start) / 86400000) + 1);
+}
 function tasksData(lv, streak) {
+  const doneLevel = lv >= 1 || (state.tasksDay === dateKey() && !!state.tasks.level);
   return [
-    { done: !!state.tasks.level, color: "orange", icon: I.flag, title: "完成 1 次闯关", sub: state.tasks.level ? "今日目标已达成" : "还差 1 次，约 3 分钟", reward: "+60 成长值" },
+    { done: doneLevel, color: "orange", icon: I.flag, title: "完成 1 次闯关", sub: doneLevel ? "今日目标已达成" : "还差 1 次，约 3 分钟", reward: "+60 成长值" },
     { done: lv >= 1, color: "blue", icon: I.book, title: "学会 5 个新单词", sub: `已掌握 ${Math.min(5, lv * 5)} / 5 个`, reward: "+40 成长值" },
     { done: streak >= 3, color: "coral", icon: I.flame, title: "连续学习 3 天", sub: streak ? `已连续 ${streak} 天` : "今天开始计数", reward: "+10 星星" },
   ];
@@ -184,11 +198,6 @@ let dinoAnimTimer = null;
 let dinoComboTimer = null;
 let dinoSnackTimer = null;
 let _homeUnlockedCache = { len: -1, list: [] };
-
-function localDayStamp() {
-  const d = new Date();
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-}
 
 function getHomeUnlockedWords() {
   const len = (state && Array.isArray(state.unlocked)) ? state.unlocked.length : 0;
@@ -333,7 +342,7 @@ function pokeDinoInteraction(btn) {
   }
 
   /* 2. 每日首次点恐龙：时段英语问候 + 惊喜彩星 */
-  const today = localDayStamp();
+  const today = dateKey();
   let isFirstToday = false;
   try {
     if (localStorage.getItem(DINO_DAILY_POKE_KEY) !== today) {
@@ -581,7 +590,7 @@ function screenHome() {
           <span class="bc-ring-ava"><img src="${avatarArtSrc()}" alt=""></span>
         </span>
         <span class="bc-evo-info">
-          <span class="bc-evo-stage">${dinoName()} · ${st.name}</span>
+          <span class="bc-evo-stage">${esc(dinoName())} · ${st.name}</span>
           <span class="bc-evo-sub">${evoSub}</span>
         </span>
       </button>
@@ -599,10 +608,10 @@ function screenHome() {
         ${HOME_WORDS_BAG_SVG}<span class="bc-prop-label">单词本</span>
       </button>
       <div class="bc-dino-stage">
-        <div class="bc-bubble">${DINO_GREETINGS[dinoGreetIdx].replaceAll("{name}", dinoName()).replaceAll("{child}", childName())}</div>
+        <div class="bc-bubble">${esc(DINO_GREETINGS[dinoGreetIdx].replaceAll("{name}", dinoName()).replaceAll("{child}", childName()))}</div>
         <div class="bc-dino-pad"></div>
         <div class="bc-dino-shadow"></div>
-        <button class="bc-dino-btn ${dinoCls}" data-action="poke-dino" aria-label="和小恐龙${dinoName()}互动">${dino(state.stage)}</button>
+        <button class="bc-dino-btn ${dinoCls}" data-action="poke-dino" aria-label="和小恐龙${esc(dinoName())}互动">${dino(state.stage)}</button>
       </div>
       <button class="bc-prop bc-prop-nest ${hasReward ? "has-reward" : ""}" data-action="nest-open" aria-label="恐龙蛋巢奖励与今日任务">
         ${nestSvg}
@@ -763,14 +772,14 @@ function screenProfile() {
     <div class="scroll profile-scroll">
       <div class="profile-head">
         <button class="circle-btn" data-action="home" aria-label="返回">${I.back(18)}</button>
-        <div class="t"><h1>成长档案</h1><p>${childName()} · 和${dinoName()}一起长大的第 1 天</p></div>
+        <div class="t"><h1>成长档案</h1><p>${esc(childName())} · 和${esc(dinoName())}一起长大的第 ${joinedDays()} 天</p></div>
         <button class="circle-btn" data-action="settings" aria-label="设置">${I.gear(19)}</button>
       </div>
 
       <div class="profile-card">
         <svg class="leaf" viewBox="0 0 100 100"><path d="M96 96C92 52 68 20 24 6c8 34 24 58 48 70-18-12-32-26-40-44 24 20 44 42 64 64z" fill="#8FC47A"/></svg>
         <div class="pc-ava"><img class="ava-icon" src="${avatarArtSrc()}" alt=""></div>
-        <div class="pc-main"><b>${childName()}</b><span class="lv">LV.${stageIndex(state.stage) + 1}</span><p>加入 1 天 · 累计闯关 ${totalLevelsDone()} 次</p></div>
+        <div class="pc-main"><b>${esc(childName())}</b><span class="lv">LV.${stageIndex(state.stage) + 1}</span><p>加入 ${joinedDays()} 天 · 累计闯关 ${totalLevelsDone()} 次</p></div>
         <div class="pc-stage"><span class="chip">${I.leaf(11)} ${st.name}</span><p>图鉴 No.${String(stageIndex(state.stage) + 1).padStart(3, "0")}</p></div>
       </div>
 
@@ -798,10 +807,10 @@ function screenProfile() {
 
       <div class="quote-card">
         <div class="qi">${I.flame(18, "#E2A62E")}</div>
-        <div class="q">${dinoName()}说：「今天也一起学 10 分钟吧，我离超级霸王龙又近了一步！」</div>
+        <div class="q">${esc(dinoName())}说：「今天也一起学 10 分钟吧，我离超级霸王龙又近了一步！」</div>
       </div>
 
-      <div class="profile-cta"><button class="btn" data-action="start-quiz">去闯关，帮${dinoName()}进化 <span class="hint">+120 EXP</span></button></div>
+      <div class="profile-cta"><button class="btn" data-action="start-quiz">去闯关，帮${esc(dinoName())}进化 <span class="hint">+120 EXP</span></button></div>
     </div>
   </section>`;
 }
@@ -829,7 +838,7 @@ function openNest() {
           <span class="check">${t.done ? I.check(11) : ""}</span>
         </div>`).join("")}
       </div>
-      <button class="btn yellow nest-wheel" data-action="wheel-open">${I.gift(20, "#4C3306")} 打开 Dingo 恐龙转盘${spins ? `<span class="hint">免费 ${spins} 次</span>` : ""}</button>
+      <button class="btn yellow nest-wheel" data-action="wheel-open">${I.gift(20, "#4C3306")} 打开 DinoGo 恐龙转盘${spins ? `<span class="hint">免费 ${spins} 次</span>` : ""}</button>
       <div class="sheet-actions">
         <button class="btn ghost" data-action="close-overlay">完成</button>
       </div>

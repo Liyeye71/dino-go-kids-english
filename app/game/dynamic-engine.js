@@ -15,15 +15,10 @@
   }
   window.quizSize = quizSize;
 
-  /* 普通与启蒙共用题型池；启蒙模式下的情景对话自动切换为轻对话（2 选项图文判断 / 听句选图） */
-  const ENLIGHTEN_BLOCKED_TYPES = new Set();
-  function typesForMode(types) {
-    return enlightenOn() ? types.filter((type) => !ENLIGHTEN_BLOCKED_TYPES.has(type)) : types;
-  }
   /* 普通闯关只使用当前主题注册的题型；每日挑战不受主题禁用限制 */
   function typesForCurrentTheme(types) {
     const games = currentTheme().games || {};
-    return typesForMode(types).filter((type) => games[type]);
+    return types.filter((type) => games[type]);
   }
 
   /* 题型规则（严格 6 种）
@@ -42,11 +37,6 @@
     return map;
   }, {});
   const IMPLEMENTED_TYPES = GAME_RULES.map((rule) => rule.key);
-
-  /* 名词互动题型池 */
-  function nounTypesForStep() {
-    return typesForCurrentTheme(["listen", "memory", "feed_animal", "pic"]);
-  }
 
   /* 单词是否符合某个题型：标签匹配 + 特殊资源（动作图 / 食物）齐备 */
   function fitsRule(w, rule) {
@@ -87,16 +77,8 @@
       if (wrongOnly.length) candidates = wrongOnly;
     }
 
-    let target;
-    if (familiarSet) {
-      const wrong = candidates.filter((w) => WrongBank.isWrongWord(WrongBank.makeId(sceneId, w.word)));
-      const known = candidates.filter((w) => familiarSet.has(w.word));
-      const tier = wrong.length ? wrong : (known.length ? known : candidates);
-      target = tier[Math.floor(Math.random() * tier.length)];
-    } else {
-      /* 错题库加权抽词：答错过的词优先复现 */
-      target = WrongBank.pickWithBias(candidates, (w) => WrongBank.makeId(sceneId, w.word)) || candidates[0];
-    }
+    /* 错题库加权抽词：答错过的词优先复现 */
+    const target = WrongBank.pickWithBias(candidates, (w) => WrongBank.makeId(sceneId, w.word)) || candidates[0];
     usedWords.add(target.word);
     usedTypes.add(type);
     return { gameType: type, recordWrong: rule.recordWrong, targetWord: target };
@@ -368,7 +350,7 @@
     const types = typesForCurrentTheme(allowedTypes && allowedTypes.length ? allowedTypes : IMPLEMENTED_TYPES);
     const usedWords = new Set(tasks.map((task) => task.word));
     /* 同一关题型不重复：优先从未出现的题型里抽，题型池用尽后才允许重复 */
-    const usedTypes = new Set(tasks.map((task) => task.gameType));
+    const usedTypes = new Set(tasks.map((task) => task.type));
     const primary = primaryPool && primaryPool.length ? primaryPool : allWords;
     let guard = 0;
     while (tasks.length < size && guard++ < 20) {
@@ -485,11 +467,6 @@
     return tasks.map((task) => attachOptionArt(task, pool, wordMap));
   }
 
-  /* 默认关卡题型：返回空表 → levelPlan 从当前主题可用题型池随机抽取，同一关内题型不重复 */
-  function defaultLevelGames() {
-    return {};
-  }
-
   /* ============================================================
      每日随机挑战：跨主题混抽词汇，从共用全题型池随机抽取适配题型
      ============================================================ */
@@ -560,7 +537,6 @@
     /* 题型实现（由 data/game/types/ 注册，主题注册时取用） */
     defaultGames,
     getDefaultGame,
-    defaultLevelGames,
     buildTasks,
     buildDailyTasks,
   };

@@ -204,7 +204,7 @@
         <path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${largeArc} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z"
           fill="${p.color}" stroke="#5C411D" stroke-width="2.4" stroke-linejoin="round" stroke-opacity=".55"/>
         <g transform="translate(${cx},${cy}) rotate(${i * sliceDeg})">
-          <text x="0" y="-150" text-anchor="middle" fill="${p.ink}" font-size="12.5" font-weight="800">${p.short}</text>
+          <text x="0" y="-150" text-anchor="middle" fill="${p.ink}" font-size="12.5" font-weight="800">${esc(p.short)}</text>
           <text x="0" y="-116" text-anchor="middle" font-size="22">${p.icon}</text>
         </g>
       </g>`;
@@ -264,7 +264,7 @@
             : `<button class="lw-redeem" data-action="coupon-ask" data-index="${i}">家长核销</button>`;
         return `<li class="lw-record${c.used ? " used" : ""}">
           <span class="ico">${PRIZE_ICON[c.id] || "🎁"}</span>
-          <span class="lw-record-main"><b>${c.label}</b><time>${c.date || ""}</time></span>
+          <span class="lw-record-main"><b>${esc(c.label)}</b><time>${c.date || ""}</time></span>
           ${action}
         </li>`;
       }).join("")
@@ -309,7 +309,7 @@
       <div class="lw-win-card">
         <div class="lw-win-ribbon">🎉 恭喜中奖啦！ 🎉</div>
         <div class="lw-win-ico">${lastWon.icon}</div>
-        <h3>${lastWon.label}</h3>
+        <h3>${esc(lastWon.label)}</h3>
         <p>已放入下方抽奖记录，快找爸爸妈妈兑换吧~</p>
         <button type="button" class="btn lw-win-ok" data-action="wheel-win-ok">开心收下！</button>
       </div>
@@ -355,7 +355,7 @@
       </button>
       <header class="lw-head">
         <span class="lw-deco d1">✦</span><span class="lw-deco d2">✦</span>
-        <h2><span class="lw-brand">Dingo</span> 恐龙转盘</h2>
+        <h2><span class="lw-brand">DinoGo</span> 恐龙转盘</h2>
         <p>${hint}</p>
       </header>
       <div class="lw-chips">
@@ -395,6 +395,7 @@
   }
 
   function open(opts) {
+    if (spinning) return;
     confirmAsk = -1;
     lastWon = null;
     currentDeg = 0;
@@ -468,6 +469,14 @@
     let lastStep = Math.floor((startRot + sliceDeg / 2) / sliceDeg);
 
     function frame(ts) {
+      /* 若旋转中途用户关闭了转盘抽屉，立刻中止动画与音效（奖励已在开转前原子落盘） */
+      if (discEl && !discEl.isConnected) {
+        currentDeg = targetRot;
+        spinning = false;
+        lastWon = null;
+        render();
+        return;
+      }
       const p = Math.min((ts - startTime) / duration, 1);
       const eased = 1 - Math.pow(1 - p, 4.2);
       const deg = startRot + (targetRot - startRot) * eased;

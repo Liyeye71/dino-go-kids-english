@@ -522,3 +522,738 @@
   .mem-card{min-height:4.8rem}
   .mem-grid{gap:0.5rem}
 }
+
+
+/* ============================================================
+   答题页公共布局骨架（已压平被 .dino-stage-v2 覆盖的旧纸面外壳）
+   ============================================================ */
+.quiz-ref-page {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(0.5rem + var(--safe-top)) !important;
+  --stage-max-w: min(100%, 42rem);
+}
+.quiz-ref-page .quiz-top,
+.quiz-ref-page .quiz-foot {
+  width: var(--stage-max-w) !important;
+  max-width: var(--stage-max-w) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+  flex: none;
+}
+.quiz-ref-page .ref-quiz-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+}
+.quiz-ref-page .ref-pic-wrap,
+.quiz-ref-page .ref-listen-wrap,
+.quiz-ref-page .ref-action-wrap,
+.quiz-ref-page .ref-feed-wrap {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: clamp(0.45rem, 1.5cqh, 0.85rem) !important;
+}
+
+/* 底部文字选项 3 列等宽 */
+.quiz-ref-page .ref-pic-options,
+.quiz-ref-page .ref-action-options {
+  flex: none !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: clamp(0.375rem, 1.5cqw, 0.75rem) !important;
+}
+.quiz-ref-page .ref-pic-options .option,
+.quiz-ref-page .ref-action-options .option {
+  padding: 0 clamp(0.5rem, 1.5cqw, 0.875rem) !important;
+  justify-content: center;
+}
+
+/* 情景对话图片选项：铺满选项卡片内容区（与动物喂食同等饱满度，防止被下方 .dino-stage-v2 压小） */
+.quiz-ref-page.dino-stage-v2 .ref-dialog-image-grid .ref-listen-card {
+  min-height: clamp(6.5rem, 18cqh, 9.5rem) !important;
+  height: clamp(6.5rem, 18cqh, 9.5rem);
+  padding: 0.45rem !important;
+}
+.quiz-ref-page.dino-stage-v2 .ref-dialog-image-grid .ref-listen-card-art {
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+}
+.quiz-ref-page.dino-stage-v2 .ref-dialog-image-grid .ref-listen-card-art .listen-card-img,
+.quiz-ref-page.dino-stage-v2 .ref-dialog-image-grid .ref-listen-card-art .listen-card-emoji {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain;
+}
+
+/* 图片选项防裁切 + 食物图铺满 */
+.quiz-ref-page .ref-listen-grid .ref-listen-card-art,
+.quiz-ref-page .ref-dialog-image-grid .ref-listen-card-art,
+.quiz-ref-page .fd-foods .ref-food-art { overflow: hidden; }
+.quiz-ref-page .fd-foods .ref-food-art { position: relative; }
+.quiz-ref-page .fd-foods .ref-food-art > img,
+.quiz-ref-page .fd-foods .ref-food-art > .art-fallback {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+.quiz-ref-page .fd-foods .ref-food-art > img {
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+.quiz-ref-page .fd-foods .ref-food-art > .art-fallback { place-items: center; }
+.quiz-ref-page .ref-listen-card-art .listen-card-img,
+.quiz-ref-page .ref-food-art img,
+.quiz-ref-page .ref-listen-card-art .listen-card-emoji,
+.quiz-ref-page .ref-food-art .art-fallback {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.quiz-ref-page .ref-listen-speaker .ref-toast-art {
+  transform: scale(1.15);
+  transform-origin: center;
+}
+
+/* 空答题底栏不占位 */
+.quiz-ref-page .quiz-foot:empty {
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* 启蒙模式（3 岁）：2 选项布局 */
+.quiz-page[data-enlighten="1"] .ref-pic-options,
+.quiz-page[data-enlighten="1"] .ref-action-options,
+.quiz-page[data-enlighten="1"] .ref-listen-grid,
+.quiz-page[data-enlighten="1"] .fd-foods,
+.quiz-page[data-enlighten="1"] .ref-dialog-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+/* ============================================================
+   路线图场景答题页主题变量与背景装饰（所有路线图场景共用）
+   ============================================================ */
+.quiz-ref-page[data-scene]:not([data-scene=""]) {
+  --opt-line: #C89B63;
+  --opt-line-w: 0.15625rem;
+  --opt-rim: rgba(255, 255, 255, 0.9);
+  --opt-rim-w: 0.125rem;
+  --opt-base: #DFB989;
+  --opt-base-h: 0.25rem;
+  --opt-hi: linear-gradient(180deg, rgba(255,255,255,.8) 0%, rgba(255,255,255,0) 52%);
+  --opt-fill: linear-gradient(180deg, #FFFDF8 0%, #FDEED4 100%);
+  --opt-radius: 1.125rem;
+  --opt-shadow: rgba(156, 112, 62, 0.12);
+  --opt-key-bg: #FFE9BF;
+  --opt-key-line: #D8AD74;
+  --opt-key-w: 0.09375rem;
+  --opt-key-ink: #845A2B;
+  --opt-ok-line: #76AF68;
+  --opt-ok-rim: rgba(255, 255, 255, 0.85);
+  --opt-ok-hi: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 50%);
+  --opt-ok-fill: linear-gradient(180deg, #EEF9E3 0%, #DCF0C8 100%);
+  --opt-ok-base: #A4CC92;
+  --opt-bad-line: #DC8470;
+  --opt-bad-rim: rgba(255, 255, 255, 0.85);
+  --opt-bad-hi: linear-gradient(180deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 50%);
+  --opt-bad-fill: linear-gradient(180deg, #FFF4F0 0%, #FFE2D8 100%);
+  --opt-bad-base: #E8AEA0;
+}
+.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-stage-head + * { padding-top: 0 !important; }
+.quiz-ref-page[data-scene]:not([data-scene=""]) .ref-scene-svg { display: block !important; }
+.quiz-ref-page[data-scene]:not([data-scene=""]) .quiz-foot {
+  height: auto !important;
+  min-height: calc(4.25rem + var(--safe-bottom));
+  padding-top: 0.45rem !important;
+  padding-bottom: calc(0.5rem + var(--safe-bottom)) !important;
+}
+.quiz-ref-page[data-scene]:not([data-scene=""]) .circle-btn {
+  background: #FFFDF8;
+  border: 0.125rem solid #D9B482;
+  box-shadow: 0 0.1875rem 0 #D4AC77;
+  color: #7A532A;
+}
+.quiz-ref-page[data-scene]:not([data-scene=""]) .qcount {
+  color: #704B25;
+  background: rgba(255, 253, 248, 0.9);
+  padding: 0.1875rem 0.625rem;
+  border-radius: 6.1875rem;
+  border: 0.09375rem solid #E2C59B;
+}
+.quiz-ref-page[data-scene]:not([data-scene=""]) .qcount em { color: #A69175; }
+
+.zoo-deco-plane,
+.zoo-deco-balloons { position: absolute; pointer-events: none; z-index: 1; }
+.zoo-deco-plane {
+  left: clamp(0.5rem, 3vw, 2.25rem);
+  top: clamp(3.25rem, 10vh, 5.5rem);
+  width: clamp(4.75rem, 13vw, 8.25rem);
+  height: auto;
+  animation: zooPlaneDrift 6s ease-in-out infinite;
+}
+.zoo-deco-balloons {
+  right: clamp(0.5rem, 3vw, 2.25rem);
+  top: clamp(3rem, 9vh, 5rem);
+  width: clamp(4.5rem, 12vw, 7.75rem);
+  height: auto;
+  animation: zooBalloonFloat 5.2s ease-in-out infinite;
+}
+@keyframes zooPlaneDrift {
+  0%, 100% { transform: translate(0, 0) rotate(-2deg); }
+  50% { transform: translate(0.35rem, -0.35rem) rotate(2deg); }
+}
+@keyframes zooBalloonFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.5rem); }
+}
+@media (max-width: 480px) {
+  .zoo-deco-plane, .zoo-deco-balloons { opacity: 0.55; }
+}
+
+/* ---------------- PART 3: 去套娃大舞台 + 弧形玩具积木托盘 ---------------- */
+.quiz-ref-page.dino-stage-v2 {
+  background: linear-gradient(180deg, #FFFBF2 0%, #FDF2DC 56%, #E2F2CC 56.5%, #CEE6B0 100%) !important;
+}
+.quiz-ref-page.dino-stage-v2 .ref-scene-bg {
+  background-image:
+    radial-gradient(ellipse 130% 42% at 50% 62%, #DDF0C6 0%, #CEE6B0 55%, transparent 56%),
+    radial-gradient(circle at 16% 14%, rgba(255,255,255,.9) 0%, transparent 42%),
+    linear-gradient(180deg, #FFFBF2 0%, #FDF2DC 62%, #E2F2CC 100%) !important;
+}
+.quiz-ref-page.dino-stage-v2 .ref-scene-svg { opacity: .28; }
+.quiz-ref-page.dino-stage-v2 .quiz-top {
+  width: min(100%, 46rem) !important; max-width: min(100%, 46rem) !important;
+  padding: 0.35rem 1rem 0.25rem !important; gap: 0.625rem;
+}
+/* 顶栏内的题型标题：锁死胶囊尺寸与垂直居中 */
+.quiz-ref-page.dino-stage-v2 .quiz-top .quiz-title .ref-stage-head {
+  margin: 0 !important;
+}
+.quiz-ref-page.dino-stage-v2 .quiz-top .quiz-title .ref-stage-head h2 {
+  white-space: nowrap;
+}
+
+/* 拆除 .ref-quiz-body 三层套娃粗木框 */
+.quiz-ref-page.dino-stage-v2 .ref-quiz-body {
+  width: min(100%, 46rem) !important; max-width: min(100%, 46rem) !important;
+  margin: 0 auto !important; padding: 0.75rem 0 0 !important;
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+.quiz-ref-page.dino-stage-v2 .ref-stage-head {
+  margin: 0.15rem auto clamp(0.4rem, 1.4cqh, 0.75rem) !important; min-height: 2.35rem !important;
+  padding: 0.22rem 1rem 0.22rem 0.45rem !important; border-radius: 6.1875rem !important;
+  background: rgba(255,253,247,.94) !important; border: 0.125rem solid #E4CFA9 !important;
+  box-shadow: 0 0.22rem 0 #DEC69E, 0 0.375rem 0.875rem rgba(92,65,29,.08) !important;
+}
+.quiz-ref-page.dino-stage-v2 .ref-stage-badge { width: 2rem !important; height: 2rem !important; border-radius: 50% !important; transform: none !important; }
+.quiz-ref-page.dino-stage-v2 .ref-stage-kicker { display: none; }
+.quiz-ref-page.dino-stage-v2 .ref-stage-head h2 { font-size: clamp(0.95rem, 2.5cqw, 1.25rem) !important; color: #5C411D !important; }
+
+/* 窄屏：压缩顶栏题型胶囊与两侧控件，保证同一行不溢出 */
+@media (max-width: 560px) {
+  .quiz-ref-page.dino-stage-v2 .quiz-top {
+    gap: 0.375rem !important;
+    padding: 0.3rem 0.625rem 0.2rem !important;
+  }
+  .quiz-ref-page.dino-stage-v2 .quiz-top .circle-btn { width: 2.125rem; height: 2.125rem; }
+  .quiz-ref-page.dino-stage-v2 .quiz-top .quiz-title .ref-stage-head {
+    min-height: 1.9rem !important;
+    gap: 0.375rem !important;
+    padding: 0.16rem 0.5rem 0.16rem 0.3rem !important;
+  }
+  .quiz-ref-page.dino-stage-v2 .quiz-top .ref-stage-badge { width: 1.5rem !important; height: 1.5rem !important; }
+  .quiz-ref-page.dino-stage-v2 .quiz-top .ref-stage-badge svg { width: 1rem; height: 1rem; }
+  .quiz-ref-page.dino-stage-v2 .quiz-top .ref-stage-head h2 { font-size: 0.78rem !important; }
+  .quiz-ref-page.dino-stage-v2 .quiz-top .qcount { font-size: 0.625rem; padding: 0.125rem 0.375rem; }
+}
+
+.quiz-ref-page.dino-stage-v2 .ref-picture-frame,
+.quiz-ref-page.dino-stage-v2 .ref-listen-speaker,
+.quiz-ref-page.dino-stage-v2 .ref-feed-animal,
+.quiz-ref-page.dino-stage-v2 .ref-action-stage {
+  flex: 0 1 auto !important;
+  width: min(94%, 28rem) !important; aspect-ratio: 16/10 !important; margin: 0 auto !important;
+  border: 0.1875rem solid rgba(255,255,255,.92) !important; border-radius: 2rem !important;
+  background: radial-gradient(circle at 50% 48%, rgba(255,255,255,.9) 0%, rgba(255,253,247,.52) 66%, rgba(255,253,247,.18) 100%) !important;
+  box-shadow: 0 0.75rem 1.75rem rgba(92,65,29,.1) !important;
+}
+.quiz-ref-page.dino-stage-v2 .ref-action-stage { background: rgba(255,255,255,.94) !important; }
+
+/* 底部弧形玩具积木托盘（Toy Dock） */
+.quiz-ref-page.dino-stage-v2 .ref-pic-options,
+.quiz-ref-page.dino-stage-v2 .ref-action-options,
+.quiz-ref-page.dino-stage-v2 .ref-listen-grid,
+.quiz-ref-page.dino-stage-v2 .fd-foods,
+.quiz-ref-page.dino-stage-v2 .ref-dialog-options,
+.quiz-ref-page.dino-stage-v2 .ref-dialog-image-grid {
+  width: 100% !important; max-width: min(100%, 44rem) !important; margin: 0 auto !important;
+  padding: var(--q-dock-pad-t) clamp(0.85rem, 3cqw, 1.5rem) var(--q-dock-pad-b) !important;
+  border-radius: 2rem 2rem 0 0 !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%23b5835a' fill-opacity='0.05'%3E%3Ccircle cx='20' cy='24' r='4'/%3E%3Ccircle cx='13' cy='16' r='2'/%3E%3Ccircle cx='20' cy='13.5' r='2'/%3E%3Ccircle cx='27' cy='16' r='2'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, #FFFDF7 0%, #F9E8C8 100%) !important;
+  border-top: 0.25rem solid #D8B07A !important;
+  box-shadow: 0 -0.625rem 1.75rem rgba(140,98,50,.14), inset 0 0.1875rem 0 rgba(255,255,255,.85) !important;
+}
+.quiz-ref-page.dino-stage-v2 .option,
+.quiz-ref-page.dino-stage-v2 .ref-listen-card,
+.quiz-ref-page.dino-stage-v2 .fd-food {
+  border-radius: 1.35rem !important; border: 0.15625rem solid #C89B63 !important; border-bottom-width: 0.4375rem !important;
+  background: #FFFDF7 !important;
+  box-shadow: 0 0.375rem 0.875rem rgba(120,75,40,.12), inset 0 0.1875rem 0 rgba(255,255,255,.9) !important;
+  transition: transform .14s var(--pop-ease), border-bottom-width .1s ease !important;
+}
+/* 按下态不改变外框尺寸与命中区域，避免边缘点击松手时脱靶漏触发 click */
+.quiz-ref-page.dino-stage-v2 .option:active,
+.quiz-ref-page.dino-stage-v2 .ref-listen-card:active,
+.quiz-ref-page.dino-stage-v2 .fd-food:active {
+  transform: none !important;
+  background: #F6EEDB !important;
+  box-shadow: inset 0 0.1875rem 0.45rem rgba(120,75,40,.16) !important;
+}
+.quiz-ref-page.dino-stage-v2 .option:active > :not(.mark),
+.quiz-ref-page.dino-stage-v2 .ref-listen-card:active > :not(.ref-listen-mark),
+.quiz-ref-page.dino-stage-v2 .fd-food:active > :not(.mark) {
+  transform: translateY(0.125rem) scale(.97);
+}
+.quiz-ref-page.dino-stage-v2 .option.correct,
+.quiz-ref-page.dino-stage-v2 .ref-listen-card.ok,
+.quiz-ref-page.dino-stage-v2 .fd-food.correct {
+  background: linear-gradient(180deg,#F0FAE4 0%,#DFF2C8 100%) !important; border-color: #4FA55E !important;
+}
+.quiz-ref-page.dino-stage-v2 .option.wrong,
+.quiz-ref-page.dino-stage-v2 .ref-listen-card.wrong,
+.quiz-ref-page.dino-stage-v2 .fd-food.wrong {
+  background: linear-gradient(180deg,#FFF5F2 0%,#FFE4DC 100%) !important; border-color: #DC8470 !important;
+}
+.quiz-ref-page.dino-stage-v2 .ref-listen-grid { height: auto !important; min-height: 0 !important; }
+.quiz-ref-page.dino-stage-v2 .ref-listen-card { height: var(--q-opt-h, clamp(4.25rem, 11cqh, 5.75rem)) !important; min-height: 0 !important; }
+.quiz-ref-page.dino-stage-v2 .ref-dialog-card { width: min(92%, 38rem) !important; margin: auto auto 0.5rem !important; }
+.quiz-ref-page.dino-stage-v2 .zoo-feedback-card { width: min(92%, 27rem) !important; border-radius: 1.6rem !important; }
+
+@media (min-width:600px) {
+  .quiz-ref-page.dino-stage-v2[data-enlighten="1"] .option,
+  .quiz-ref-page.dino-stage-v2[data-enlighten="1"] .ref-listen-card,
+  .quiz-ref-page.dino-stage-v2[data-enlighten="1"] .fd-food {
+    min-height: 5.5rem !important; border-radius: 1.5rem !important;
+  }
+}
+
+/* 听音戳泡泡：泡泡仅在原展示框内缓慢浮动，保留纸面与底部托盘 */
+.listen-bubble-stage {
+  display: block !important;
+  cursor: default;
+  isolation: isolate;
+}
+.listen-bubble-stage:active { transform: none; }
+.listen-bubble-replay {
+  position: static;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 0.65rem 1.25rem; border-radius: 6rem; white-space: nowrap;
+  border: 0.125rem solid #D8B77E; background: rgba(255,253,247,.94); color: #6A4C2D;
+  box-shadow: 0 0.1875rem 0 #D4BC91; font-size: clamp(0.85rem, 2.4cqw, 1rem); font-weight: var(--w-black); cursor: pointer;
+}
+.listen-bubble-replay:active { transform: scale(.95); }
+.listen-bubble-replay svg { flex: none; }
+.listen-bubble {
+  position: absolute; left: var(--bubble-x); top: var(--bubble-y); z-index: 2;
+  transform: translate(-50%, -50%);
+  width: clamp(4.75rem, min(23cqw, 28cqh), 7rem); aspect-ratio: 1;
+  border-radius: 50%; padding: 0.65rem; display: grid; place-items: center;
+  background: radial-gradient(circle at 30% 24%, rgba(255,255,255,.98) 0%, rgba(255,250,238,.88) 45%, rgba(211,238,244,.82) 100%);
+  border: 0.1875rem solid rgba(255,255,255,.96);
+  box-shadow: inset -0.25rem -0.35rem 0.75rem rgba(105,167,185,.2), 0 0.5rem 1rem rgba(92,65,29,.14);
+  cursor: pointer;
+  animation: listenBubbleFloat var(--bubble-duration, 8s) ease-in-out var(--bubble-delay, 0s) infinite alternate;
+  transition: opacity .2s ease, filter .2s ease, border-color .2s ease;
+}
+.listen-bubble::before {
+  content: ""; position: absolute; left: 18%; top: 12%; width: 30%; height: 17%;
+  border-radius: 50%; background: rgba(255,255,255,.82); transform: rotate(-28deg); pointer-events: none;
+}
+.listen-bubble-art { width: 100%; height: 100%; display: grid; place-items: center; pointer-events: none; }
+.listen-bubble-art .listen-card-img,
+.listen-bubble-art .listen-card-emoji {
+  width: 82%; height: 82%; object-fit: contain; display: block; pointer-events: none;
+}
+.listen-bubble-art .listen-card-emoji { place-items: center; font-size: clamp(2.25rem, 8cqh, 3.5rem); }
+.listen-bubble.ok { border-color: #4FA55E; background: radial-gradient(circle at 30% 24%, #fff 0%, #F0FAE4 48%, #CDEBC0 100%); }
+.listen-bubble.wrong { border-color: #DC8470; background: radial-gradient(circle at 30% 24%, #fff 0%, #FFF5F2 48%, #FFE4DC 100%); }
+/* 结算重绘后直接停止浮动动画，保持基准 translate(-50%,-50%)，锁死水平位置绝不偏移 */
+.listen-bubble-stage.is-revealed .listen-bubble { animation: none; transform: translate(-50%, -50%); }
+.quiz-ref-page.dino-stage-v2 .ref-listen-grid.listen-bubble-hint {
+  display: flex !important; align-items: center; justify-content: center;
+  box-sizing: border-box;
+  /* 与其它题型托盘等高：卡片行高 + 上下内边距（需覆盖上方 .ref-listen-grid 的 min-height:0 !important） */
+  height: auto !important;
+  min-height: calc(var(--q-dock-card-h) + var(--q-dock-pad-t) + var(--q-dock-pad-b) + 0.25rem) !important;
+  text-align: center; color: #765733; font-size: clamp(0.75rem, 2.2cqw, 0.9375rem); font-weight: var(--w-bold);
+}
+@keyframes listenBubbleFloat {
+  from { transform: translate(-50%, -50%) translate(0, 0); }
+  to { transform: translate(-50%, -50%) translate(var(--bubble-dx), var(--bubble-dy)); }
+}
+@media (max-width:390px) {
+  .listen-bubble { width: clamp(4.25rem, 23cqw, 5.25rem); padding: 0.5rem; }
+  .listen-bubble-replay { padding: 0.55rem 1rem; font-size: 0.8125rem; }
+}
+
+/* ================= 听音戳泡泡 A+C 融合升级 ================= */
+/* 泡泡彩虹膜（仅未揭晓状态生效，避免覆盖答后 ok/wrong 底色） */
+.listen-bubble-stage:not(.is-revealed) .listen-bubble {
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255,255,255,.88) 0%, rgba(255,255,255,.18) 28%, rgba(160,232,248,.32) 64%, rgba(255,194,224,.42) 86%, rgba(255,236,173,.5) 100%);
+  border-color: rgba(255,255,255,.85);
+  box-shadow:
+    inset -0.25rem -0.3rem 0.6rem rgba(130,200,235,.35),
+    inset 0.2rem 0.25rem 0.5rem rgba(255,255,255,.85),
+    0 0.35rem 0.85rem rgba(92,65,29,.12);
+}
+/* 战场底部草坪 */
+.bubble-grass {
+  position: absolute; left: -6%; right: -6%; bottom: -4%; height: 22%;
+  z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg,#A9DC7E 0%,#7CC058 100%);
+  border-top: 0.14rem solid #5C411D;
+  border-radius: 50% 50% 0 0 / 70% 70% 0 0;
+  box-shadow: inset 0 0.2rem 0 rgba(255,255,255,.38);
+}
+/* 左下角吹泡泡小恐龙 */
+.bubble-dino {
+  position: absolute; left: 2%; bottom: 0.5%;
+  width: clamp(4.2rem, 16cqw, 6rem);
+  z-index: 1; pointer-events: none; transform-origin: bottom center;
+  filter: drop-shadow(0 0.35rem 0.45rem rgba(46,92,56,.2));
+}
+.bubble-dino svg { width: 100%; height: auto; display: block; }
+.bubble-dino .dino-cheek { transform-origin: center; transition: transform .22s ease; }
+.bubble-dino.is-blowing .dino-cheek { transform: scale(1.45); }
+.bubble-dino.is-blowing { animation: dinoBlow .72s cubic-bezier(.34,1.56,.64,1); }
+.bubble-dino.is-cheering { animation: dinoCheer .7s cubic-bezier(.34,1.56,.64,1); }
+@keyframes dinoBlow {
+  0% { transform: scale(1,1) rotate(0deg); }
+  30% { transform: scale(1.08,.92) rotate(-5deg); }
+  65% { transform: scale(.95,1.07) rotate(4deg); }
+  100% { transform: scale(1,1) rotate(0deg); }
+}
+@keyframes dinoCheer {
+  0%,100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-0.9rem) scale(1.06,.96); }
+  65% { transform: translateY(-0.2rem) scale(.98,1.04); }
+}
+/* 泡泡爆裂光环 + 漫画放射线 + 飞溅水花微粒 */
+.bubble-pop-ring {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: 9;
+  border: 0.24rem solid rgba(126, 224, 248, 0.95);
+  box-shadow: 0 0 0 0.12rem rgba(255, 255, 255, 0.85), inset 0 0 0.6rem rgba(255, 232, 150, 0.6);
+  transform: translate(-50%, -50%) scale(0.85);
+  animation: bubblePopRing .42s cubic-bezier(.16,.88,.34,1) forwards;
+}
+.bubble-pop-ring.r2 {
+  border-color: rgba(255, 214, 102, 0.9);
+  border-style: dashed;
+  animation-duration: .48s;
+  animation-delay: .04s;
+}
+@keyframes bubblePopRing {
+  0% { transform: translate(-50%, -50%) scale(0.85); opacity: 1; }
+  70% { opacity: 0.85; }
+  100% { transform: translate(-50%, -50%) scale(1.85); opacity: 0; border-width: 0.06rem; }
+}
+.bubble-burst-ray {
+  position: absolute; width: 0.22rem; height: 0.95rem; border-radius: 999px;
+  pointer-events: none; z-index: 9;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFE066 60%, #7BE0F7 100%);
+  box-shadow: 0 0 0.25rem rgba(255, 255, 255, 0.9);
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(calc(-1 * var(--r0, 34px))) scaleY(0.4);
+  animation: bubbleBurstRay .36s cubic-bezier(.16,.88,.34,1) forwards;
+}
+@keyframes bubbleBurstRay {
+  0% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(calc(-1 * var(--r0, 34px))) scaleY(0.5); opacity: 1; }
+  45% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(calc(-1 * var(--r1, 68px))) scaleY(1.15); opacity: 0; }
+}
+.bubble-spark {
+  position: absolute; width: .85rem; height: .85rem; border-radius: 50%;
+  pointer-events: none; z-index: 10;
+  border: .11rem solid rgba(255,255,255,.95);
+  box-shadow: 0 0.1rem 0.3rem rgba(90, 160, 190, 0.28);
+  transform: translate(-50%,-50%) scale(1);
+  animation: bubbleSparkFly .58s cubic-bezier(.16,.88,.34,1) forwards;
+}
+@keyframes bubbleSparkFly {
+  0% { transform: translate(-50%,-50%) scale(1.25); opacity: 1; }
+  65% { opacity: 0.95; }
+  100% { transform: translate(-50%,-50%) translate(var(--tx,0),var(--ty,0)) scale(.2); opacity: 0; }
+}
+/* 答对：泡泡壳消隐，内部动物落到底部草坪（重绘后由 .is-rescued 保持该态） */
+.listen-bubble.is-rescued {
+  animation: none !important;
+  top: 78% !important;
+  /* 关掉动画后需手动补回居中位移，否则会偏右下半个身位 */
+  transform: translate(-50%, -50%);
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  z-index: 4;
+  transition: top .5s cubic-bezier(.32,.04,.68,1);
+}
+.listen-bubble.is-rescued::before { display: none; }
+.listen-bubble.is-rescued .ref-listen-mark { display: none; }
+.listen-bubble.is-rescued .listen-bubble-art {
+  animation: rescueBounce .62s cubic-bezier(.34,1.56,.64,1);
+  filter: drop-shadow(0 .3rem .4rem rgba(46,92,56,.25));
+}
+@keyframes rescueBounce {
+  0% { transform: scale(1.2,.78); }
+  32% { transform: translateY(-1.2rem) scale(.92,1.12); }
+  58% { transform: translateY(0) scale(1.1,.9); }
+  80% { transform: translateY(-0.5rem) scale(.97,1.04); }
+  100% { transform: translateY(0) scale(1.06,1.06); }
+}
+/* “点我，再听一遍”按钮：参照 demo 3D 果冻黄色大按钮，随屏幕比例放大 */
+.listen-bubble-replay {
+  min-height: clamp(3.1rem, 8.5cqh, 4rem);
+  padding: 0 clamp(1.4rem, 5cqw, 2.2rem);
+  font-size: clamp(0.95rem, 2.8cqw, 1.18rem);
+  border-radius: 999px;
+  border: 0.15625rem solid #5C411D;
+  border-bottom-width: 0.42rem;
+  background: linear-gradient(180deg,#FFE285 0%,#F5C33B 100%);
+  color: #5C411D;
+  font-weight: 900;
+  box-shadow: 0 0.35rem 0.8rem rgba(160,110,20,.18), inset 0 0.15rem 0 rgba(255,255,255,.65);
+  transition: transform .14s cubic-bezier(.34,1.56,.64,1), border-bottom-width .1s ease;
+}
+.listen-bubble-replay:active { transform: translateY(0.22rem) scale(.97,.94); border-bottom-width: 0.16rem; }
+
+/* ============================================================
+   统一题面比例（情景对话除外）
+   唯一基准：答题页容器高度 cqh（1cqh = 页面高度 1%）
+   · 文字选项框统一高 --q-opt-h，字用 --q-opt-font（与放大后的图片框同比例）
+   · 图片展示框统一 16:10 / 28rem 宽，框内图片固定占 88%
+   ============================================================ */
+.quiz-ref-page,
+.quiz-ref-page.dino-stage-v2{
+  --q-opt-h: clamp(4.25rem, 11cqh, 5.75rem);
+  --q-art-min: clamp(6.5rem, 24cqh, 9rem);
+  --q-art-max: clamp(9rem, 40cqh, 15rem);
+  --q-img-ratio: 88%;
+  --q-opt-font: clamp(1.1rem, 3cqh, 1.375rem);
+  /* 底部托盘：四个题型共用同一卡片高度与内边距 */
+  --q-dock-card-h: clamp(5.1rem, 14.4cqh, 6.9rem);
+  --q-dock-pad-t: clamp(0.85rem, 2.2cqh, 1.25rem);
+  --q-dock-pad-b: calc(0.95rem + var(--safe-bottom));
+}
+
+/* 1. 文字选项：同高、同字号；字号基于容器宽度自适应，避免长单词被截断 */
+.quiz-ref-page.dino-stage-v2 :is(.ref-pic-options,.ref-action-options) .option{
+  min-height: var(--q-dock-card-h) !important;
+  max-height: none !important;
+}
+.quiz-ref-page.dino-stage-v2 :is(.ref-pic-options,.ref-action-options) .option .word{
+  /* 字号按容器宽度比例 clamp，上限 1rem 保证长单词（elephant/polar-bear 等）完整显示 */
+  font-size: clamp(0.8rem, 2.5cqw, 1rem) !important;
+  line-height: 1.25 !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+
+
+/* 3. 框内图片：保留各题型原始 object-fit / 尺寸策略 */
+.quiz-ref-page.dino-stage-v2 .ref-listen-card-art{
+  width: clamp(2.25rem,7cqh,3.25rem) !important; height: clamp(2.25rem,7cqh,3.25rem) !important;
+  aspect-ratio: 1; margin: 0 auto;
+}
+/* 看图选词：原始 padding 保留，emoji 按框高比例 */
+.quiz-ref-page.dino-stage-v2 .ref-picture-art{padding: 0.5rem !important}
+.quiz-ref-page.dino-stage-v2 .ref-picture-art .pic-emoji{font-size: clamp(5rem,30cqh,12rem) !important}
+/* 动作猜猜：图片铺满舞台 */
+.quiz-ref-page.dino-stage-v2 .ref-action-img{padding: 0.5rem !important}
+/* 4. 喂食：食物卡片与选项同高，插图按同一比例 */
+.quiz-ref-page.dino-stage-v2 .fd-food{height: var(--q-dock-card-h) !important}
+/* 食物图容器占满卡片内容区（不再用百分比高度，避免图片被裁切） */
+.quiz-ref-page.dino-stage-v2 .ref-food-art{width: 100% !important;height: auto !important;flex: 1 1 auto !important;min-height: 0 !important}
+
+/* 5. 动物喂食：图片铺满整个框（与看图/动作一致） */
+.quiz-ref-page .ref-feed-animal{padding: 0 !important}
+.quiz-ref-page .ref-feed-animal .fd-art{
+  position: absolute !important; inset: 0.5rem !important;
+  width: auto !important; height: auto !important;
+}
+
+/* 6. 图片框统一 4:3（看图 / 动作 / 喂食 / 听音）；情景对话除外 */
+.quiz-ref-page .ref-feed-animal,
+.quiz-ref-page .ref-picture-frame,
+.quiz-ref-page .ref-action-stage,
+.quiz-ref-page .ref-listen-speaker,
+.quiz-ref-page.dino-stage-v2 .ref-feed-animal,
+.quiz-ref-page.dino-stage-v2 .ref-picture-frame,
+.quiz-ref-page.dino-stage-v2 .ref-action-stage,
+.quiz-ref-page.dino-stage-v2 .ref-listen-speaker{
+  aspect-ratio: 4/3 !important;
+}
+
+/* ================= 动物喂食（feed_animal）答对咀嚼与甜蜜反馈 ================= */
+.ref-feed-animal { position: relative; }
+.ref-feed-animal.is-chewing .fd-art { animation: feedChewBounce 0.4s ease-in-out 2; }
+.feed-yummy {
+  position: absolute; top: 0.55rem; right: 0.75rem; z-index: 6;
+  padding: 0.16rem 0.62rem; border-radius: 999px;
+  background: #FFE49A; border: 0.125rem solid #5C411D;
+  font-weight: 900; font-size: 0.95rem; color: #5C411D;
+  animation: feedYummyPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.feed-heart {
+  position: absolute; left: 50%; top: 36%; z-index: 6;
+  font-size: 1.3rem; color: #F26B8A; pointer-events: none;
+  animation: feedHeartUp 0.85s ease-out forwards;
+}
+.feed-heart.h1 { --hx: -1.5rem; }
+.feed-heart.h2 { --hx: 1.5rem; color: #FFB703; animation-delay: 0.1s; }
+@keyframes feedChewBounce {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.1, 0.9); }
+}
+@keyframes feedYummyPop {
+  0% { transform: scale(0.3); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes feedHeartUp {
+  0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--hx, 0px)), -2.6rem) scale(1.1); opacity: 0; }
+}
+
+/* ================= 静态素材图呼吸特效（看图 / 喂食 / 动作共用） ================= */
+.ref-picture-art .pic-img,
+.fd-animal-img,
+.ref-action-img {
+  transform-origin: 50% 88%;
+  animation: stickerBreathe 2.8s ease-in-out infinite;
+  will-change: transform;
+}
+.ref-feed-animal.is-chewing .fd-animal-img,
+.ref-feed-animal.is-rejecting .fd-animal-img {
+  animation-play-state: paused;
+}
+@keyframes stickerBreathe {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50%      { transform: translateY(-0.18rem) scale(0.985, 1.03); }
+}
+
+/* ================= 动物喂食：待机饥饿气泡 / 喂错摇头与食物弹开 ================= */
+.feed-hungry-badge {
+  position: absolute; top: 0.55rem; right: 0.75rem; z-index: 4;
+  font-size: 1.55rem; line-height: 1; pointer-events: none;
+  filter: drop-shadow(0 0.15rem 0.25rem rgba(92, 65, 29, .18));
+  animation: hungryFloat 2.4s ease-in-out infinite;
+}
+.ref-feed-animal.is-chewing .feed-hungry-badge,
+.ref-feed-animal.is-rejecting .feed-hungry-badge { display: none; }
+@keyframes hungryFloat {
+  0%, 100% { transform: translateY(0) scale(1); opacity: .92; }
+  50%      { transform: translateY(-0.28rem) scale(1.08); opacity: 1; }
+}
+
+.ref-feed-animal.is-rejecting .fd-art {
+  transform-origin: 50% 88%;
+  animation: feedRejectShake 0.52s ease-in-out both;
+}
+@keyframes feedRejectShake {
+  0%, 100% { transform: translateX(0) rotate(0) scale(1); }
+  20%      { transform: translateX(-0.42rem) rotate(-6deg) scale(0.97, 1.02); }
+  45%      { transform: translateX(0.42rem) rotate(6deg) scale(0.97, 1.02); }
+  70%      { transform: translateX(-0.24rem) rotate(-3.5deg) scale(0.99); }
+  88%      { transform: translateX(0.14rem) rotate(2deg) scale(1); }
+}
+.feed-nope {
+  position: absolute; top: 0.55rem; right: 0.75rem; z-index: 6;
+  padding: 0.16rem 0.62rem; border-radius: 999px;
+  background: #FFE5DD; border: 0.125rem solid #A64332;
+  font-weight: 900; font-size: 0.95rem; color: #A64332;
+  animation: feedYummyPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.feed-sweat {
+  position: absolute; left: 58%; top: 28%; z-index: 6;
+  font-size: 1.25rem; pointer-events: none;
+  animation: feedSweatDrop 0.58s ease-out forwards;
+}
+@keyframes feedSweatDrop {
+  0%   { transform: translate(0, -0.25rem) scale(0.7); opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: translate(0.75rem, 1.15rem) scale(1.05); opacity: 0; }
+}
+.feed-reject-food {
+  position: absolute; left: 50%; top: 52%; z-index: 7;
+  width: 3.1rem; height: 3.1rem; display: grid; place-items: center;
+  font-size: 2.2rem; pointer-events: none;
+  animation: feedFoodBounceOut 0.56s cubic-bezier(.22, .68, .36, 1) forwards;
+}
+.feed-reject-food img { width: 100%; height: 100%; object-fit: contain; display: block; }
+@keyframes feedFoodBounceOut {
+  0%   { transform: translate(-50%, -50%) scale(0.75) rotate(0); opacity: 0.95; }
+  35%  { transform: translate(0.6rem, -2.1rem) scale(1.02) rotate(18deg); opacity: 1; }
+  100% { transform: translate(3.6rem, 1.2rem) scale(0.55) rotate(48deg); opacity: 0; }
+}
+
+/* ================= 听音戳泡泡（listen）戳错果冻晃动 + 恐龙疑惑 ================= */
+.listen-bubble.is-wrong-wobble {
+  border-color: #E8765A !important;
+  box-shadow: 0 0 0 0.22rem rgba(232, 118, 90, .28), inset 0 0 0.8rem rgba(255, 190, 170, .55) !important;
+  animation: bubbleWrongWobble 0.5s cubic-bezier(.36, .07, .19, .97) both !important;
+}
+@keyframes bubbleWrongWobble {
+  0%, 100% { transform: translate(-50%, -50%) scale(1, 1); }
+  18%      { transform: translate(calc(-50% - 0.55rem), -50%) scale(1.12, 0.88) rotate(-6deg); }
+  38%      { transform: translate(calc(-50% + 0.55rem), -50%) scale(0.92, 1.1) rotate(6deg); }
+  58%      { transform: translate(calc(-50% - 0.35rem), -50%) scale(1.06, 0.94) rotate(-3.5deg); }
+  78%      { transform: translate(calc(-50% + 0.22rem), -50%) scale(0.97, 1.03) rotate(2deg); }
+}
+.bubble-dino.is-oops {
+  animation: dinoOops 0.48s ease-in-out both;
+}
+@keyframes dinoOops {
+  0%, 100% { transform: rotate(0) translateY(0); }
+  30%      { transform: rotate(-9deg) translateY(-0.18rem); }
+  65%      { transform: rotate(7deg) translateY(-0.08rem); }
+}
+.bubble-oops-tag {
+  position: absolute; z-index: 10; pointer-events: none;
+  width: 1.55rem; height: 1.55rem; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #FFE5DD; border: 0.125rem solid #C94D38;
+  color: #C94D38; font-weight: 900; font-size: 0.95rem;
+  animation: bubbleOopsPop 0.5s ease-out forwards;
+}
+@keyframes bubbleOopsPop {
+  0%   { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
+  30%  { transform: translate(-50%, -0.55rem) scale(1.12); opacity: 1; }
+  100% { transform: translate(-50%, -1.45rem) scale(0.9); opacity: 0; }
+}

@@ -6,10 +6,10 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 
 /* ============================================================
    DinoGo · 离线批量生成美音童声（en-US-AnaNeural）轻量 MP3
-   - 从 app/data/game/library.js 与 animal.js 提取全部单词 + 常用句
+   - 从 app/data/word-library.js 与各主题词表提取全部单词 + 常用句
    - 增量生成：已存在且非空的 mp3 自动跳过，新增词条重跑即可补齐
-   - 输出目录：app/data/sounds/voice/ana/<slug>.mp3
-   - 同步产出：app/data/sounds/ana-manifest.js（前端零 404 查表）
+   - 输出目录：app/assets/sounds/voice/ana/<slug>.mp3
+   - 同步产出：app/data/ana-manifest.js（前端零 404 查表）
    ============================================================ */
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");

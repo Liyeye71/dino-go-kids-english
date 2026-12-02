@@ -40,6 +40,8 @@ function heroSkyClass() {
 
 function openOverlay(html) { $("#overlay-root").innerHTML = html; }
 function closeOverlay() {
+  if (typeof resetVoice === "function") resetVoice();
+  if (typeof cleanupRouteSheet === "function") cleanupRouteSheet();
   rewardDraft = null;
   rewardIconPickIdx = -1;
   $("#overlay-root").innerHTML = "";
@@ -80,11 +82,11 @@ function renderGeneralSettingsTab() {
       <div class="set-name-grid">
         <label class="set-name-box">
           <span>👶 宝宝昵称</span>
-          <input id="set-child-name" type="text" maxlength="12" value="${escAttr(childName())}" placeholder="${DEFAULT_STATE.name}" autocomplete="off">
+          <input id="set-child-name" type="text" maxlength="12" value="${esc(childName())}" placeholder="${DEFAULT_STATE.name}" autocomplete="off">
         </label>
         <label class="set-name-box">
           <span>🦕 恐龙名字</span>
-          <input id="set-dino-name" type="text" maxlength="12" value="${escAttr(dinoName())}" placeholder="${DEFAULT_STATE.dinoName}" autocomplete="off">
+          <input id="set-dino-name" type="text" maxlength="12" value="${esc(dinoName())}" placeholder="${DEFAULT_STATE.dinoName}" autocomplete="off">
         </label>
       </div>
     </div>
@@ -142,7 +144,7 @@ function renderRewardsSettingsTab() {
     return `<div class="rw-item">
       <div class="rw-item-main">
         <button type="button" class="rw-ico" style="background:${bg}" data-action="rw-icon-toggle" data-idx="${i}" aria-label="更换图标">${item.icon || "🎁"}</button>
-        <input class="rw-name" type="text" maxlength="16" value="${escAttr(item.label)}" data-rw-label="${i}" placeholder="输入奖励名称" autocomplete="off">
+        <input class="rw-name" type="text" maxlength="16" value="${esc(item.label)}" data-rw-label="${i}" placeholder="输入奖励名称" autocomplete="off">
         <div class="rw-stepper" aria-label="比重调节">
           <button type="button" class="rw-step-btn" data-action="rw-step" data-idx="${i}" data-delta="-1" aria-label="减少比重"${item.weight <= 1 ? " disabled" : ""}>−</button>
           <span class="rw-step-val num">${item.weight}%</span>

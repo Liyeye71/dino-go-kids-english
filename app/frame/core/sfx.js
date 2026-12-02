@@ -215,7 +215,7 @@ function preloadVoice(texts) {
 
 /* 触发音色列表异步加载（Chrome 首次 getVoices 为空，voiceschanged 后可用） */
 if ("speechSynthesis" in window) {
-  try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => {}; } catch (e) { /* ignore */ }
+  try { window.speechSynthesis.getVoices(); } catch (e) { /* ignore */ }
 }
 
 /* 童趣朗读回退音色：Ana（Win11 真儿童音色）→ 活泼/柔和女声 → Google 女声 */
@@ -330,20 +330,34 @@ function speak(text) {
         applyRate();
         activeAudio = audio;
         let settled = false;
+        let stallTimer = null;
+        const clearStall = () => {
+          if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
+        };
         const done = () => {
           if (settled) return;
           settled = true;
+          clearStall();
           if (activeAudio === audio) activeAudio = null;
           next();
         };
         const fallback = () => {
           if (settled) return;
           settled = true;
+          clearStall();
           if (activeAudio === audio) activeAudio = null;
           if (token === speakToken) speakWithSynth(line, next);
         };
         audio.onended = done;
         audio.onerror = fallback;
+        audio.onplaying = clearStall;
+        /* 弱网/挂起时 2.5 秒未开始播放则自动回退系统朗读，避免静默卡死 */
+        stallTimer = setTimeout(() => {
+          if (!settled && token === speakToken) {
+            try { audio.pause(); } catch (e) { /* ignore */ }
+            fallback();
+          }
+        }, 2500);
         const p = audio.play();
         if (p && typeof p.then === "function") {
           p.then(() => { voiceUnlocked = true; applyRate(); }).catch(fallback);

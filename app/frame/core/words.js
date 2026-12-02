@@ -266,8 +266,11 @@ function themeStars(p, levelCount) {
   }, 0);
 }
 function totalLevelsDone() {
-  return Object.values(state.progress || {}).reduce(
-    (n, p) => n + Math.max(0, (Number(p.level) || 1) - 1),
-    0
-  );
+  return Object.values(state.progress || {}).reduce((n, p) => {
+    if (!p || typeof p !== "object") return n;
+    const clearedCount = p.cleared && typeof p.cleared === "object"
+      ? Object.values(p.cleared).filter(Boolean).length
+      : 0;
+    return n + Math.max(clearedCount, Math.max(0, (Number(p.level) || 1) - 1));
+  }, 0);
 }

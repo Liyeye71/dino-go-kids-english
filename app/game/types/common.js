@@ -109,14 +109,6 @@
     return wordArtImg(wordImageSrc(w), "pic-img", w.emoji || wordGlyph(w.word), "pic-emoji");
   }
 
-  /* 动作题使用的「舞台 + 提示 + 选项」外壳 */
-  function advancedLayout({ wrap, stage, tipClass, tip, optionsClass, options, btn }) {
-    return {
-      body: `<div class="${wrap}">${stage}<p class="${tipClass}">${tip}</p><div class="options ${optionsClass}">${options}</div></div>`,
-      btn,
-    };
-  }
-
   /* 通用默认答后信息与反馈策略（各题型可按需覆盖，消除 main.js / events.js 中的题型 if/else） */
   function defaultAnswerMeta(q) {
     const word = q && q.options && q.word ? q.word : null;
@@ -133,13 +125,6 @@
     return { okSfx: "answer-right", wrongSfx: "answer-wrong", speakOnOk: (q && (q.answerValue || q.word)) || "" };
   }
 
-  function defaultPromptLines(q, game) {
-    const lines = [];
-    if (game && game.prompt) lines.push(game.prompt);
-    if (game && game.autoSpeak && q && q.word) lines.push(q.word);
-    return lines;
-  }
-
   window.DinoGameTypes = {
     optionCount,
     AMBIGUOUS_GROUPS,
@@ -149,10 +134,8 @@
     wordImageSrc,
     artWithImage,
     wordHeroArt,
-    advancedLayout,
     defaultAnswerMeta,
     wordOptionFeedback,
-    defaultPromptLines,
     registry: {},
   };
 })();

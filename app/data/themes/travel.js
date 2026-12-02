@@ -1,39 +1,20 @@
- /* ============================================================
-   DinoGo · 恐龙英语 — 去旅行（未开放主题）
-   20 个交通词表已就绪，仅供每日随机挑战混抽；闯关暂不开放
+/* ============================================================
+   DinoGo · 恐龙英语 — 去旅行
+   交通工具 + 旅行装备 + 旅途人物 + 出行安全 + 旅行动作，16 关横向绘本路线图
    ============================================================ */
-/* 交通词表：插画位于 images/words/transport/，文件名由单词生成 */
-const TRAVEL_TRANSPORT_WORDS = buildThemeWordList([
-  ["car", "小汽车", "/kɑː(r)/", "We go to the park by car.", "🚗"],
-  ["bus", "公交车", "/bʌs/", "I take the bus to town.", "🚌"],
-  ["school bus", "校车", "/skuːl bʌs/", "I take the school bus.", "🚌"],
-  ["police car", "警车", "/pəˈliːs kɑː(r)/", "The police car is fast.", "🚓"],
-  ["fire truck", "消防车", "/ˈfaɪə trʌk/", "The fire truck has a ladder.", "🚒"],
-  ["ambulance", "救护车", "/ˈæmbjələns/", "The ambulance helps sick people.", "🚑"],
-  ["taxi", "出租车", "/ˈtæksi/", "We take a taxi to the station.", "🚕"],
-  ["jeep", "吉普车", "/dʒiːp/", "The jeep drives up the hill.", "🚙"],
-  ["van", "面包车", "/væn/", "The van is white.", "🚐"],
-  ["motorcycle", "摩托车", "/ˈməʊtəsaɪkl/", "He rides a motorcycle.", "🏍️"],
-  ["bicycle", "自行车", "/ˈbaɪsɪkl/", "I ride my bicycle.", "🚲"],
-  ["train", "火车", "/treɪn/", "The train is long.", "🚂"],
-  ["bullet train", "高铁", "/ˈbʊlɪt treɪn/", "The bullet train is very fast.", "🚄"],
-  ["airplane", "飞机", "/ˈeəpleɪn/", "The airplane flies high.", "✈️"],
-  ["helicopter", "直升机", "/ˈhelɪkɒptə(r)/", "The helicopter flies in the sky.", "🚁"],
-  ["rocket", "火箭", "/ˈrɒkɪt/", "The rocket goes to space.", "🚀"],
-  ["boat", "小船", "/bəʊt/", "The boat floats on the lake.", "⛵"],
-  ["tractor", "拖拉机", "/ˈtræktə(r)/", "The tractor works on the farm.", "🚜"],
-  ["excavator", "挖掘机", "/ˈekskəveɪtə(r)/", "The excavator digs holes.", "🚧"],
-  ["garbage truck", "垃圾车", "/ˈɡɑːbɪdʒ trʌk/", "The garbage truck comes on Monday.", "🚮"],
-], "transport");
+/* 交通词表（统一引用全局词库）：插画位于 images/words/transport/ */
+const TRAVEL_TRANSPORT_WORDS = buildLibraryWords([
+  "car", "bus", "school bus", "police car", "fire truck", "ambulance",
+  "taxi", "jeep", "van", "motorcycle", "bicycle", "train", "bullet train",
+  "airplane", "helicopter", "rocket", "boat", "tractor", "excavator",
+  "garbage truck",
+], { imgDir: "transport" });
 
-/* 旅行装备词表：复用 images/words/tool/ 下的现成插画 */
-const TRAVEL_GEAR_WORDS = buildThemeWordList([
-  ["suitcase", "行李箱", "/ˈsuːtkeɪs/", "Pack your clothes in the suitcase.", "🧳"],
-  ["map", "地图", "/mæp/", "Look at the map to find the way.", "🗺️"],
-  ["camera", "相机", "/ˈkæmrə/", "Take a photo with the camera.", "📷"],
-  ["hat", "帽子", "/hæt/", "Wear a hat in the sun.", "👒"],
-  ["sunglasses", "太阳镜", "/ˈsʌnɡlɑːsɪz/", "I wear sunglasses at the beach.", "🕶️"],
-], "tool");
+/* 旅行装备词表（统一引用全局词库）：复用 images/words/tool/ 下的现成插画 */
+const TRAVEL_GEAR_WORDS = buildLibraryWords(
+  ["suitcase", "map", "camera", "hat", "sunglasses"],
+  { imgDir: "tool" }
+);
 
 /* 旅行动作动词 6 个：开启「动作猜猜」题型，插画位于 images/words/action/travel-<word>.webp */
 const TRAVEL_ACTION_WORDS = [
@@ -50,18 +31,11 @@ const TRAVEL_ACTION_WORDS = [
   img: `images/words/action/travel-${w.word}.webp`,
 }));
 
-/* 旅途人物词表（引用 library.js 已有语音，与警车/救护车/交通工具呼应）：插画位于 images/words/people/ */
-const TRAVEL_PEOPLE_WORDS = buildThemeWordList([
-  ["driver", "司机", "/ˈdraɪvə(r)/", "The driver is careful.", "🚗"],
-  ["policeman", "警察", "/pəˈliːsmən/", "The policeman helps people.", "👮"],
-  ["doctor", "医生", "/ˈdɒktə(r)/", "The doctor helps sick people.", "👨‍⚕️"],
-  ["nurse", "护士", "/nɜːs/", "The nurse is gentle.", "👩‍⚕️"],
-], "people").map((w) => ({
-  ...w,
-  isPerson: true,
-  picHint: "猜猜这是谁",
-  picPrompt: "Who is this?",
-}));
+/* 旅途人物词表（统一引用全局词库）：插画位于 images/words/people/ */
+const TRAVEL_PEOPLE_WORDS = buildLibraryWords(
+  ["driver", "policeman", "doctor", "nurse"],
+  { imgDir: "people", isPerson: true, picHint: "猜猜这是谁", picPrompt: "Who is this?" }
+);
 
 /* 旅途情景线索库：丰富「去旅行」情景对话（职业角色联动 + 交通工具与装备用途问答） */
 const TRAVEL_SCENE_CLUES = {
@@ -83,33 +57,11 @@ const TRAVEL_SCENE_CLUES = {
   suitcase: { ask: "Where do we pack our clothes before a trip?", reply: "In a ___.", answer: "In a suitcase.", zh: "出发前把衣服装进行李箱。" },
 };
 
-/* 交通安全与出行常识词表（已有插画的词直连 webp，其余暂用 emoji 兜底） */
-const TRAVEL_SAFETY_IMGS = {
-  "traffic light": "images/words/transport/traffic-light.webp",
-  "zebra crossing": "images/words/transport/zebra-crossing.webp",
-  seatbelt: "images/words/transport/seatbelt.webp",
-  helmet: "images/words/transport/helmet.webp",
-  "bus stop": "images/words/transport/bus-stop.webp",
-  ticket: "images/words/transport/ticket.webp",
-};
-const TRAVEL_SAFETY_WORDS = [
-  ["traffic light", "红绿灯", "/ˈtræfɪk laɪt/", "Red means stop, green means go.", "🚦"],
-  ["zebra crossing", "斑马线", "/ˈziːbrə ˈkrɒsɪŋ/", "Walk on the zebra crossing.", "🦓"],
-  ["seatbelt", "安全带", "/ˈsiːtbelt/", "Wear your seatbelt in the car.", "🪢"],
-  ["helmet", "头盔", "/ˈhelmɪt/", "Wear a helmet on your bike.", "⛑️"],
-  ["bus stop", "公交站", "/bʌs stɒp/", "We wait at the bus stop.", "🚏"],
-  ["ticket", "车票", "/ˈtɪkɪt/", "Show your ticket at the gate.", "🎫"],
-].map(([word, zh, phon, example, emoji]) => ({
-  word,
-  zh,
-  phon,
-  example,
-  emoji,
-  category: "noun",
-  assetKey: word,
-  img: TRAVEL_SAFETY_IMGS[word] || "",
-  picHint: "猜猜这个出行常识词",
-}));
+/* 交通安全与出行常识词表（统一引用全局词库）：插画位于 images/words/transport/ */
+const TRAVEL_SAFETY_WORDS = buildLibraryWords(
+  ["traffic light", "zebra crossing", "seatbelt", "helmet", "bus stop", "ticket"],
+  { imgDir: "transport", picHint: "猜猜这个出行常识词" }
+);
 
 const TRAVEL_SAFETY_ACTIONS = [
   { word: "stop", actor: "🦖", motion: "stand", zh: "停下", phon: "/stɒp/", example: "Stop at the red light.", emoji: "🛑" },

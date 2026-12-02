@@ -112,7 +112,6 @@ const ACTIONS = {
   },
   "nest-open"() { openNest(); sfx("tap"); },
   "growth-info"() { openGrowth(); sfx("tap"); },
-  profile() { go("profile"); sfx("tap"); },
   "open-achievements"() { openAchievements(); },
   "ach-detail"(el) {
     const a = achievementList().find((x) => x.id === el.dataset.id);
@@ -183,7 +182,6 @@ const ACTIONS = {
   "filter-dex"(el) { dexFilter = el.dataset.filter; sfx("tap"); render(); },
   "filter-word"(el) { wordsLetter = el.dataset.letter || "all"; sfx("tap"); renderAndResetScroll(); },
   "filter-word-topic"(el) { wordsTopic = el.dataset.topic || "all"; wordsLetter = "all"; sfx("tap"); renderAndResetScroll(); },
-  theme(el) { state.theme = el.dataset.theme; save(); sfx("tap"); render(); },
   "enlighten-toggle"() {
     /* 启蒙模式：2 选项 + 轻对话 */
     state.enlighten = !state.enlighten;
@@ -303,10 +301,8 @@ const ACTIONS = {
     go("home", { replace: true });
     toast("已重置演示进度");
   },
-  "close-overlay"() { resetVoice(); closeOverlay(); },
+  "close-overlay"() { closeOverlay(); },
   "speak-word"(el) { speak(el.dataset.word); shakeBtn(el); },
-  /* 动作猜猜：点击舞台重播卡通动作拟声 */
-  "action-sfx"(el) { if (typeof actionSfx === "function") actionSfx(el.dataset.word); },
   /* 情景对话：朗读 A 提问框里的完整句子 */
   "speak-text"(el) { speak(el.dataset.text); shakeBtn(el); },
   "open-review"() { openReview(); },
@@ -343,6 +339,11 @@ document.addEventListener("click", (e) => {
 
 window.addEventListener("popstate", (e) => {
   const s = (e.state && e.state.screen) || "home";
+  if (current === "quiz" && s !== "quiz") {
+    if (typeof cancelTaskPrompt === "function") cancelTaskPrompt();
+    settleLock = false;
+    quiz = null;
+  }
   if (!screenContextValid(s)) { current = s === "quiz" ? "map" : "home"; render(); return; }
   clearTimers();
   current = s;

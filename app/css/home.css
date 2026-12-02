@@ -49,3 +49,310 @@
 .growth-row.current .gr-state{color:#C98B25}
 .ultra-note{margin-top:0.5rem;padding:0.5rem 0.625rem;border-radius:0.75rem;background:#FFF3D6;
   font-size:0.6875rem;color:#8A6415;font-weight:var(--w-read);text-align:center;line-height:1.6}
+
+
+/* ============================================================
+   DinoGo · 恐龙英语 — UI 整站重构 + iPad 启蒙新玩法整合层 (v3.0)
+   1. 全屏「恐龙树屋营地大厅」首页 (.basecamp-screen)
+   2. 「浮空岛游乐场」闯关地图页 (.island-map-screen)
+   3. 「去套娃大舞台 + 弧形玩具积木托盘」答题页 (.dino-stage-v2)
+   4. 6 大 iPad 优先启蒙新玩法专属舞台样式
+   严格锁定原奶油森林色盘（零换色）
+   ============================================================ */
+
+/* ---------------- PART 1: 全屏恐龙树屋营地大厅首页 ---------------- */
+.basecamp-screen {
+  position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden;
+  background-color: #DDF2CE; background-size: cover; background-position: center 78%; background-repeat: no-repeat;
+  container-type: size; isolation: isolate;
+}
+.basecamp-screen.bg-jungle { background-image: url("images/background/jungle.webp"); }
+.basecamp-screen.bg-sunset { background-image: url("images/background/sunset.webp"); background-position: center 74%; }
+.basecamp-screen.bg-night  { background-image: url("images/background/night.webp");  background-position: center 74%; }
+.basecamp-screen.bg-meadow { background-image: url("images/background/meadow.webp"); background-position: center 74%; }
+.basecamp-screen.bg-sakura { background-image: url("images/background/sakura.webp"); background-position: center 74%; }
+.basecamp-screen.bg-snow   { background-image: url("images/background/snow.webp");   background-position: center 74%; }
+.basecamp-screen.bg-canyon { background-image: url("images/background/canyon.webp"); background-position: center 74%; }
+/* 首页太阳/月亮避开左右两角道具（恐龙帐篷与单词本）及顶部 HUD，落在中上方开阔天空 */
+.basecamp-screen .sky-fx.dawn .sf-sun { left: 34%; right: auto; top: 14%; }
+.basecamp-screen .sky-fx.day  .sf-sun { left: 58%; right: auto; top: 12%; }
+.basecamp-screen .sky-fx.dusk .sf-sun { left: 56%; right: auto; top: 14%; }
+.basecamp-screen .sky-fx.night .sf-moon { left: 58%; right: auto; top: 12%; }
+.basecamp-screen::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 85% 55% at 50% 42%, rgba(255,252,242,.24) 0%, rgba(255,252,242,0) 70%),
+    linear-gradient(180deg, rgba(251,243,227,.34) 0%, rgba(251,243,227,0) 32%, rgba(46,107,62,.14) 100%);
+}
+.basecamp-screen.sky-night::before {
+  background:
+    radial-gradient(ellipse 85% 55% at 50% 44%, rgba(255,246,210,.08) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(16,28,58,.45) 0%, rgba(16,28,58,.12) 45%, rgba(18,36,30,.32) 100%);
+}
+.bc-hills { position: absolute; left: -12%; right: -12%; bottom: -6%; height: 44cqh; z-index: 2; pointer-events: none; }
+.bc-hill { position: absolute; border-radius: 50%; }
+.bc-hill.h1 { left: -8%; bottom: 10cqh; width: 68%; height: 28cqh; background: rgba(197,230,166,.62); }
+.bc-hill.h2 { right: -10%; bottom: 8cqh; width: 66%; height: 26cqh; background: rgba(173,218,138,.68); }
+.bc-hill.h3 {
+  left: 4%; right: 4%; bottom: -8cqh; height: 36cqh;
+  background: linear-gradient(180deg, rgba(166,214,128,.88) 0%, rgba(132,192,98,.94) 100%);
+  box-shadow: inset 0 0.25rem 0 rgba(255,255,255,.35);
+}
+.basecamp-screen.sky-night .bc-hill.h1 { background: rgba(78,118,92,.42); }
+.basecamp-screen.sky-night .bc-hill.h2 { background: rgba(62,102,78,.48); }
+.basecamp-screen.sky-night .bc-hill.h3 { background: linear-gradient(180deg, rgba(56,98,72,.82) 0%, rgba(36,72,54,.92) 100%); }
+
+.bc-fern {
+  position: absolute; bottom: -0.25rem; width: clamp(4.5rem, 15cqw, 8rem); height: auto;
+  z-index: 6; pointer-events: none; transform-origin: bottom center; animation: bcFernSway 5.6s ease-in-out infinite;
+}
+.bc-fern.left { left: -0.35rem; }
+.bc-fern.right { right: -0.35rem; transform: scaleX(-1); animation-name: bcFernSwayR; animation-delay: -2.2s; }
+@keyframes bcFernSway  { 0%,100%{transform:rotate(-2.5deg)} 50%{transform:rotate(3.5deg)} }
+@keyframes bcFernSwayR { 0%,100%{transform:scaleX(-1) rotate(-2.5deg)} 50%{transform:scaleX(-1) rotate(3.5deg)} }
+
+.bc-hud {
+  position: relative; z-index: 12; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: calc(0.75rem + var(--safe-top)) clamp(0.875rem, 3.2cqw, 1.5rem) 0; flex: none;
+}
+/* 首页 CTA 按钮内的品牌 Logo：白色反色字，显式高度 + 宽高比避免 iPad Safari flex 塌陷为 0px */
+.bc-play-btn .bc-play-logo {
+  display: block; flex: 0 1 auto; min-width: 0;
+  height: clamp(3.1rem, 8cqh, 3.8rem); width: auto; aspect-ratio: 720 / 136;
+  max-width: calc(100% - 1.8rem); max-height: clamp(3.1rem, 8cqh, 3.8rem);
+  filter: drop-shadow(0 0.15rem 0.2rem rgba(40, 20, 0, 0.22));
+}
+.bc-evo-hud {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  border-radius: 6.1875rem; background: rgba(255,253,247,.92); border: 0.125rem solid #E4CFA9;
+  box-shadow: 0 0.25rem 0 rgba(196,166,118,.55), 0 0.5rem 1rem rgba(92,65,29,.12);
+  backdrop-filter: blur(0.5rem); -webkit-backdrop-filter: blur(0.5rem);
+  transition: transform .14s var(--pop-ease); max-width: 56%;
+}
+.bc-evo-hud:active { transform: translateY(0.125rem) scale(.97); }
+.bc-evo-hud.is-ready {
+  border-color: #E8A23C; background: linear-gradient(180deg, #FFFDF5 0%, #FFF2C6 100%);
+  box-shadow: 0 0.25rem 0 #D6971C, 0 0 0 0.25rem rgba(255,215,102,.35);
+}
+.bc-ring-wrap { position: relative; width: 3.125rem; height: 3.125rem; flex: none; display: grid; place-items: center; }
+.bc-ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.bc-ring-track { fill: none; stroke: #EFE4CE; stroke-width: 5; }
+.bc-ring-fill  { fill: none; stroke: #3AA56B; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+.bc-evo-hud.is-ready .bc-ring-fill { stroke: #F0A92E; }
+.bc-ring-ava { width: 2.35rem; height: 2.35rem; border-radius: 50%; background: #E9F7D9; border: 0.125rem solid #fff; overflow: hidden; }
+.bc-ring-ava img { width: 100%; height: 100%; object-fit: cover; object-position: center 26%; display: block; }
+.bc-evo-info { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; text-align: left; }
+.bc-evo-stage { font-size: 0.78125rem; font-weight: var(--w-black); color: var(--ink); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.bc-evo-sub { font-size: 0.65625rem; font-weight: var(--w-bold); color: var(--green-d); margin-top: 0.125rem; white-space: nowrap; }
+.bc-evo-hud.is-ready .bc-evo-sub { color: #B4690E; }
+
+.bc-hud-right { display: flex; align-items: center; gap: 0.4375rem; flex: none; }
+.bc-hud-right .star-pill {
+  height: 2.4rem; padding: 0 0.75rem 0 0.5625rem; background: var(--sticker-paper);
+  border: 0.125rem solid #E4CFA9; box-shadow: 0 0.25rem 0 #D9C39B, 0 0.375rem 0.75rem rgba(92,65,29,.12);
+}
+.bc-hud-right .parent-gate {
+  margin-left: 0; height: 2.4rem; padding: 0 0.75rem; background: rgba(255,253,247,.94);
+  border: 0.125rem solid #E4CFA9; box-shadow: 0 0.25rem 0 #D9C39B, 0 0.375rem 0.75rem rgba(92,65,29,.1);
+}
+
+.bc-world { position: relative; z-index: 8; flex: 1; min-height: 0; width: 100%; max-width: 48rem; margin: 0 auto; }
+.bc-dino-stage {
+  position: absolute; left: 50%; bottom: clamp(1.4rem, 5.5cqh, 3.1rem); transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; z-index: 6;
+}
+.bc-dino-pad {
+  position: absolute; bottom: -0.35rem; left: 50%; transform: translateX(-50%);
+  width: clamp(11.5rem, 38cqw, 17rem); height: clamp(2.5rem, 6cqh, 3.5rem); border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(114,179,82,.78) 0%, rgba(142,200,103,.32) 72%, transparent 100%);
+  pointer-events: none;
+}
+.bc-dino-shadow {
+  position: absolute; bottom: 0.35rem; left: 50%; transform: translateX(-50%);
+  width: clamp(7rem, 22cqw, 10.5rem); height: 1.125rem; border-radius: 50%;
+  background: rgba(30,82,46,.24); filter: blur(0.25rem); pointer-events: none;
+}
+.bc-dino-btn {
+  position: relative; width: clamp(11.5rem, min(46cqw, 36cqh), 18.5rem); height: clamp(11.5rem, min(46cqw, 36cqh), 18.5rem);
+  display: grid; place-items: center; transform-origin: bottom center;
+  animation: bcDinoBreathe 3s ease-in-out infinite;
+  filter: drop-shadow(0 0.75rem 1rem rgba(48,104,64,.18)); cursor: pointer;
+}
+.bc-dino-btn.ultra { filter: drop-shadow(0 0 1.25rem rgba(255,210,90,.55)) drop-shadow(0 0.75rem 1rem rgba(48,104,64,.22)); }
+.bc-dino-btn.is-poked { animation: bcDinoJump .55s var(--pop-ease) both; }
+.bc-dino-btn.is-wiggle { animation: bcDinoWiggle .58s ease-in-out both; }
+.bc-dino-btn.is-spin { animation: bcDinoSpin .66s cubic-bezier(.34,1.35,.64,1) both; }
+.bc-dino-btn.is-cheer { animation: bcDinoCheer .64s var(--pop-ease) both; }
+.bc-dino-btn.is-dizzy { animation: bcDinoDizzy .72s ease-in-out both; }
+.bc-dino-btn.is-eat { animation: bcDinoEat .58s ease-in-out both; }
+.bc-dino-btn img, .bc-dino-btn svg { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+@keyframes bcDinoBreathe { 0%,100%{transform:translateY(0) scale(1,1)} 50%{transform:translateY(-0.35rem) scale(.985,1.028)} }
+@keyframes bcDinoJump {
+  0%{transform:translateY(0) scale(1,1)} 25%{transform:translateY(0.25rem) scale(1.08,.9)}
+  58%{transform:translateY(-1.75rem) scale(.95,1.06)} 82%{transform:translateY(0.1rem) scale(1.04,.96)} 100%{transform:translateY(0) scale(1,1)}
+}
+@keyframes bcDinoWiggle {
+  0%,100%{transform:rotate(0) scale(1)} 20%{transform:rotate(-9deg) scale(1.03,.97)}
+  45%{transform:rotate(9deg) scale(.98,1.04)} 70%{transform:rotate(-6deg) scale(1.02,.98)} 88%{transform:rotate(4deg)}
+}
+@keyframes bcDinoSpin {
+  0%{transform:translateY(0) rotate(0) scale(1)} 35%{transform:translateY(-1.1rem) rotate(190deg) scale(1.06)}
+  75%{transform:translateY(-0.35rem) rotate(368deg) scale(.97,1.04)} 100%{transform:translateY(0) rotate(360deg) scale(1)}
+}
+@keyframes bcDinoCheer {
+  0%{transform:translateY(0) scale(1)} 22%{transform:translateY(0.2rem) scale(1.1,.88)}
+  52%{transform:translateY(-2.1rem) scale(1.08,1.12)} 78%{transform:translateY(-0.2rem) scale(1.03,.96)} 100%{transform:translateY(0) scale(1)}
+}
+@keyframes bcDinoDizzy {
+  0%,100%{transform:translateX(0) rotate(0)} 18%{transform:translateX(-0.55rem) rotate(-11deg) scale(.97,1.03)}
+  38%{transform:translateX(0.55rem) rotate(11deg) scale(1.03,.97)} 58%{transform:translateX(-0.4rem) rotate(-8deg)}
+  78%{transform:translateX(0.35rem) rotate(6deg)}
+}
+@keyframes bcDinoEat {
+  0%,100%{transform:scale(1,1)} 25%{transform:scale(1.1,.9)} 45%{transform:scale(.96,1.06)}
+  68%{transform:scale(1.07,.93)} 85%{transform:scale(.99,1.02)}
+}
+.bc-bubble.is-pop { animation: bcBubblePop .34s var(--pop-ease) both, bcBubbleFloat 3.6s ease-in-out .34s infinite; }
+@keyframes bcBubblePop {
+  0%{transform:translateX(-50%) scale(.84)} 65%{transform:translateX(-50%) scale(1.06)} 100%{transform:translateX(-50%) scale(1)}
+}
+/* 首页恐龙互动：随机掉落的可点击小零食 */
+.bc-dino-snack {
+  position: absolute; bottom: 38%; z-index: 12; display: inline-flex; align-items: center; gap: 0.25rem;
+  padding: 0.3rem 0.65rem; border-radius: 999px; background: #FFFDF7;
+  border: 0.125rem solid #5C411D; box-shadow: 0 0.22rem 0 #D8BA88, 0 0.45rem 0.9rem rgba(92,65,29,.16);
+  font-size: 0.78rem; font-weight: var(--w-black); color: var(--sticker-ink); cursor: pointer;
+  animation: bcSnackPop .38s var(--pop-ease) both, bcSnackBob 2.2s ease-in-out .38s infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-dino-snack.is-left { left: -1.6rem; }
+.bc-dino-snack.is-right { right: -1.6rem; }
+.bc-dino-snack .bc-snack-em { font-size: 1.2rem; line-height: 1; }
+.bc-dino-snack .bc-snack-tag { white-space: nowrap; }
+.bc-dino-snack.is-flying { pointer-events: none; animation: bcSnackFeed .42s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes bcSnackPop { 0%{opacity:0;transform:scale(.4) translateY(0.6rem)} 100%{opacity:1;transform:scale(1) translateY(0)} }
+@keyframes bcSnackBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-0.3rem)} }
+@keyframes bcSnackFeed {
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(0,-1.2rem) scale(.25)}
+}
+.bc-dino-snack.is-left.is-flying { animation: bcSnackFeedL .42s cubic-bezier(.4,0,.2,1) forwards; }
+.bc-dino-snack.is-right.is-flying { animation: bcSnackFeedR .42s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes bcSnackFeedL { 0%{opacity:1;transform:translate(0,0) scale(1)} 100%{opacity:0;transform:translate(4.5rem,-1.1rem) scale(.25)} }
+@keyframes bcSnackFeedR { 0%{opacity:1;transform:translate(0,0) scale(1)} 100%{opacity:0;transform:translate(-4.5rem,-1.1rem) scale(.25)} }
+.bc-bubble {
+  position: absolute; top: -1.75rem; left: 50%; transform: translateX(-50%);
+  padding: 0.375rem 0.875rem; border-radius: 6.1875rem; background: var(--sticker-paper);
+  border: 0.125rem solid #E4CFA9; box-shadow: 0 0.25rem 0 rgba(212,188,145,.75), 0 0.375rem 0.875rem rgba(92,65,29,.12);
+  font-size: 0.78125rem; font-weight: var(--w-black); color: var(--sticker-ink); white-space: nowrap;
+  z-index: 9; pointer-events: none; animation: bcBubbleFloat 3.6s ease-in-out infinite;
+}
+.bc-bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -0.35rem; width: 0.625rem; height: 0.625rem;
+  background: var(--sticker-paper); border-right: 0.125rem solid #E4CFA9; border-bottom: 0.125rem solid #E4CFA9;
+  transform: translateX(-50%) rotate(45deg);
+}
+@keyframes bcBubbleFloat { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-0.25rem)} }
+.bc-heart-pop {
+  position: absolute; left: 50%; top: 22%; font-size: 1.25rem; pointer-events: none; z-index: 15;
+  animation: bcHeartFly .85s ease-out forwards;
+}
+@keyframes bcHeartFly {
+  0%{opacity:0;transform:translate(-50%,0) scale(.5)} 20%{opacity:1;transform:translate(calc(-50% + var(--hx,0px)),-1rem) scale(1.15)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--hx,0px)),-4.25rem) scale(.85)}
+}
+
+.bc-prop {
+  position: absolute; display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
+  z-index: 8; transition: transform .16s var(--pop-ease); cursor: pointer;
+}
+.bc-prop:active { transform: scale(.92); }
+.bc-prop-label {
+  display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.2rem 0.625rem; border-radius: 6.1875rem;
+  background: rgba(255,253,247,.95); border: 0.125rem solid #E4CFA9; box-shadow: 0 0.1875rem 0 #D4BC91;
+  font-size: 0.6875rem; font-weight: var(--w-black); color: var(--sticker-ink); white-space: nowrap;
+}
+.bc-prop-badge {
+  position: absolute; top: -0.25rem; right: 0.15rem; min-width: 1.25rem; height: 1.25rem; padding: 0 0.3rem;
+  border-radius: 6.1875rem; background: var(--orange); border: 0.125rem solid #fff; color: #fff;
+  font-size: 0.625rem; font-weight: var(--w-black); display: grid; place-items: center;
+  box-shadow: 0 0.1875rem 0.375rem rgba(180,70,20,.28);
+}
+.bc-prop-tent { left: clamp(0.65rem, 4cqw, 2.25rem); top: clamp(2rem, 10cqh, 5rem); }
+.bc-prop-tent svg { width: clamp(4.25rem, 13cqw, 6.25rem); height: auto; filter: drop-shadow(0 0.375rem 0.5rem rgba(92,65,29,.18)); }
+.bc-prop-words { right: clamp(0.65rem, 4cqw, 2.25rem); top: clamp(2rem, 10cqh, 5rem); }
+.bc-prop-words svg { width: clamp(3.6rem, 11cqw, 5.1rem); height: auto; filter: drop-shadow(0 0.375rem 0.5rem rgba(92,65,29,.18)); }
+.bc-prop-nest { left: clamp(0.65rem, 4cqw, 2.5rem); bottom: clamp(0.9rem, 4.2cqh, 2.4rem); }
+.bc-prop-nest svg { width: clamp(4.5rem, 14cqw, 6.5rem); height: auto; filter: drop-shadow(0 0.375rem 0.5rem rgba(92,65,29,.2)); }
+.bc-prop-nest.has-reward svg { animation: bcNestWiggle 2.8s ease-in-out infinite; }
+.bc-prop-nest.has-reward .bc-prop-label { background: linear-gradient(180deg,#FFF7DA 0%,#FFE4A3 100%); border-color: #E2A83C; color: #7A4B12; }
+@keyframes bcNestWiggle {
+  0%,72%,100%{transform:rotate(0)} 78%{transform:rotate(-6deg) translateY(-0.18rem)}
+  84%{transform:rotate(6deg) translateY(-0.18rem)} 90%{transform:rotate(-4deg)} 95%{transform:rotate(3deg)}
+}
+
+.bc-word-sign {
+  position: absolute; right: clamp(0.65rem, 3.8cqw, 2.25rem); bottom: clamp(0.85rem, 4cqh, 2.3rem);
+  z-index: 9; display: flex; flex-direction: column; align-items: center;
+}
+.bc-sign-board {
+  position: relative; min-width: clamp(8.2rem, 26cqw, 11.2rem); max-width: clamp(9.8rem, 31cqw, 13.2rem);
+  padding: 0.5rem 0.75rem 0.55rem; border-radius: 1.0625rem;
+  background: linear-gradient(180deg, #FFF7DB 0%, #FFEBBF 100%);
+  border: 0.15625rem solid #5C411D;
+  box-shadow: 0 0.28rem 0 #C89B63, 0 0.5rem 1rem rgba(92,65,29,.2), inset 0 0.125rem 0 rgba(255,255,255,.78);
+  text-align: center; transition: transform .14s ease;
+}
+.bc-sign-board:active:not(:has(.bc-sign-mini-btn:active)) { transform: translateY(0.125rem) scale(.97); }
+.bc-sign-top { display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; margin-bottom: 0.15rem; }
+.bc-sign-tag { font-size: 0.625rem; font-weight: var(--w-black); color: #9C6F3B; letter-spacing: 0.04rem; }
+.bc-sign-mini-btn {
+  width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #fff; border: 0.11rem solid #E4CFA9;
+  color: #B4811C; display: grid; place-items: center; flex: none; box-shadow: 0 0.16rem 0 #DFC280;
+}
+.bc-sign-mini-btn svg { width: 1.2rem; height: 1.2rem; }
+.bc-sign-word { display: block; width: 100%; font-size: clamp(1rem, 3.3cqw, 1.35rem); font-weight: var(--w-black); color: #4A360F; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bc-sign-zh { display: block; font-size: 0.65625rem; font-weight: var(--w-bold); color: #8A6A2E; margin-top: 0.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bc-sign-post {
+  width: 0.625rem; height: 1.05rem; margin-top: -0.08rem; border-radius: 0 0 0.25rem 0.25rem;
+  background: linear-gradient(90deg,#8C6232 0%,#B8864D 55%,#8C6232 100%); border: 0.125rem solid #5C411D; border-top: 0; pointer-events: none;
+}
+
+.bc-cta-bar {
+  position: relative; z-index: 12; flex: none;
+  padding: 0.35rem clamp(1.25rem, 6cqw, 3rem) calc(1.05rem + var(--safe-bottom)); display: flex; justify-content: center;
+}
+.bc-play-btn {
+  position: relative; width: min(100%, 24rem); min-height: clamp(4rem, 9.8cqh, 4.7rem); padding: 0 0.875rem;
+  border-radius: 6.1875rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  background: linear-gradient(180deg,#42B372 0%,#2E8B57 62%,#247849 100%);
+  border: 0.1875rem solid #fff; color: #fff; font-size: clamp(1.1875rem, 3.6cqw, 1.4375rem);
+  font-weight: var(--w-black); letter-spacing: 0.05rem; text-shadow: 0 0.125rem 0 rgba(20,74,46,.45);
+  box-shadow: 0 0.4375rem 0 #1B6140, 0 0.95rem 1.75rem rgba(24,86,52,.32), inset 0 0.22rem 0 rgba(255,255,255,.42);
+  overflow: hidden; transition: transform .14s var(--pop-ease), box-shadow .1s ease;
+}
+.bc-play-btn::after {
+  content: ""; position: absolute; top: 0; left: -65%; width: 45%; height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,.28) 50%, transparent 80%);
+  animation: bcPlayShine 4.2s ease-in-out infinite; pointer-events: none;
+}
+.bc-play-btn:active { transform: translateY(0.28rem) scale(.97,.94); box-shadow: 0 0.15rem 0 #1B6140, 0 0.35rem 0.75rem rgba(24,86,52,.28); }
+@keyframes bcPlayShine { 0%,62%{left:-65%} 100%{left:130%} }
+
+.dino-paw-ripple {
+  position: fixed; width: 2.5rem; height: 2.5rem; pointer-events: none; z-index: 90;
+  transform: translate(-50%,-50%) scale(.4) rotate(var(--pr,-12deg)); animation: dinoPawFade .8s ease-out forwards;
+}
+@keyframes dinoPawFade {
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(var(--pr,-12deg))}
+  22%{opacity:.65;transform:translate(-50%,-50%) scale(1.08) rotate(var(--pr,-12deg))}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.35) rotate(var(--pr,-12deg))}
+}
+@media (max-width:480px) {
+  .bc-prop-tent { top: 1.4rem; left: 0.45rem; }
+  .bc-prop-words { top: 1.4rem; right: 0.45rem; }
+  .bc-prop-nest { bottom: 0.5rem; left: 0.45rem; }
+  .bc-word-sign { bottom: 0.5rem; right: 0.45rem; }
+  .bc-dino-stage { bottom: 4.4rem; }
+  .bc-dino-btn { width: clamp(10.5rem, 48vw, 13.5rem); height: clamp(10.5rem, 48vw, 13.5rem); }
+}

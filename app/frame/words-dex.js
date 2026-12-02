@@ -13,7 +13,7 @@ const DEX_FILTERS = [["all", "全部"], ["baby", "幼年期"], ["teen", "成长�
 const DEX_FILTER_PHASES = { baby: "幼年期", teen: "成长期", adult: "成熟期", super: "完全体", ultra: "究极体" };
 
 function dexRewardInfo() {
-  if (state.dex.length >= 6) return { title: "图鉴全收集 · 珊瑚海湾", note: `所有形态都已收录，${dinoName()}为你骄傲`, cur: 6, max: 6, reward: "全部完成" };
+  if (state.dex.length >= 6) return { title: "图鉴全收集 · 珊瑚海湾", note: `所有形态都已收录，${esc(dinoName())}为你骄傲`, cur: 6, max: 6, reward: "全部完成" };
   if (state.dex.length >= 4) return { title: "收集奖励 · 珊瑚海湾", note: `再发现 ${6 - state.dex.length} 种形态，解锁「珊瑚海湾」背景`, cur: state.dex.length, max: 6, reward: "珊瑚海湾" };
   return { title: "收集奖励 · 静谧湖畔", note: `再发现 ${4 - state.dex.length} 种形态，解锁「静谧湖畔」背景`, cur: state.dex.length, max: 4, reward: "静谧湖畔" };
 }

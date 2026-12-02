@@ -38,9 +38,6 @@
       || (typeof levelsPerTheme === "function" ? levelsPerTheme(themeId) : 0);
     return Boolean(total > 0 && Number(level) === total);
   }
-  function isAssessmentLevel(level, themeId, sceneId) {
-    return isFinalBossLevel(level, themeId, sceneId);
-  }
   function isStageBossLevel(level, themeId, sceneId) {
     return hasSceneRoute(themeId, sceneId) && isFinalBossLevel(level, themeId, sceneId);
   }
@@ -55,7 +52,7 @@
     return `images/words/${dir}/${String(word).replace(/ /g, "-")}.webp`;
   }
 
-  /* 通用能力接口 + 兼容旧别名 */
+  /* 通用能力接口 */
   window.activeScene = activeScene;
   window.hasSceneRoute = hasSceneRoute;
   window.usesWrongBank = usesWrongBank;
@@ -63,12 +60,8 @@
   window.isFinalBossLevel = isFinalBossLevel;
   window.wordImgPath = wordImgPath;
   window.isZooScene = () => hasSceneRoute() && typeof currentTheme === "function" && currentTheme().id === "animal";
-  window.zooScene = () => activeScene();
-  window.isAnimalBossLevel = isStageBossLevel;
-  window.isAnimalFinalBoss = isFinalBossLevel;
   window.STAGE_SIZE = STAGE_SIZE;
   window.STARS_PER_LEVEL = STARS_PER_LEVEL;
-  window.isAssessmentLevel = isAssessmentLevel;
 
   /* 启蒙模式（3 岁）：全局唯一判定，供出题引擎、答题页与地图页共用 */
   window.enlightenOn = function enlightenOn() {
@@ -95,25 +88,7 @@
     return `<img class="${imgCls}" src="${src}" alt="" loading="${loading}" decoding="async"${imgStyle} onerror="wordArtFallback(this)"><span${fbCls} style="display:none${fbExtra}">${fallback}</span>`;
   };
 
-  /* 统一构造简单名词主题词表（供 school / travel 等主题复用） */
-  window.buildThemeWordList = function buildThemeWordList(rows, imgDir) {
-    return (rows || []).map(([word, zh, phon, example, emoji]) => ({
-      word,
-      zh,
-      phon,
-      example,
-      emoji,
-      category: "noun",
-      assetKey: word,
-      img: `images/words/${imgDir}/${word.replace(/ /g, "-")}.webp`,
-      dialogueClue: example.replace(
-        new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}\\b`, "i"),
-        "___"
-      ),
-    }));
-  };
-
-  /* 从全局词库 DINO_WORD_LIBRARY 按单词名引用，保持唯一事实源；可选覆写 category / subType / picHint / imgMap */
+  /* 从全局词库 DINO_WORD_LIBRARY 按单词名引用，保持唯一事实源；可选覆写 category / subType / isPerson / picHint / picPrompt / imgDir / imgMap */
   window.buildLibraryWords = function buildLibraryWords(words, opts = {}) {
     const lib = window.DINO_WORD_LIBRARY || {};
     const imgMap = opts.imgMap || {};
@@ -121,56 +96,32 @@
       const entry = lib[name];
       if (!entry) return null;
       const w = entry.word || name;
+      const slug = w.replace(/ /g, "-");
+      const img = imgMap[w] || (opts.imgDir ? `images/words/${opts.imgDir}/${slug}.webp` : "");
+      const dialogueClue = entry.dialogueClue || (entry.example
+        ? entry.example.replace(
+          new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}\\b`, "i"),
+          "___"
+        )
+        : "");
       return {
         ...entry,
         word: w,
         category: opts.category || entry.category || "noun",
         ...(opts.subType ? { subType: opts.subType } : {}),
+        ...(opts.isPerson ? { isPerson: true } : {}),
         ...(opts.picHint ? { picHint: opts.picHint } : {}),
         ...(opts.picPrompt ? { picPrompt: opts.picPrompt } : {}),
         assetKey: entry.assetKey || w,
-        img: imgMap[w] || "",
+        img,
+        ...(dialogueClue ? { dialogueClue } : {}),
       };
     }).filter(Boolean);
   };
 
-  /* 占位主题：统一「敬请期待」页，主题文件只需传差异文案与配色 */
-  window.definePlaceholderTheme = function definePlaceholderTheme(opts) {
-    const o = opts || {};
-    return window.defineDinoTheme({
-      id: o.id,
-      name: o.name,
-      islandName: o.islandName || o.name,
-      chip: o.chip,
-      unit: o.unit,
-      emoji: o.emoji,
-      cover: o.cover || `./images/background/theme-${o.id}.webp`,
-      wordImgDir: o.wordImgDir || o.id,
-      dialog: o.dialog || { q: "What's this?", a: "It's a {word}." },
-      /* 每日随机挑战混抽到该主题时，看图题的提示文案跟随主题 */
-      picHint: o.picHint || "",
-      picPrompt: o.picPrompt || "",
-      playable: false,
-      words: o.words || [],
-      scenes: [],
-      map: {
-        title: "敬请期待",
-        intro: o.mapIntro || `「${o.name}」主题正在筹备中…`,
-        sceneSelector: false,
-        render() {
-          return `<div style="text-align:center;padding:2rem 1rem;color:${o.color}">
-        <div style="font-size:3rem;margin-bottom:0.75rem">${o.emoji}</div>
-        <h3 style="margin:0 0 0.25rem;color:${o.accent}">${o.name} · 主题筹备中</h3>
-        <p style="font-size:0.8125rem;margin:0;color:${o.tip || o.color}">${o.plan}</p>
-      </div>`;
-        },
-      },
-    });
-  };
-
   window.defineDinoTheme = function defineDinoTheme(config) {
-    /* 题型与关卡题序的唯一来源：dynamic-engine.js（需在本文件之后、主题文件之前加载） */
-    const levelGames = DynamicEngine.defaultLevelGames();
+    /* 题型默认实现来自 dynamic-engine.js；关卡题序未配置时自动从当前主题可用题型池随机抽取 */
+    const levelGames = {};
     Object.keys(config.levelGames || {}).forEach((level) => {
       const plan = config.levelGames[level];
       levelGames[level] = Array.isArray(plan) ? [...plan] : plan;

@@ -2,58 +2,21 @@
    DinoGo · 恐龙英语 — 上学了
    文具/教室词 + 校园人物 + 午餐食物 + 校园动作，15 关横向绘本路线图
    ============================================================ */
-/* 文具词表：插画位于 images/words/tool/，文件名由单词生成 */
-const SCHOOL_WORDS = buildThemeWordList([
-  ["pencil", "铅笔", "/ˈpensl/", "I draw with a pencil.", "✏️"],
-  ["crayon", "蜡笔", "/ˈkreɪən/", "The crayon is red.", "🖍️"],
-  ["pen", "钢笔", "/pen/", "This pen is blue.", "🖊️"],
-  ["marker", "马克笔", "/ˈmɑːkə(r)/", "I write with a marker.", "🖊️"],
-  ["scissors", "剪刀", "/ˈsɪzəz/", "Cut the paper with scissors.", "✂️"],
-  ["glue", "胶水", "/ɡluː/", "I use glue to stick the paper.", "🧴"],
-  ["notebook", "笔记本", "/ˈnəʊtbʊk/", "Write it in your notebook.", "📓"],
-  ["book", "书", "/bʊk/", "This book is fun.", "📘"],
-  ["eraser", "橡皮", "/ɪˈreɪzə(r)/", "The eraser is small.", "🧽"],
-  ["ruler", "尺子", "/ˈruːlə(r)/", "The ruler is long.", "📏"],
-  ["backpack", "书包", "/ˈbækpæk/", "My backpack is heavy.", "🎒"],
-  ["paint palette", "调色盘", "/peɪnt ˈpælət/", "Mix the colors on the paint palette.", "🎨"],
-  ["globe", "地球仪", "/ɡləʊb/", "The globe shows the world.", "🌍"],
-  ["pencil case", "铅笔盒", "/ˈpensl keɪs/", "My pencil case is blue.", "✏️"],
-  ["water bottle", "水壶", "/ˈwɔːtə ˈbɒtl/", "I drink water from my water bottle.", "🥤"],
-  ["alarm clock", "闹钟", "/əˈlɑːm klɒk/", "The alarm clock rings in the morning.", "⏰"],
-  ["bell", "铃铛", "/bel/", "The school bell rings.", "🔔"],
-  ["blackboard", "黑板", "/ˈblækbɔːd/", "The teacher writes on the blackboard.", "📋"],
-  ["desk", "书桌", "/desk/", "My desk is clean.", "🪑"],
-  ["chair", "椅子", "/tʃeə(r)/", "Sit on the chair.", "💺"],
-  ["lamp", "台灯", "/læmp/", "Turn on the lamp.", "💡"],
-  ["glasses", "眼镜", "/ˈɡlɑːsɪz/", "I wear glasses to read.", "👓"],
-], "tool");
+/* 文具词表（统一引用全局词库）：插画位于 images/words/tool/ */
+const SCHOOL_WORDS = buildLibraryWords([
+  "pencil", "crayon", "pen", "marker", "scissors", "glue", "notebook", "book",
+  "eraser", "ruler", "backpack", "paint palette", "globe", "pencil case",
+  "water bottle", "alarm clock", "bell", "blackboard", "desk", "chair",
+  "lamp", "glasses",
+], { imgDir: "tool" });
 
-/* 午餐食物词表：插画位于 images/words/food/，文件名由单词生成
+/* 午餐食物词表（统一引用全局词库）：插画位于 images/words/food/
    picHint 单独覆盖，避免看图题沿用到「猜猜这是什么文具」 */
-const SCHOOL_FOOD_WORDS = buildThemeWordList([
-  ["apple", "苹果", "/ˈæpəl/", "I eat an apple at lunch.", "🍎"],
-  ["banana", "香蕉", "/bəˈnɑːnə/", "The banana is yellow.", "🍌"],
-  ["orange", "橙子", "/ˈɒrɪndʒ/", "This orange is sweet.", "🍊"],
-  ["grape", "葡萄", "/ɡreɪp/", "The grape is purple.", "🍇"],
-  ["strawberry", "草莓", "/ˈstrɔːbəri/", "I like this strawberry.", "🍓"],
-  ["watermelon", "西瓜", "/ˈwɔːtəmelən/", "We eat watermelon in summer.", "🍉"],
-  ["bread", "面包", "/bred/", "I eat bread for breakfast.", "🍞"],
-  ["cake", "蛋糕", "/keɪk/", "We share a birthday cake.", "🍰"],
-  ["cupcake", "纸杯蛋糕", "/ˈkʌpkeɪk/", "She has a cupcake.", "🧁"],
-  ["donut", "甜甜圈", "/ˈdəʊnʌt/", "The donut is round.", "🍩"],
-  ["rice", "米饭", "/raɪs/", "We have rice for lunch.", "🍚"],
-  ["milk", "牛奶", "/mɪlk/", "I drink milk at lunch.", "🥛"],
-  ["juice", "果汁", "/dʒuːs/", "This juice is sweet.", "🧃"],
-  ["water", "水", "/ˈwɔːtə(r)/", "I drink water after running.", "💧"],
-  ["hamburger", "汉堡", "/ˈhæmbɜːɡər/", "He orders a hamburger.", "🍔"],
-  ["pizza", "披萨", "/ˈpiːtsə/", "We eat pizza on Friday.", "🍕"],
-  ["ice-cream", "冰淇淋", "/ˌaɪs ˈkriːm/", "The ice-cream is cold.", "🍦"],
-  ["carrot", "胡萝卜", "/ˈkærət/", "I eat a carrot at lunch.", "🥕"],
-], "food").map((w) => ({
-  ...w,
-  subType: "food",
-  picHint: "猜猜这是什么食物",
-}));
+const SCHOOL_FOOD_WORDS = buildLibraryWords([
+  "apple", "banana", "orange", "grape", "strawberry", "watermelon",
+  "bread", "cake", "cupcake", "donut", "rice", "milk", "juice", "water",
+  "hamburger", "pizza", "ice-cream", "carrot",
+], { imgDir: "food", subType: "food", picHint: "猜猜这是什么食物" });
 
 /* 校园动作动词 6 个：开启「动作猜猜」题型，插画位于 images/words/action/school-<word>.webp */
 const SCHOOL_ACTION_WORDS = [
@@ -70,20 +33,11 @@ const SCHOOL_ACTION_WORDS = [
   img: `images/words/action/school-${w.word}.webp`,
 }));
 
-/* 校园人物词表（引用 library.js 已有语音）：插画位于 images/words/people/ */
-const SCHOOL_PEOPLE_WORDS = buildThemeWordList([
-  ["teacher", "老师", "/ˈtiːtʃə(r)/", "My teacher is kind.", "👩‍🏫"],
-  ["student", "学生", "/ˈstjuːdnt/", "I am a student.", "🧑‍🎓"],
-  ["classmate", "同学", "/ˈklɑːsmeɪt/", "She is my classmate.", "🧑‍🎓"],
-  ["friend", "朋友", "/frend/", "She is my friend.", "🤝"],
-  ["boy", "男孩", "/bɔɪ/", "The boy likes soccer.", "👦"],
-  ["girl", "女孩", "/ɡɜːl/", "The girl loves cats.", "👧"],
-], "people").map((w) => ({
-  ...w,
-  isPerson: true,
-  picHint: "猜猜这是谁",
-  picPrompt: "Who is this?",
-}));
+/* 校园人物词表（统一引用全局词库）：插画位于 images/words/people/ */
+const SCHOOL_PEOPLE_WORDS = buildLibraryWords(
+  ["teacher", "student", "classmate", "friend", "boy", "girl"],
+  { imgDir: "people", isPerson: true, picHint: "猜猜这是谁", picPrompt: "Who is this?" }
+);
 
 /* 校园情景线索库：丰富「上学了」情景对话（人物角色问答 + 文具用途问答） */
 const SCHOOL_SCENE_CLUES = {
@@ -123,29 +77,11 @@ const SCHOOL_SCENE_CLUES = {
   carrot: { ask: "Which long orange vegetable do rabbits like?", reply: "It's a ___.", answer: "It's a carrot.", zh: "兔子爱吃的橙色长蔬菜是胡萝卜。" },
 };
 
-/* 校园礼仪与生活好习惯词表（暂用 emoji 兜底展示，后续可逐步补插画） */
-const SCHOOL_HABIT_WORD_IMGS = {
-  soap: "images/words/tool/soap.webp",
-  towel: "images/words/tool/towel.webp",
-  lunchbox: "images/words/tool/lunchbox.webp",
-  "trash bin": "images/words/tool/trash-bin.webp",
-};
-const SCHOOL_HABIT_WORDS = [
-  ["soap", "肥皂", "/səʊp/", "Wash hands with soap.", "🧼"],
-  ["towel", "毛巾", "/ˈtaʊəl/", "Dry your hands with a towel.", "🧣"],
-  ["lunchbox", "饭盒", "/ˈlʌntʃbɒks/", "Open your lunchbox for lunch.", "🍱"],
-  ["trash bin", "垃圾桶", "/træʃ bɪn/", "Put paper in the trash bin.", "🗑️"],
-].map(([word, zh, phon, example, emoji]) => ({
-  word,
-  zh,
-  phon,
-  example,
-  emoji,
-  category: "noun",
-  assetKey: word,
-  img: SCHOOL_HABIT_WORD_IMGS[word] || "",
-  picHint: "猜猜这个生活好习惯物品",
-}));
+/* 校园礼仪与生活好习惯词表（统一引用全局词库） */
+const SCHOOL_HABIT_WORDS = buildLibraryWords(
+  ["soap", "towel", "lunchbox", "trash bin"],
+  { imgDir: "tool", picHint: "猜猜这个生活好习惯物品" }
+);
 
 const SCHOOL_HABIT_ACTION_IMGS = {
   "raise hand": "images/words/action/school-raise-hand.webp",

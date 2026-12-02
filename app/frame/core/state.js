@@ -70,6 +70,7 @@ function loadState() {
       ultraSkin: Math.min(ULTRA_ART.length, Math.max(1, Number(parsed.ultraSkin) || 1)),
       ultraOwned: Array.isArray(parsed.ultraOwned) ? [...new Set(parsed.ultraOwned.map(Number).filter((n) => n > 0))] : [],
       dex: Array.isArray(parsed.dex) ? parsed.dex : [...DEFAULT_STATE.dex],
+      joinedAt: parsed.joinedAt || Object.keys(parsed.log || {}).sort()[0] || dateKey(),
     };
     /* 单元制后主题 tab 已移除：旧存档当前主题若已无可玩内容（如占位主题/脏值），回落到第一个可玩主题 */
     if (!themeHasContent(THEME_BY_ID.get(next.theme))) next.theme = defaultTheme().id;
@@ -154,6 +155,7 @@ function initialState() {
     bgOwned: [...DEFAULT_STATE.bgOwned],
     ultraOwned: [...DEFAULT_STATE.ultraOwned],
     dex: [...DEFAULT_STATE.dex],
+    joinedAt: dateKey(),
   };
 }
 
