@@ -10,17 +10,19 @@ let wordsTopic = "all";
 /* ------------------------------------------------ dex */
 function dexStats() {
   const baseStages = STAGES.filter((s) => s.key !== "ultra");
-  const allUltra = ULTRA_DINOS;
   const baseOwned = baseStages.filter((s) => (state.dex || []).includes(s.key)).length;
-  const ultraOwnedCount = allUltra.filter((d) => ultraSkinOwned(d.id)).length;
-  const ownedTotal = baseOwned + ultraOwnedCount;
-  const totalCount = baseStages.length + allUltra.length;
-  return { baseStages, allUltra, baseOwned, ultraOwnedCount, ownedTotal, totalCount };
+  const superOwnedCount = SUPER_DINOS.filter((d) => superSkinOwned(d.id)).length;
+  const superExtraOwned = SUPER_DINOS.filter((d) => !d.free && superSkinOwned(d.id)).length;
+  const superExtraTotal = SUPER_DINOS.filter((d) => !d.free).length;
+  const ultraOwnedCount = ULTRA_DINOS.filter((d) => ultraSkinOwned(d.id)).length;
+  const ownedTotal = baseOwned + superExtraOwned + ultraOwnedCount;
+  const totalCount = baseStages.length + superExtraTotal + ULTRA_DINOS.length;
+  return { baseStages, baseOwned, superOwnedCount, ultraOwnedCount, ownedTotal, totalCount };
 }
 
-/* 图鉴正文：无筛选上下分区（上区：4 阶自动进化之路；下区：21 只究极体图鉴） */
+/* 图鉴正文：三分区（上区：4 阶自动进化之路；中区：10 只完全体图鉴；下区：21 只究极体图鉴） */
 function dexBody() {
-  const { baseStages, allUltra, baseOwned, ultraOwnedCount, ownedTotal, totalCount } = dexStats();
+  const { baseStages, baseOwned, superOwnedCount, ultraOwnedCount, ownedTotal, totalCount } = dexStats();
   const pct = totalCount ? Math.round((ownedTotal / totalCount) * 100) : 0;
 
   const evoCards = baseStages.map((d, idx) => {
@@ -31,7 +33,7 @@ function dexBody() {
     const stg = found ? `${d.phase} · LV.${idx + 1}` : `${d.min} 成长值解锁`;
     const inner = `${found ? `<span class="rare r${d.rarity}">★</span>` : `<span class="lock-ic">${I.lock(13)}</span>`}
       ${isNow ? `<span class="now-tag">当前</span>` : ""}
-      <div class="pic t${bgT}">${dino(d.key)}</div>
+      <div class="pic t${bgT}">${dino(d.key, d.key === "super" ? { skin: "trex-1" } : {})}</div>
       <div class="nm">${nm}</div>
       <div class="stg">${stg}</div>
       ${idx < baseStages.length - 1 ? `<span class="dex-step-arr" aria-hidden="true">→</span>` : ""}`;
@@ -46,7 +48,7 @@ function dexBody() {
       <div class="ds-main">
         <div class="ds-row"><b>图鉴收集度</b><span class="num">${pct}%</span></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
-        <div class="ds-foot">${spark(10, "#F0B53B")} 成长形态 ${baseOwned}/${baseStages.length} · 究极体 ${ultraOwnedCount}/${allUltra.length}</div>
+        <div class="ds-foot">${spark(10, "#F0B53B")} 进化 ${baseOwned}/${baseStages.length} · 完全体 ${superOwnedCount}/${SUPER_DINOS.length} · 究极体 ${ultraOwnedCount}/${ULTRA_DINOS.length}</div>
       </div>
       <div class="ds-badge">${I.book(26)}</div>
     </div>
@@ -54,7 +56,38 @@ function dexBody() {
     <div class="skin-head dex-sec-head"><b>进化之路</b><span>成长值达标自动进化 · ${baseOwned}/${baseStages.length}</span></div>
     <div class="dex-grid dex-evo-chain">${evoCards}</div>
 
-    ${ultraDexSection(allUltra, ultraOwnedCount)}`;
+    ${superDexSection(superOwnedCount)}
+    ${ultraDexSection(ULTRA_DINOS, ultraOwnedCount)}`;
+}
+
+/* 完全体图鉴：成长值满 SUPER_MIN 自动解锁默认成年霸王龙，其余 6★/只 自由兑换 */
+function superDexSection(ownedCountVal) {
+  const open = superExchangeOpen();
+  const total = SUPER_DINOS.length;
+  const ownedCount = ownedCountVal != null ? ownedCountVal : SUPER_DINOS.filter((d) => superSkinOwned(d.id)).length;
+  const left = Math.max(0, SUPER_MIN - state.growth);
+  const progressPct = Math.round(clamp(state.growth / SUPER_MIN, 0, 1) * 100);
+  const head = open
+    ? `${SUPER_PRICE}★/只 自由兑换 · 已解锁 ${ownedCount}/${total}`
+    : `成长值满 ${SUPER_MIN} 开放 · 还差 ${left}`;
+  const cards = SUPER_DINOS.map((d) => {
+    const owned = superSkinOwned(d.id);
+    const on = displayStage() === "super" && state.superSkin === d.id;
+    return `<button class="skin-card form-card ${owned ? "" : "locked"} ${on && owned ? "on" : ""}" data-action="${owned ? "pick-super" : "buy-super"}" data-id="${d.id}" data-skin="${d.id}">
+      <div class="pic">${dino("super", { skin: d.id })}</div>
+      <div class="nm">${d.name}</div>
+      <div class="sub">${owned ? d.sub : open ? `${SUPER_PRICE}★ 兑换` : "成长达标开放"}</div>
+      ${owned && on ? `<span class="cur">使用中</span>` : ""}
+      ${owned ? "" : open ? `<span class="buy-tag">${star(10)}${SUPER_PRICE}</span>` : `<span class="lock-ic">${I.lock(13)}</span>`}
+    </button>`;
+  }).join("");
+  const lockBar = open ? "" : `<div class="ultra-unlock-bar">
+    <div class="uub-top"><span>完全体解锁进度</span><b class="num">${fmt(state.growth)} / ${fmt(SUPER_MIN)}</b></div>
+    <div class="bar"><i style="width:${progressPct}%"></i></div>
+  </div>`;
+  return `<div class="skin-head" id="super-dex-sec"><b>完全体图鉴</b><span>${head}</span></div>
+    ${lockBar}
+    <div class="skin-grid">${cards}</div>`;
 }
 
 /* 究极体图鉴：成长值达标后可花费星星自由兑换任意形态 */

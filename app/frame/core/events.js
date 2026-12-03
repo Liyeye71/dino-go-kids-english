@@ -172,6 +172,13 @@ const ACTIONS = {
   "equip-fx"(el) { equipFx(el.dataset.id); },
   "confirm-buy-fx"() { confirmBuyFx(); },
   "pick-stage"(el) { equipStage(el.dataset.stage); },
+  "pick-super"(el) {
+    const skin = normalizeSuperId(el.dataset.skin);
+    if (!superSkinOwned(skin)) { toast("先在图鉴里兑换这只完全体吧"); return; }
+    equipSuper(skin);
+  },
+  "buy-super"(el) { openBuySuper(el.dataset.id || el.dataset.skin); },
+  "confirm-super"() { confirmBuySuper(); },
   "pick-ultra"(el) {
     const skin = normalizeUltraId(el.dataset.skin);
     if (!ultraSkinOwned(skin)) { toast("先在图鉴里兑换这只究极体吧"); return; }

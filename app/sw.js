@@ -1,5 +1,5 @@
 /* DinoGo · offline cache */
-const VERSION = "1.19";
+const VERSION = "1.0";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,9 +9,18 @@ const ASSETS = [
   "./data/icons/icon-512.png",
   "./data/icons/apple-touch-icon.png",
   "./images/dino/egg.webp",
-  "./images/dino/baby.webp",
-  "./images/dino/teen.webp",
-  "./images/dino/super.webp",
+  "./images/dino/baby-trex-1.webp",
+  "./images/dino/teen-trex-1.webp",
+  "./images/dino/super-trex-1.webp",
+  "./images/dino/super-trex-2.webp",
+  "./images/dino/super-tri-1.webp",
+  "./images/dino/super-stego-1.webp",
+  "./images/dino/super-brach-1.webp",
+  "./images/dino/super-anky-1.webp",
+  "./images/dino/super-ptero-1.webp",
+  "./images/dino/super-raptor-1.webp",
+  "./images/dino/super-mammoth-1.webp",
+  "./images/dino/super-saber-1.webp",
   "./images/dino/ultra-trex-1.webp",
   "./images/dino/ultra-trex-2.webp",
   "./images/dino/ultra-trex-3.webp",

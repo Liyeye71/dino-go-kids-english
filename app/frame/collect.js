@@ -217,6 +217,7 @@ function equipFx(id) {
 }
 
 /* ------------------------------------------------ ultra exchange */
+let pendingSuperId = "";
 let pendingUltraId = "";
 let ultraRevealTimer = null;
 
@@ -289,6 +290,59 @@ function openUltraReveal(id, rewards) {
     ultraRevealTimer = null;
     revealUltraPackNow();
   }, 1150);
+}
+
+function openBuySuper(id) {
+  const key = normalizeSuperId(id);
+  const meta = superFormMeta(key);
+  if (superSkinOwned(key)) { equipSuper(key); return; }
+  if (!superExchangeOpen()) { toast(`成长值达到 ${SUPER_MIN} 后开放完全体兑换`); return; }
+  if (starBalance() < SUPER_PRICE) { toast("星星不够啦，再去闯一关吧"); return; }
+  pendingSuperId = key;
+  openOverlay(`<div class="overlay dialog-wrap">
+    <div class="dialog">
+      <div class="dlg-dino">${dino("super", { skin: key })}</div>
+      <h3>兑换「${meta.name}」？</h3>
+      <p>将花费 ${SUPER_PRICE} 星星，兑换后立即成为${esc(dinoName())}的新形象，并收录进完全体图鉴。</p>
+      <div class="d-actions">
+        <button class="btn ghost" data-action="close-overlay">再想想</button>
+        <button class="btn" data-action="confirm-super">花 ${SUPER_PRICE} 星星兑换</button>
+      </div>
+    </div>
+  </div>`);
+}
+
+function confirmBuySuper() {
+  const key = pendingSuperId;
+  if (!key) return;
+  if (superSkinOwned(key)) { pendingSuperId = ""; closeOverlay(); equipSuper(key); return; }
+  if (!superExchangeOpen()) { toast(`成长值达到 ${SUPER_MIN} 后开放完全体兑换`); return; }
+  if (starBalance() < SUPER_PRICE) { toast("星星不够啦"); return; }
+  state.stars = starBalance() - SUPER_PRICE;
+  state.superOwned = [...new Set([...(state.superOwned || []), key])];
+  state.dex = dexWithStagesUpTo(state.dex, "super");
+  grantDexBgRewards(state);
+  state.dinoLook = "super";
+  state.superSkin = key;
+  setSuperSkin(key);
+  pendingSuperId = "";
+  closeOverlay();
+  sfx("evolve");
+  toast(`已兑换「${superFormMeta(key).name}」`);
+  save();
+  render();
+}
+
+function equipSuper(id) {
+  const key = normalizeSuperId(id);
+  if (!superSkinOwned(key)) return;
+  state.dinoLook = "super";
+  state.superSkin = key;
+  setSuperSkin(key);
+  sfx("tap");
+  toast(`已切换为「${superFormMeta(key).name}」`);
+  save();
+  render();
 }
 
 function openBuyUltra(id) {

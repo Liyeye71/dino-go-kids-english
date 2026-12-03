@@ -485,7 +485,7 @@
           <div class="rs2-evo-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${growPctNum}">
             <div class="rs2-evo-fill" data-to-pct="${growPctNum}" style="width:${startPct}%"></div>
             <span class="rs2-evo-head" data-to-left="${headEnd}" style="left:${headStart}%">
-              <img src="${dinoArtSrc(lookForStage, state.ultraSkin)}" alt="">
+              <img src="${dinoArtSrc(lookForStage)}" alt="">
             </span>
           </div>
         </div>
@@ -680,8 +680,8 @@
     const alreadyRevealed = Boolean(info._fxPlayed);
     const fromIdx = stageIndex(info.from.key);
     const toIdx = stageIndex(info.to.key);
-    const fromSrc = dinoArtSrc(info.from.key, state.ultraSkin);
-    const toSrc = dinoArtSrc(info.to.key, state.ultraSkin);
+    const fromSrc = dinoArtSrc(info.from.key);
+    const toSrc = dinoArtSrc(info.to.key);
     const subNote = "已收录进图鉴，外形和能力都更强了！";
     const confettiPieces = renderConfetti(28, "result");
 

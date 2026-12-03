@@ -4,14 +4,16 @@
 
 const STAGES = [
   { key: "egg", name: "恐龙蛋", phase: "孵化期", min: 0, rarity: 3, desc: "一颗奶油色的恐龙蛋，壳上画着彩色小斑点。每天认真学习，它就会听见你的声音。" },
-  { key: "baby", name: "幼龙", phase: "幼年期", min: 60, rarity: 3, desc: "刚破壳的小家伙，橙色皮肤上挂着彩色斑点，走起路来摇摇晃晃。最喜欢和你一起读单词。" },
-  { key: "teen", name: "少年龙", phase: "成长期", min: 250, rarity: 4, desc: "嘴巴张得大大的，露出小牙齿，橙色鳞片越擦越亮。它已经能记住好多水果单词了。" },
-  { key: "super", name: "成年龙", phase: "完全体", min: 1200, rarity: 5, desc: "背上升起一排气派的彩色骨板，身边像有火焰在跳动。它记得你陪它走过的每一次闯关。" },
+  { key: "baby", name: "幼龙", phase: "幼年期", min: 200, rarity: 3, desc: "刚破壳的小家伙，橙色皮肤上挂着彩色斑点，走起路来摇摇晃晃。最喜欢和你一起读单词。" },
+  { key: "teen", name: "少年龙", phase: "成长期", min: 500, rarity: 4, desc: "嘴巴张得大大的，露出小牙齿，橙色鳞片越擦越亮。它已经能记住好多水果单词了。" },
+  { key: "super", name: "成年龙", phase: "完全体", min: 1000, rarity: 5, desc: "背上升起一排气派的彩色骨板，身边像有火焰在跳动。它记得你陪它走过的每一次闯关。" },
   { key: "ultra", name: "终极恐龙", phase: "究极体", min: 2000, rarity: 5, desc: "骨板燃起金红色的光，威风凛凛地站在山岗上。只有最坚持的小探险家才能遇见它。" },
 ];
 
-/* 自动进化止步于完全体；成长值达到究极体额度后，改为在图鉴里用星星兑换 */
+/* 自动进化止步于完全体；成长值达标后开放完全体（6★/只）与究极体（10★/只）图鉴兑换 */
 const EVOLVE_MAX_INDEX = STAGES.findIndex((s) => s.key === "super");
+const SUPER_MIN = STAGES.find((s) => s.key === "super").min;
+const SUPER_PRICE = 6;
 const ULTRA_MIN = STAGES.find((s) => s.key === "ultra").min;
 const ULTRA_PRICE = 10;
 
@@ -35,7 +37,22 @@ const AMBIENT_FX = [
   { id: "meteor", name: "许愿流星", sub: "氛围 · 星光划空", price: 15, icon: "🌠" },
 ];
 
-/* 究极体图鉴（10★/只 单独兑换；ID 采用「品种前缀-序号」命名，新增任意品种或变体均无需重排）
+/* 完全体图鉴（成长值满 SUPER_MIN 自动解锁默认成年霸王龙，其余 6★/只 单独兑换）
+   ID 采用「品种前缀-序号」命名，对应图片 images/dino/super-<id>.webp */
+const SUPER_DINOS = [
+  { id: "trex-1",    name: "成年霸王龙", sub: "彩虹骨板 · 进化默认", free: true },
+  { id: "trex-2",    name: "烈焰霸王龙", sub: "赤焰背纹 · 霸气咆哮" },
+  { id: "tri-1",     name: "暖阳三角龙", sub: "翠绿身躯 · 橙粉盾冠" },
+  { id: "stego-1",   name: "彩板剑龙",   sub: "薄荷绿 · 彩虹骨板" },
+  { id: "brach-1",   name: "彩虹腕龙",   sub: "蜜桃长颈 · 彩虹背纹" },
+  { id: "anky-1",    name: "尾锤甲龙",   sub: "青绿甲壳 · 暖橙尾锤" },
+  { id: "ptero-1",   name: "蓝翼翼龙",   sub: "水蓝身躯 · 紫粉双翼" },
+  { id: "raptor-1",  name: "翠影迅猛龙", sub: "青绿条纹 · 敏捷猎手" },
+  { id: "mammoth-1", name: "冰原猛犸象", sub: "灰蓝长毛 · 晚霞彩斑" },
+  { id: "saber-1",   name: "剑齿虎",     sub: "金橙虎纹 · 威风獠牙" },
+];
+
+/* 究极体图鉴（10★/只 单独兑换；ID 采用「品种前缀-序号」命名，对应图片 images/dino/ultra-<id>.webp）
    品种前缀：trex 霸王龙 / tri 三角龙 / stego 剑龙 / brach 腕龙 / anky 甲龙 / ptero 翼龙 / raptor 迅猛龙 / para 副栉龙 */
 const ULTRA_DINOS = [
   { id: "trex-1",   name: "彩虹霸王龙", sub: "尾巴彩虹能量环" },
@@ -61,16 +78,8 @@ const ULTRA_DINOS = [
   { id: "para-1",   name: "音波副栉龙", sub: "声波头冠 · 音浪冲击" },
 ];
 
-/* 兼容旧存档数字 ID（1–14）到新语义化 ID 的无损映射 */
-const LEGACY_ULTRA_ID_MAP = {
-  1: "trex-1", 2: "trex-2", 3: "trex-3", 4: "trex-4",
-  5: "stego-1", 6: "brach-1", 7: "tri-1", 8: "ptero-1",
-  9: "trex-5", 10: "raptor-1", 11: "anky-1", 12: "para-1",
-  13: "tri-2", 14: "trex-6",
-};
-
 const DEFAULT_STATE = {
-  v: 1,
+  v: "1.0",
   name: "毛肚",
   /* 恐龙伙伴名字：可在家长角修改，旧存档缺省回落到「小诺」 */
   dinoName: "小诺",
@@ -103,6 +112,9 @@ const DEFAULT_STATE = {
   bgOwned: ["jungle"],
   fx: "none",
   fxOwned: ["none"],
+  superSkin: "trex-1",
+  /* 已兑换的完全体形态 ID 列表（对应 SUPER_DINOS 中的 id；trex-1 进化达标自动解锁） */
+  superOwned: [],
   ultraSkin: "trex-1",
   /* 已兑换的究极体形态 ID 列表（对应 ULTRA_DINOS 中的 id，均单独解锁） */
   ultraOwned: [],

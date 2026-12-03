@@ -18,9 +18,14 @@ const outDir = path.join(appDir, "assets", "sounds", "voice", "ana");
 const manifestFile = path.join(appDir, "data", "ana-manifest.js");
 
 const VOICE = "en-US-AnaNeural";
+const FALLBACK_VOICE = "en-US-JennyNeural";
 const RATE = "-8%";
 const CONCURRENCY = 6;
 const MAX_RETRIES = 3;
+
+/* en-US-AnaNeural 对部分 3 字母元音开头孤立词会产生词首伪辅音（如 air→care, old→cold, ear→dear, egg→keg, eye→pie），
+   对这类词自动改用 JennyNeural + 轻提音高合成，保证读音准确清晰 */
+const FALLBACK_WORDS = new Set(["air", "old", "ear", "egg", "eye"]);
 
 const EXTRA_PHRASES = [
   "Hello! Let's learn English together!",
@@ -109,11 +114,15 @@ function collectItems() {
 
 async function synthOne(text, destPath) {
   let lastErr = null;
+  const slug = voiceSlug(text);
+  const useFallback = FALLBACK_WORDS.has(slug);
+  const voice = useFallback ? FALLBACK_VOICE : VOICE;
+  const opts = useFallback ? { rate: RATE, pitch: "+12%" } : { rate: RATE };
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
     const tts = new MsEdgeTTS();
     try {
-      await tts.setMetadata(VOICE, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-      const { audioStream } = tts.toStream(text, { rate: RATE });
+      await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+      const { audioStream } = tts.toStream(text, opts);
       const chunks = [];
       await new Promise((resolve, reject) => {
         audioStream.on("data", (chunk) => chunks.push(chunk));

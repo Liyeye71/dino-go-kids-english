@@ -75,6 +75,19 @@ function grantDexBgRewards(targetState) {
   }
   return unlockedNames;
 }
+function superExchangeOpen() {
+  return state.growth >= SUPER_MIN || (state.dex || []).includes("super");
+}
+function superSkinOwned(id) {
+  const key = normalizeSuperId(id);
+  const meta = SUPER_DINOS.find((d) => d.id === key);
+  if (meta && meta.free && superExchangeOpen()) return true;
+  return (state.superOwned || []).includes(key);
+}
+function superFormMeta(id) {
+  const key = normalizeSuperId(id);
+  return SUPER_DINOS.find((d) => d.id === key) || SUPER_DINOS[0];
+}
 function ultraBaseOwned() {
   return (state.ultraOwned || []).length > 0 || state.dex.includes("ultra");
 }

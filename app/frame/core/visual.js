@@ -276,37 +276,47 @@ const QuizUiArt = {
 /* ------------------------------------------------ dino art */
 /* 蜡笔手绘霸王龙：一张位图对应一个成长阶段，坐标系 0 0 768 768，脚底在 y=730 */
 const DINO_ART = {
-  egg:   { src: "images/dino/egg.webp",   k: 0.92 },
-  baby:  { src: "images/dino/baby.webp",  k: 0.88 },
-  teen:  { src: "images/dino/teen.webp",  k: 0.97 },
-  super: { src: "images/dino/super.webp", k: 1 },
+  egg:   { src: "images/dino/egg.webp",          k: 0.92 },
+  baby:  { src: "images/dino/baby-trex-1.webp",  k: 0.88 },
+  teen:  { src: "images/dino/teen-trex-1.webp",  k: 0.97 },
+  super: { src: "images/dino/super-trex-1.webp", k: 1 },
 };
 
-/* 究极体 ID 归一化：以 data.js 的 ULTRA_DINOS 为唯一事实源，同时无损兼容旧版数字 ID */
+/* 完全体 / 究极体 ID 归一化：分别以 data.js 的 SUPER_DINOS / ULTRA_DINOS 为唯一事实源 */
+function normalizeSuperId(raw) {
+  const list = typeof SUPER_DINOS !== "undefined" ? SUPER_DINOS : [];
+  const fallback = (list[0] && list[0].id) || "trex-1";
+  if (raw == null || raw === "") return fallback;
+  const key = String(raw);
+  return list.some((d) => d.id === key) ? key : fallback;
+}
 function normalizeUltraId(raw) {
   const list = typeof ULTRA_DINOS !== "undefined" ? ULTRA_DINOS : [];
   const fallback = (list[0] && list[0].id) || "trex-1";
   if (raw == null || raw === "") return fallback;
   const key = String(raw);
-  if (list.some((d) => d.id === key)) return key;
-  const legacy = typeof LEGACY_ULTRA_ID_MAP !== "undefined" ? LEGACY_ULTRA_ID_MAP[Number(raw)] : "";
-  if (legacy && list.some((d) => d.id === legacy)) return legacy;
-  return fallback;
+  return list.some((d) => d.id === key) ? key : fallback;
 }
 
 /* 统一恐龙图片路径拼接，供首页头像、结算页与进化页共用 */
-function dinoArtSrc(stage, skin) {
-  if (stage === "ultra") {
-    return `images/dino/ultra-${normalizeUltraId(skin || ultraSkin)}.webp`;
-  }
-  return `images/dino/${stage || "teen"}.webp`;
-}
+let superSkin = "trex-1";
 let ultraSkin = "trex-1";
+function setSuperSkin(id) {
+  superSkin = normalizeSuperId(id);
+}
 function setUltraSkin(id) {
   ultraSkin = normalizeUltraId(id);
 }
+function superArt(skin) {
+  return { src: `images/dino/super-${normalizeSuperId(skin || superSkin)}.webp`, k: 1 };
+}
 function ultraArt(skin) {
   return { src: `images/dino/ultra-${normalizeUltraId(skin || ultraSkin)}.webp`, k: 1 };
+}
+function dinoArtSrc(stage, skin) {
+  if (stage === "ultra") return `images/dino/ultra-${normalizeUltraId(skin || ultraSkin)}.webp`;
+  if (stage === "super") return `images/dino/super-${normalizeSuperId(skin || superSkin)}.webp`;
+  return (DINO_ART[stage] || DINO_ART.teen).src;
 }
 function eggSVG() {
   const art = DINO_ART.egg;
@@ -319,7 +329,11 @@ function eggSVG() {
 function dino(stage = "teen", opts = {}) {
   if (stage === "egg") return eggSVG();
   const key = stage === "ultra" ? "ultra" : stage;
-  const art = stage === "ultra" ? ultraArt(opts.skin) : (DINO_ART[key] || DINO_ART.teen);
+  const art = stage === "ultra"
+    ? ultraArt(opts.skin)
+    : stage === "super"
+      ? superArt(opts.skin)
+      : (DINO_ART[key] || DINO_ART.teen);
   return `<svg class="dino" data-stage="${key}" viewBox="0 0 768 768" width="100%" height="100%" aria-label="恐龙">
     <g transform="translate(384 730) scale(${art.k}) translate(-384 -730)">
       <ellipse cx="384" cy="742" rx="212" ry="16" fill="#1F6B4A" opacity=".13"/>

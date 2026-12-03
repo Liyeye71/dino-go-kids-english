@@ -12,7 +12,7 @@ let voiceTimer = null;
 
 /* 头像图标：直接用恐龙大图 + CSS 裁切头部，与 hero 完全一致 */
 function avatarArtSrc() {
-  return dinoArtSrc(displayStage(), state.ultraSkin);
+  return dinoArtSrc(displayStage());
 }
 
 function resetVoice() {

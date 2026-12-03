@@ -3,12 +3,14 @@
    ============================================================ */
 
 /* ------------------------------------------------ state */
-const STORE_KEY = "dinogo";
+const STORE_KEY = "dinogo.v1";
+const LEGACY_STORAGE_KEYS = ["dinogo", "dinogo.wrongbank", "dinogo.dailyPoke"];
 try {
   if (new URLSearchParams(location.search).get("fresh") === "1") localStorage.removeItem(STORE_KEY);
 } catch (e) { /* private mode */ }
 
 let state = loadState();
+setSuperSkin(state.superSkin);
 setUltraSkin(state.ultraSkin);
 let current = "home";
 let quiz = null;
@@ -16,23 +18,31 @@ let lastResult = null;
 let evolutionInfo = null;
 let timers = [];
 
+function clearLegacyStorage() {
+  try {
+    LEGACY_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k));
+  } catch (e) { /* private mode */ }
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (!raw) return initialState();
-    const parsed = JSON.parse(raw);
-    /* 装扮系统已移除，旧存档里的道具与穿戴字段一并丢弃 */
-    delete parsed.owned;
-    delete parsed.equipped;
-    /* v1 起统一为干净的新存档结构；STORE_KEY 已重置，旧版本迁移链不再保留 */
-    const prevVersion = Number(parsed.v) || 0;
-    const progress = { ...(parsed.progress || {}) };
-    /* 动物乐园改为「主题:场景」两套独立进度，脏数据统一迁入神奇动物园 */
-    if (progress.animal) {
-      if (!progress["animal:zoo"]) progress["animal:zoo"] = progress.animal;
-      delete progress.animal;
+    if (!raw) {
+      /* 1.0 首次启动：清理旧版存档、转盘奖励与错题缓存，从零初始化并落盘 */
+      clearLegacyStorage();
+      const fresh = initialState();
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(fresh)); } catch (e2) { /* ignore */ }
+      return fresh;
     }
-    /* 若主题关卡数下调，将旧存档中超出新上限的当前关卡号钳位到合法范围 */
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.v !== DEFAULT_STATE.v) {
+      clearLegacyStorage();
+      const fresh = initialState();
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(fresh)); } catch (e2) { /* ignore */ }
+      return fresh;
+    }
+    const progress = { ...(parsed.progress || {}) };
+    /* 主题关卡数调整时，将当前关卡号钳位到合法范围 */
     Object.entries(progress).forEach(([key, p]) => {
       if (!p || typeof p !== "object") return;
       const [tid, sid] = key.split(":");
@@ -43,7 +53,6 @@ function loadState() {
         : (Array.isArray(theme.scenes) ? theme.scenes[0] : null);
       const maxLv = (scene && scene.levelCount) || theme.levelCount || LEVELS_PER_THEME;
       if (Number(p.level) > maxLv) p.level = maxLv;
-      /* 主题关卡数上调后，旧存档若已通关原末关，自动推进到新关卡，避免卡在满星旧末关无法继续 */
       if (p.cleared && typeof p.cleared === "object") {
         const curLv = Math.max(1, Number(p.level) || 1);
         let nextLv = curLv;
@@ -64,41 +73,23 @@ function loadState() {
       progress,
       log: parsed.log || {},
       unlocked,
-      /* 已学单词数始终与解锁列表保持一致 */
       words: unlocked.length,
       bgOwned: Array.isArray(parsed.bgOwned) ? parsed.bgOwned : [...DEFAULT_STATE.bgOwned],
       fx: typeof parsed.fx === "string" ? parsed.fx : DEFAULT_STATE.fx,
       fxOwned: Array.isArray(parsed.fxOwned) ? parsed.fxOwned : [...DEFAULT_STATE.fxOwned],
+      superSkin: normalizeSuperId(parsed.superSkin),
+      superOwned: Array.isArray(parsed.superOwned)
+        ? [...new Set(parsed.superOwned.filter((id) => SUPER_DINOS.some((d) => d.id === id)))]
+        : [],
       ultraSkin: normalizeUltraId(parsed.ultraSkin),
       ultraOwned: Array.isArray(parsed.ultraOwned)
-        ? [...new Set(parsed.ultraOwned.map((v) => {
-          const key = String(v);
-          if (ULTRA_DINOS.some((d) => d.id === key)) return key;
-          return LEGACY_ULTRA_ID_MAP[Number(v)] || "";
-        }).filter(Boolean))]
+        ? [...new Set(parsed.ultraOwned.filter((id) => ULTRA_DINOS.some((d) => d.id === id)))]
         : [],
       dex: Array.isArray(parsed.dex) ? parsed.dex : [...DEFAULT_STATE.dex],
       dinoLook: typeof parsed.dinoLook === "string" ? parsed.dinoLook : "",
-      joinedAt: parsed.joinedAt || Object.keys(parsed.log || {}).sort()[0] || dateKey(),
+      joinedAt: parsed.joinedAt || dateKey(),
     };
-    /* 单元制后主题 tab 已移除：旧存档当前主题若已无可玩内容（如占位主题/脏值），回落到第一个可玩主题 */
     if (!themeHasContent(THEME_BY_ID.get(next.theme))) next.theme = defaultTheme().id;
-    /* 修复旧存档：清理已下线阶段（如 adult），补齐前置图鉴收录与背景奖励 */
-    const validStageSet = new Set(STAGES.map((st) => st.key));
-    const prevStage = next.stage;
-    const prevLook = next.dinoLook;
-    if (!validStageSet.has(next.stage)) next.stage = stageForGrowth(next.growth).key;
-    if (next.dinoLook && !validStageSet.has(next.dinoLook)) next.dinoLook = "";
-    const prevDexKey = next.dex.join(",");
-    const prevBgLen = next.bgOwned.length;
-    next.dex = next.dex.filter((k) => validStageSet.has(k));
-    next.dex = dexWithStagesUpTo(next.dex, highestUnlockedStageKey(next));
-    grantDexBgRewards(next);
-    const repairedDex = next.stage !== prevStage || next.dinoLook !== prevLook || next.dex.join(",") !== prevDexKey || next.bgOwned.length !== prevBgLen;
-    /* 迁移或修复后的数据立即落盘，避免旧存档每次启动都重复处理 */
-    if ((prevVersion > 0 && prevVersion < DEFAULT_STATE.v) || repairedDex) {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(next)); } catch (e2) { /* 忽略写入失败 */ }
-    }
     return next;
   } catch (e) {
     return initialState();
@@ -109,8 +100,10 @@ function save() {
 }
 function resetState() {
   state = initialState();
+  setSuperSkin(state.superSkin);
   setUltraSkin(state.ultraSkin);
   if (window.WrongBank) WrongBank.clear();
+  if (window.LuckyWheel && LuckyWheel.resetRewards) LuckyWheel.resetRewards();
   lastResult = null;
   evolutionInfo = null;
   quiz = null;
@@ -168,6 +161,8 @@ function initialState() {
     log: {},
     unlocked: [],
     bgOwned: [...DEFAULT_STATE.bgOwned],
+    fxOwned: [...DEFAULT_STATE.fxOwned],
+    superOwned: [...DEFAULT_STATE.superOwned],
     ultraOwned: [...DEFAULT_STATE.ultraOwned],
     dex: [...DEFAULT_STATE.dex],
     dinoLook: "",
