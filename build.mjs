@@ -2,6 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+/* 优先使用 esbuild 压缩内联的 CSS / JS；环境未安装时自动回退为原样内联 */
+let esbuild = null;
+try {
+  esbuild = await import("esbuild");
+} catch {
+  console.warn("build.mjs: 未检测到 esbuild，跳过压缩（运行 npm install -D esbuild 可启用）");
+}
+
 /* ============================================================
    PWA 构建：app/ → dist/
    1. 解析 index.html 得到 CSS / JS 加载顺序（唯一事实源）
@@ -35,16 +43,27 @@ function readPageManifest() {
   return { html, cssFiles, jsFiles };
 }
 
-/* ---------------- 2. 内联 CSS / JS ---------------- */
+/* ---------------- 2. 内联 CSS / JS（支持 esbuild 压缩） ---------------- */
+function minifyCode(code, loader) {
+  if (!esbuild) return code;
+  return esbuild.transformSync(code, {
+    loader,
+    minify: true,
+    legalComments: "none",
+  }).code;
+}
+
 function inlineAssets({ html, cssFiles, jsFiles }) {
-  const css = cssFiles
+  const rawCss = cssFiles
     .map((name) => fs.readFileSync(path.join(appDir, "css", `${name}.css`), "utf8"))
     .join("\n");
+  const css = minifyCode(rawCss, "css");
   let inlined = html.replace(/\n\s*<link rel="stylesheet" href="css\/(?:[\w.-]+\/)*[\w.-]+\.css">/g, "");
   inlined = inlined.replace("</head>", () => `  <style>\n${css}\n  </style>\n</head>`);
 
   for (const file of jsFiles) {
-    const src = fs.readFileSync(path.join(appDir, file), "utf8").replace(/<\/script>/gi, "<\\/script>");
+    const rawJs = fs.readFileSync(path.join(appDir, file), "utf8");
+    const src = minifyCode(rawJs, "js").replace(/<\/script>/gi, "<\\/script>");
     /* 兼容开发版 index.html 的缓存版本参数（?v=N）：内联时一并替换 */
     const escaped = file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const tag = new RegExp(`<script src="${escaped}(\\?v=\\d+)?"></script>`);
