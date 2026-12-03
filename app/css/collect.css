@@ -10,7 +10,7 @@
   background-color:#DDF0CB;
   background-image:url("images/background/jungle.webp");background-size:cover;background-position:center 78%;background-repeat:no-repeat;
   border:0.09375rem solid #D9E7C1;transition:border-color .5s ease}
-.collect-preview > .dino{position:absolute;left:50%;top:1.875rem;width:clamp(10rem,22vh,13.125rem);height:clamp(10rem,22vh,13.125rem);transform:translateX(-50%);
+.collect-preview > .dino{position:absolute;left:50%;top:1.875rem;width:clamp(10rem,22vh,13.125rem);height:clamp(10rem,22vh,13.125rem);transform:translateX(-50%);z-index:2;
   filter:drop-shadow(0 0.75rem 0.875rem rgba(48,104,64,.18));animation:bob 4.6s ease-in-out infinite}
 .collect-preview .wearing{position:absolute;left:0.875rem;top:0.875rem;min-height:1.75rem;padding:0 0.625rem;border-radius:6.1875rem;background:#fff;
   display:flex;align-items:center;gap:0.3125rem;font-size:0.6875rem;font-weight:var(--w-bold);color:var(--green-d);
@@ -53,3 +53,16 @@
 .price.owned{color:var(--green-d);font-size:0.6875rem;background:#E9F7D9;padding:0.1875rem 0.4375rem;border-radius:0.4375rem}
 .bg-item.using{outline:0.125rem solid rgba(46,139,87,.35);outline-offset:-0.125rem}
 .bg-item .check-ico{width:1.625rem;height:1.625rem;border-radius:0.5625rem;background:var(--green);color:#fff;display:grid;place-items:center;flex:none}
+
+.collect-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:0.5rem;margin:0.85rem 0.125rem 0.25rem}
+.collect-sec-head:first-of-type{margin-top:0.35rem}
+.collect-sec-head b{font-size:0.84375rem;font-weight:var(--w-black);color:var(--ink)}
+.collect-sec-head span{font-size:0.65625rem;font-weight:var(--w-mid);color:#92A08E}
+
+.fx-thumb{display:grid;place-items:center;font-size:1.75rem;line-height:1}
+.fx-thumb.fx-none{background:linear-gradient(135deg,#EEF7FA 0%,#D8EEF6 100%)}
+.fx-thumb.fx-sakura{background:linear-gradient(135deg,#FFF0F5 0%,#FFD2E3 100%)}
+.fx-thumb.fx-butterfly{background:linear-gradient(135deg,#EAF9EE 0%,#CDEFD9 100%)}
+.fx-thumb.fx-rainbow{background:linear-gradient(135deg,#FFF4D8 0%,#FFD6E5 50%,#CFE8FF 100%)}
+.fx-thumb.fx-firefly{background:linear-gradient(135deg,#243B4A 0%,#3E5D58 100%)}
+.fx-thumb.fx-meteor{background:linear-gradient(135deg,#1D2951 0%,#3B4682 100%)}

@@ -65,11 +65,11 @@ function grantDexBgRewards(targetState) {
   const unlockedNames = [];
   if (!targetState || !Array.isArray(targetState.dex)) return unlockedNames;
   if (!Array.isArray(targetState.bgOwned)) targetState.bgOwned = ["jungle"];
-  if (targetState.dex.length >= 4 && !targetState.bgOwned.includes("sunset")) {
+  if (targetState.dex.length >= Math.max(3, STAGES.length - 1) && !targetState.bgOwned.includes("sunset")) {
     targetState.bgOwned.push("sunset");
     unlockedNames.push("静谧湖畔");
   }
-  if (targetState.dex.length >= 6 && !targetState.bgOwned.includes("night")) {
+  if (targetState.dex.length >= STAGES.length && !targetState.bgOwned.includes("night")) {
     targetState.bgOwned.push("night");
     unlockedNames.push("珊瑚海湾");
   }

@@ -5,20 +5,25 @@
 
 let collectTab = "bg";
 let pendingBuy = null;
+let pendingBuyFx = null;
 
 /* ------------------------------------------------ collect */
 function screenCollect() {
   const curLook = displayStage();
   const dinoCls = curLook === "ultra" ? "ultra" : "";
   const stars = starBalance();
+  const fxOwned = Array.isArray(state.fxOwned) ? state.fxOwned : ["none"];
+  const curFx = state.fx || "none";
   const purchasableBgCount = BACKGROUNDS.filter((bg) => bg.price > 0 && stars >= bg.price && !state.bgOwned.includes(bg.id) && state.bg !== bg.id).length;
+  const purchasableFxCount = AMBIENT_FX.filter((fx) => fx.price > 0 && stars >= fx.price && !fxOwned.includes(fx.id) && curFx !== fx.id).length;
+  const purchasableTotal = purchasableBgCount + purchasableFxCount;
   const tabs = `<div class="collect-tabs">
-    <button class="tab ${collectTab === "bg" ? "on" : ""}" data-action="collect-tab" data-tab="bg">背景${purchasableBgCount ? `<span class="tb">${purchasableBgCount}</span>` : ""}</button>
+    <button class="tab ${collectTab === "bg" ? "on" : ""}" data-action="collect-tab" data-tab="bg">场景 · 氛围${purchasableTotal ? `<span class="tb">${purchasableTotal}</span>` : ""}</button>
     <button class="tab ${collectTab === "dex" ? "on" : ""}" data-action="collect-tab" data-tab="dex">图鉴</button>
   </div>`;
   let panel = "";
   if (collectTab === "bg") {
-    panel = `<div class="bg-grid">${BACKGROUNDS.map((bg) => {
+    const bgCards = BACKGROUNDS.map((bg) => {
       const owned = state.bgOwned.includes(bg.id) || state.bg === bg.id;
       const using = state.bg === bg.id;
       const price = using ? `<span class="price owned">使用中</span>` : owned ? `<span class="price owned">已拥有</span>` : `<span class="price">${star(13)}${bg.price}</span>`;
@@ -27,13 +32,28 @@ function screenCollect() {
         <div class="bg-info"><b>${bg.name}</b><span>${bg.sub}</span>${price}</div>
         ${using ? `<span class="check-ico">${I.check(12)}</span>` : `<span class="action" style="width:1.625rem;height:1.625rem;border-radius:0.5625rem;background:${owned ? "#2E8B57" : "#F4EFE3"};color:${owned ? "#fff" : "#B4811C"};display:grid;place-items:center">${owned ? I.arrow(12) : I.lock(12)}</span>`}
       </button>`;
-    }).join("")}</div>`;
+    }).join("");
+    const fxCards = AMBIENT_FX.map((fx) => {
+      const owned = fxOwned.includes(fx.id) || curFx === fx.id || fx.price === 0;
+      const using = curFx === fx.id;
+      const price = using ? `<span class="price owned">使用中</span>` : owned ? `<span class="price owned">已拥有</span>` : `<span class="price">${star(13)}${fx.price}</span>`;
+      return `<button class="bg-item fx-item ${using ? "using" : ""}" data-action="${owned ? "equip-fx" : "buy-fx"}" data-id="${fx.id}">
+        <div class="bg-thumb fx-thumb fx-${fx.id}" aria-hidden="true"><span>${fx.icon}</span></div>
+        <div class="bg-info"><b>${fx.name}</b><span>${fx.sub}</span>${price}</div>
+        ${using ? `<span class="check-ico">${I.check(12)}</span>` : `<span class="action" style="width:1.625rem;height:1.625rem;border-radius:0.5625rem;background:${owned ? "#2E8B57" : "#F4EFE3"};color:${owned ? "#fff" : "#B4811C"};display:grid;place-items:center">${owned ? I.arrow(12) : I.lock(12)}</span>`}
+      </button>`;
+    }).join("");
+    panel = `<div class="collect-sec-head"><b>乐园背景</b><span>7 款绘本场景自由切换</span></div>
+      <div class="bg-grid">${bgCards}</div>
+      <div class="collect-sec-head"><b>氛围特效</b><span>可叠加在任意背景上，首页同步生效</span></div>
+      <div class="bg-grid fx-grid">${fxCards}</div>`;
   } else {
     panel = `<div class="collect-dex">${dexBody()}</div>`;
   }
+  const stats = typeof dexStats === "function" ? dexStats() : { ownedTotal: state.dex.length, totalCount: STAGES.length };
   const head = collectTab === "dex"
-    ? `<div class="t"><h1>恐龙图鉴</h1><p>每一次进化，都会被记录在这里</p></div><div class="dex-count"><b class="num">${state.dex.length}</b><span>/ ${STAGES.length}</span></div>`
-    : `<div class="t"><h1>我的收藏</h1><p>用星星给恐龙乐园换个背景</p></div>${starPill()}`;
+    ? `<div class="t"><h1>恐龙图鉴</h1><p>每一次进化，都会被记录在这里</p></div><div class="dex-count"><b class="num">${stats.ownedTotal}</b><span>/ ${stats.totalCount}</span></div>`
+    : `<div class="t"><h1>我的收藏</h1><p>用星星装扮恐龙乐园的背景与氛围</p></div>${starPill()}`;
   return `<section class="screen has-tab" data-screen="collect">
     <div class="scroll">
       <div class="collect-head">
@@ -41,6 +61,7 @@ function screenCollect() {
       </div>
       ${collectTab === "dex" ? "" : `<div class="collect-preview ${bgClass(state.bg)}">
         ${skyFx()}
+        ${ambientFxLayer()}
         <div class="wearing">${I.check(9, "#2E8B57")} 今日造型</div>
         <div class="dino ${dinoCls}">${dino(curLook)}</div>
         <div class="pet">${I.crownMini(12, "#C98B25")} ${esc(dinoName())} · LV.${stageIndex(state.stage) + 1}</div>
@@ -121,8 +142,154 @@ function equipBg(id) {
   toast(`场景已切换为「${bgMeta(id).name}」`);
 }
 
+/* ------------------------------------------------ ambient fx */
+function openBuyFx(id) {
+  const fx = fxMeta(id);
+  if (!fx || fx.price === 0) return;
+  if (starBalance() < fx.price) { toast("星星不够啦，再去闯一关吧"); return; }
+  pendingBuyFx = id;
+  openOverlay(`<div class="overlay dialog-wrap">
+    <div class="dialog">
+      <div class="bg-thumb fx-thumb fx-${fx.id}" style="width:100%;height:5.5rem;border-radius:1rem;font-size:2.4rem"><span>${fx.icon}</span></div>
+      <h3>解锁「${fx.name}」氛围？</h3>
+      <p>将花费 ${fx.price} 星星，解锁后可叠加在任意背景上，首页与收藏页同步生效。</p>
+      <div class="d-actions">
+        <button class="btn ghost" data-action="close-overlay">再想想</button>
+        <button class="btn" data-action="confirm-buy-fx">花 ${fx.price} 星星解锁</button>
+      </div>
+    </div>
+  </div>`);
+}
+function confirmBuyFx() {
+  if (!pendingBuyFx) return;
+  const fx = fxMeta(pendingBuyFx);
+  if (!Array.isArray(state.fxOwned)) state.fxOwned = ["none"];
+  if (state.fxOwned.includes(fx.id)) { state.fx = fx.id; pendingBuyFx = null; closeOverlay(); render(); return; }
+  if (starBalance() < fx.price) { toast("星星不够啦"); return; }
+  state.stars = starBalance() - fx.price;
+  state.fxOwned.push(fx.id);
+  state.fx = fx.id;
+  sfx("coin");
+  toast(`已解锁「${fx.name}」氛围特效`);
+  pendingBuyFx = null;
+  closeOverlay();
+  save();
+  render();
+}
+function equipFx(id) {
+  const fxOwned = Array.isArray(state.fxOwned) ? state.fxOwned : ["none"];
+  const fx = fxMeta(id);
+  if (fx.price > 0 && !fxOwned.includes(id)) return;
+  if ((state.fx || "none") === id) return;
+  state.fx = id;
+  sfx("tap");
+  save();
+  /* 原地替换预览区氛围层与卡片选中态，不重建整页 DOM */
+  const preview = $(".collect-preview");
+  const grid = $(".fx-grid");
+  if (preview && grid) {
+    const oldLayer = preview.querySelector(".ambient-fx");
+    if (oldLayer) oldLayer.outerHTML = ambientFxLayer(id);
+    else preview.insertAdjacentHTML("afterbegin", ambientFxLayer(id));
+    grid.querySelectorAll(".fx-item[data-id]").forEach((item) => {
+      const itemId = item.dataset.id;
+      const itemMeta = fxMeta(itemId);
+      const owned = fxOwned.includes(itemId) || state.fx === itemId || itemMeta.price === 0;
+      if (!owned) return;
+      const using = state.fx === itemId;
+      item.classList.toggle("using", using);
+      const priceEl = item.querySelector(".price");
+      if (priceEl) {
+        priceEl.className = "price owned";
+        priceEl.textContent = using ? "使用中" : "已拥有";
+      }
+      const oldIco = item.querySelector(".check-ico, .action");
+      if (oldIco) {
+        oldIco.outerHTML = using
+          ? `<span class="check-ico">${I.check(12)}</span>`
+          : `<span class="action" style="width:1.625rem;height:1.625rem;border-radius:0.5625rem;background:#2E8B57;color:#fff;display:grid;place-items:center">${I.arrow(12)}</span>`;
+      }
+    });
+  } else {
+    render();
+  }
+  toast(id === "none" ? "已关闭氛围特效" : `氛围已切换为「${fx.name}」`);
+}
+
 /* ------------------------------------------------ ultra exchange */
 let pendingUltraId = 0;
+let ultraRevealTimer = null;
+
+function cleanupUltraReveal() {
+  if (ultraRevealTimer) {
+    clearTimeout(ultraRevealTimer);
+    ultraRevealTimer = null;
+  }
+}
+
+function revealUltraPackNow() {
+  cleanupUltraReveal();
+  const stage = $(".ultra-pack-stage");
+  if (!stage || !stage.isConnected || stage.classList.contains("is-opened")) return;
+  stage.classList.remove("is-shaking");
+  stage.classList.add("is-opened");
+  sfx("ultra-unlock");
+}
+
+function openUltraReveal(id, rewards) {
+  cleanupUltraReveal();
+  const meta = ultraFormMeta(id);
+  const giftText = Array.isArray(rewards) && rewards.length ? rewards.join("、") : "";
+  const confettiPieces = renderConfetti(30, "result");
+  openOverlay(`<div class="overlay ultra-pack-overlay">
+    <div class="ultra-pack-stage is-shaking" role="dialog" aria-modal="true" aria-label="究极体解锁">
+      <div class="up-rays" aria-hidden="true"></div>
+      <div class="confetti up-confetti">${confettiPieces}</div>
+      <div class="up-flash" aria-hidden="true"></div>
+
+      <button type="button" class="up-capsule-wrap" data-action="open-ultra-pack" aria-label="点击开启究极体胶囊">
+        <div class="up-capsule-glow" aria-hidden="true"></div>
+        <svg class="up-capsule-svg" viewBox="0 0 180 180" aria-hidden="true">
+          <defs>
+            <linearGradient id="upCapTop" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFE680"/>
+              <stop offset="55%" stop-color="#F5A628"/>
+              <stop offset="100%" stop-color="#D9731A"/>
+            </linearGradient>
+            <linearGradient id="upCapBot" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6B4FD6"/>
+              <stop offset="100%" stop-color="#3C2A8A"/>
+            </linearGradient>
+          </defs>
+          <circle cx="90" cy="90" r="70" fill="url(#upCapBot)" stroke="#FFF4C2" stroke-width="6"/>
+          <path d="M20 90 A70 70 0 0 1 160 90 Z" fill="url(#upCapTop)" stroke="#FFF4C2" stroke-width="6"/>
+          <rect x="18" y="83" width="144" height="14" rx="7" fill="#3B2667" stroke="#FFF4C2" stroke-width="4"/>
+          <circle cx="90" cy="90" r="21" fill="#FFFDF5" stroke="#3B2667" stroke-width="6"/>
+          <circle cx="90" cy="90" r="10" fill="#FFD045"/>
+          <path d="M56 44 Q74 32 96 36" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+        <div class="up-capsule-hint">能量充能中 · 轻点立即开启</div>
+      </button>
+
+      <div class="up-reveal">
+        <div class="up-badge">${I.crownMini(14, "#6B3C04")} 究极体解锁！</div>
+        <div class="up-hero">
+          <div class="up-halo" aria-hidden="true"></div>
+          <div class="up-dino">${dino("ultra", { skin: id })}</div>
+        </div>
+        <h2 class="up-name">${esc(meta.name)}</h2>
+        <p class="up-sub">${esc(meta.sub)}</p>
+        ${giftText ? `<div class="up-gift">🎁 图鉴集齐 · 解锁「${esc(giftText)}」背景</div>` : ""}
+        <button type="button" class="btn up-cta" data-action="close-overlay">立即出战 ▶</button>
+      </div>
+    </div>
+  </div>`);
+  sfx("coin");
+  ultraRevealTimer = setTimeout(() => {
+    ultraRevealTimer = null;
+    revealUltraPackNow();
+  }, 1150);
+}
 
 function openBuyUltra(id) {
   const n = Number(id);
@@ -147,7 +314,6 @@ function openBuyUltra(id) {
 function confirmBuyUltra() {
   const n = pendingUltraId;
   if (!n) return;
-  const meta = ultraFormMeta(n);
   if (ultraSkinOwned(n)) { pendingUltraId = 0; closeOverlay(); equipUltra(n); return; }
   if (!ultraExchangeOpen()) { toast(`成长值达到 ${ULTRA_MIN} 后开放究极体兑换`); return; }
   if (starBalance() < ULTRA_PRICE) { toast("星星不够啦"); return; }
@@ -156,17 +322,14 @@ function confirmBuyUltra() {
   /* 兑换任意究极体同时补齐所有前置图鉴收录，并补发对应的背景奖励 */
   state.dex = dexWithStagesUpTo(state.dex, "ultra");
   const rewards = grantDexBgRewards(state);
-  const gift = rewards.length ? `，解锁「${rewards.join("」「")}」背景` : "";
   state.stage = "ultra";
   state.dinoLook = "ultra";
   state.ultraSkin = n;
   setUltraSkin(n);
-  sfx("coin");
-  toast(`已兑换「${meta.name}」${gift}`);
   pendingUltraId = 0;
-  closeOverlay();
   save();
   render();
+  openUltraReveal(n, rewards);
 }
 
 function equipStage(key) {

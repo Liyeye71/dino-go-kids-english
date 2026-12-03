@@ -22,6 +22,7 @@ function render() {
   }
   if (window.QuizView) QuizView.afterRender();
   if (current === "result" && window.ResultView) ResultView.afterRender();
+  if (current === "evolution" && window.EvoView) EvoView.afterRender();
   if (current === "home") fitHomeWord();
 }
 

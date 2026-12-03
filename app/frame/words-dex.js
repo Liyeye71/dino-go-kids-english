@@ -4,85 +4,87 @@
    恐龙图鉴并入「收藏 → 图鉴」，用 dexBody() 渲染
    ============================================================ */
 
-let dexFilter = "all";
 let wordsLetter = "all";
 let wordsTopic = "all";
 
 /* ------------------------------------------------ dex */
-const DEX_FILTERS = [["all", "全部"], ["baby", "幼年期"], ["teen", "成长期"], ["adult", "成熟期"], ["super", "完全体"], ["ultra", "究极体"]];
-const DEX_FILTER_PHASES = { baby: "幼年期", teen: "成长期", adult: "成熟期", super: "完全体", ultra: "究极体" };
+function dexStats() {
+  const baseStages = STAGES.filter((s) => s.key !== "ultra");
+  const allUltra = [...ULTRA_SKINS, ...ULTRA_DINOS];
+  const baseOwned = baseStages.filter((s) => (state.dex || []).includes(s.key)).length;
+  const ultraOwnedCount = allUltra.filter((d) => ultraSkinOwned(d.id)).length;
+  const ownedTotal = baseOwned + ultraOwnedCount;
+  const totalCount = baseStages.length + allUltra.length;
+  return { baseStages, allUltra, baseOwned, ultraOwnedCount, ownedTotal, totalCount };
+}
 
-/* 图鉴正文：收藏 Tab 内嵌使用（不含 .scroll 与底部 Tab） */
+/* 图鉴正文：无筛选上下分区（上区：4 阶自动进化之路；下区：14 只究极体图鉴） */
 function dexBody() {
-  /* 究极体筛选下，超级霸王龙统一在下方「究极体图鉴」里展示，避免重复 */
-  const list = STAGES.filter((d) => (dexFilter === "all" || d.phase === DEX_FILTER_PHASES[dexFilter])
-    && !(dexFilter === "ultra" && d.key === "ultra"));
-  const pct = Math.round((state.dex.length / STAGES.length) * 100);
-  const ultraOpen = ultraExchangeOpen();
-  const ultraOwned = ultraBaseOwned();
+  const { baseStages, allUltra, baseOwned, ultraOwnedCount, ownedTotal, totalCount } = dexStats();
+  const pct = totalCount ? Math.round((ownedTotal / totalCount) * 100) : 0;
+
+  const evoCards = baseStages.map((d, idx) => {
+    const found = (state.dex || []).includes(d.key);
+    const isNow = d.key === displayStage();
+    const bgT = (idx % 4) + 1;
+    const nm = found ? d.name : "未发现";
+    const stg = found ? `${d.phase} · LV.${idx + 1}` : `${d.min} 成长值解锁`;
+    const inner = `${found ? `<span class="rare r${d.rarity}">★</span>` : `<span class="lock-ic">${I.lock(13)}</span>`}
+      ${isNow ? `<span class="now-tag">当前</span>` : ""}
+      <div class="pic t${bgT}">${dino(d.key)}</div>
+      <div class="nm">${nm}</div>
+      <div class="stg">${stg}</div>
+      ${idx < baseStages.length - 1 ? `<span class="dex-step-arr" aria-hidden="true">→</span>` : ""}`;
+    const cls = `dex-card ${found ? "" : "locked"} ${isNow ? "current" : ""}`;
+    if (found) {
+      return `<button type="button" class="${cls}" data-action="pick-stage" data-stage="${d.key}" aria-label="切换为 ${d.name}">${inner}</button>`;
+    }
+    return `<div class="${cls}" aria-label="未发现">${inner}</div>`;
+  }).join("");
+
   return `<div class="dex-sum card">
       <div class="ds-main">
         <div class="ds-row"><b>图鉴收集度</b><span class="num">${pct}%</span></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
-        <div class="ds-foot">${spark(10, "#F0B53B")} 已收录 ${state.dex.length} / ${STAGES.length} 种形态 · 继续成长解锁传说</div>
+        <div class="ds-foot">${spark(10, "#F0B53B")} 成长形态 ${baseOwned}/${baseStages.length} · 究极体 ${ultraOwnedCount}/${allUltra.length}</div>
       </div>
       <div class="ds-badge">${I.book(26)}</div>
     </div>
 
-    <div class="dex-filters">${DEX_FILTERS.map(([id, label]) => `<button class="f ${dexFilter === id ? "on" : ""}" data-action="filter-dex" data-filter="${id}">${label}</button>`).join("")}</div>
+    <div class="skin-head dex-sec-head"><b>进化之路</b><span>成长值达标自动进化 · ${baseOwned}/${baseStages.length}</span></div>
+    <div class="dex-grid dex-evo-chain">${evoCards}</div>
 
-    ${list.length ? `<div class="dex-grid">
-      ${list.map((d) => {
-        const isUltra = d.key === "ultra";
-        const found = isUltra ? ultraOwned : state.dex.includes(d.key);
-        const isNow = d.key === displayStage();
-        const bgT = (stageIndex(d.key) % 5) + 1;
-        const ultraHint = ultraOpen ? `${ULTRA_PRICE}★ 兑换` : `${ULTRA_MIN} 成长值开放`;
-        const nm = found || isUltra ? d.name : "未发现";
-        const stg = found ? d.phase : isUltra ? ultraHint : "???";
-        const inner = `${found ? `<span class="rare r${d.rarity}">★</span>` : isUltra && ultraOpen ? "" : `<span class="lock-ic">${I.lock(13)}</span>`}
-          ${!found && isUltra && ultraOpen ? `<span class="buy-tag">${star(10)}${ULTRA_PRICE}</span>` : ""}
-          ${isNow ? `<span class="now-tag">当前</span>` : ""}
-          <div class="pic t${bgT}">${dino(d.key)}</div>
-          <div class="nm">${nm}</div>
-          <div class="stg">${stg}</div>`;
-        const cls = `dex-card ${found ? "" : "locked"} ${isNow ? "current" : ""}`;
-        if (isUltra) {
-          const action = found ? "pick-ultra" : "buy-ultra";
-          const pickSkin = ultraSkinOwned(state.ultraSkin) ? state.ultraSkin : ((state.ultraOwned || [])[0] || 1);
-          return `<button type="button" class="${cls}" data-action="${action}" data-id="${pickSkin}" data-skin="${pickSkin}" aria-label="${found ? d.name : `${d.name} 兑换`}">${inner}</button>`;
-        }
-        if (found) {
-          return `<button type="button" class="${cls}" data-action="pick-stage" data-stage="${d.key}" aria-label="切换为 ${d.name}">${inner}</button>`;
-        }
-        return `<div class="${cls}" aria-label="未发现">${inner}</div>`;
-      }).join("")}
-    </div>` : ""}
-
-    ${dexFilter === "ultra" ? ultraDexSection() : ""}`;
+    ${ultraDexSection(allUltra, ultraOwnedCount)}`;
 }
 
-/* 究极体图鉴：超级霸王龙的 4 种形态 + 10 种机甲恐龙，均需 10★ 单独解锁 */
-function ultraDexSection() {
+/* 究极体图鉴：成长值达标后可花费星星自由兑换任意形态 */
+function ultraDexSection(allUltraList, ownedCountVal) {
   const open = ultraExchangeOpen();
-  const allUltra = [...ULTRA_SKINS, ...ULTRA_DINOS];
+  const allUltra = allUltraList || [...ULTRA_SKINS, ...ULTRA_DINOS];
   const total = allUltra.length;
-  const ownedCount = allUltra.filter((d) => ultraSkinOwned(d.id)).length;
+  const ownedCount = ownedCountVal != null ? ownedCountVal : allUltra.filter((d) => ultraSkinOwned(d.id)).length;
+  const left = Math.max(0, ULTRA_MIN - state.growth);
+  const progressPct = Math.round(clamp(state.growth / ULTRA_MIN, 0, 1) * 100);
   const head = open
-    ? `${ULTRA_PRICE}★/只 · 已兑换 ${ownedCount}/${total}`
-    : `成长值达到 ${ULTRA_MIN} 后开放 · 还差 ${Math.max(0, ULTRA_MIN - state.growth)}`;
+    ? `${ULTRA_PRICE}★/只 自由兑换 · 已解锁 ${ownedCount}/${total}`
+    : `成长值满 ${ULTRA_MIN} 开放 · 还差 ${left}`;
   const cards = allUltra.map((d) => {
     const owned = ultraSkinOwned(d.id);
     const on = displayStage() === "ultra" && state.ultraSkin === d.id;
-    return `<button class="skin-card form-card ${owned ? "" : "locked"} ${on && owned ? "on" : ""}" data-action="${owned ? "pick-ultra" : "buy-ultra"}" data-id="${d.id}" data-skin="${d.id}">
+    return `<button class="skin-card form-card is-ultra ${owned ? "" : "locked"} ${on && owned ? "on" : ""}" data-action="${owned ? "pick-ultra" : "buy-ultra"}" data-id="${d.id}" data-skin="${d.id}">
       <div class="pic">${dino("ultra", { skin: d.id })}</div>
       <div class="nm">${d.name}</div>
-      <div class="sub">${owned ? d.sub : open ? `${ULTRA_PRICE}★ 兑换` : "未解锁"}</div>
+      <div class="sub">${owned ? d.sub : open ? `${ULTRA_PRICE}★ 兑换` : "成长达标开放"}</div>
       ${owned && on ? `<span class="cur">使用中</span>` : ""}
-      ${owned ? "" : open ? `<span class="buy-tag">${star(10)}${ULTRA_PRICE}</span>` : `<span class="lock-ic">${I.lock(13)}</span>`}
+      ${owned ? `<span class="ultra-crown" aria-hidden="true">${I.crownMini(11, "#FFFDF5")}</span>` : open ? `<span class="buy-tag">${star(10)}${ULTRA_PRICE}</span>` : `<span class="lock-ic">${I.lock(13)}</span>`}
     </button>`;
   }).join("");
-  return `<div class="skin-head"><b>究极体图鉴</b><span>${head}</span></div>
+  const lockBar = open ? "" : `<div class="ultra-unlock-bar">
+    <div class="uub-top"><span>究极体解锁进度</span><b class="num">${fmt(state.growth)} / ${fmt(ULTRA_MIN)}</b></div>
+    <div class="bar"><i style="width:${progressPct}%"></i></div>
+  </div>`;
+  return `<div class="skin-head" id="ultra-dex-sec"><b>究极体图鉴</b><span>${head}</span></div>
+    ${lockBar}
     <div class="skin-grid">${cards}</div>`;
 }
 

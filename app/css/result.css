@@ -46,7 +46,11 @@
   );
   pointer-events: none;
   z-index: 0;
-  animation: spin 76s linear infinite;
+  animation: spinCenter 76s linear infinite;
+}
+@keyframes spinCenter {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 .ev2-rays { top: 25cqh; }
 
@@ -957,9 +961,10 @@
 }
 .ev2-orbit {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 0.2rem;
-  transform: translateX(-50%);
+  margin-inline: auto;
   width: clamp(9.8rem, min(42cqw, 30cqh), 15.5rem);
   height: clamp(9.8rem, min(42cqw, 30cqh), 15.5rem);
   border-radius: 50%;
@@ -1011,4 +1016,359 @@
 .ev2-cta {
   width: min(100%, 28rem);
   padding: 0 1.5rem;
+}
+
+/* ============================================================
+   宝可梦式自动进化动画（.evo-stage-v2.is-evolving → .is-revealed）
+   ============================================================ */
+.ev2-title-pre { display: none; }
+.evo-stage-v2.is-evolving .ev2-title-pre { display: block; }
+.evo-stage-v2.is-evolving .ev2-title-done { display: none; }
+.evo-stage-v2.is-evolving .ev2-stages { opacity: 0; transform: translateY(0.45rem); }
+.evo-stage-v2.is-revealed .ev2-stages { transition: opacity 0.45s ease 0.15s, transform 0.45s var(--pop-ease) 0.15s; }
+
+.ev2-confetti { opacity: 0; transition: opacity 0.4s ease; }
+.evo-stage-v2.is-revealed .ev2-confetti { opacity: 1; }
+
+.ev2-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 44%, #FFFFFF 0%, rgba(255, 250, 224, 0.96) 55%, rgba(255, 240, 178, 0.85) 100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+.evo-stage-v2.is-flash .ev2-flash {
+  animation: ev2FlashBurst 0.68s ease-out forwards;
+}
+@keyframes ev2FlashBurst {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.ev2-morph {
+  position: relative;
+  z-index: 2;
+  width: clamp(7.6rem, min(34cqw, 24cqh), 12.25rem);
+  height: clamp(7.6rem, min(34cqw, 24cqh), 12.25rem);
+  display: grid;
+  place-items: center;
+}
+.ev2-morph .ev2-dino {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ev2-dino-from { opacity: 0; pointer-events: none; }
+.ev2-dino-to { opacity: 1; }
+
+.evo-stage-v2.is-evolving .ev2-hero { cursor: pointer; }
+.evo-stage-v2.is-evolving .ev2-halo {
+  animation: ev2HaloCharge 2.25s ease-in forwards;
+}
+.evo-stage-v2.is-evolving .ev2-orbit {
+  border-color: rgba(235, 168, 42, 0.78);
+  animation: spin 3.6s linear infinite;
+}
+.evo-stage-v2.is-evolving .ev2-dino-from {
+  opacity: 1;
+  animation: ev2MorphFrom 2.25s ease-in-out forwards;
+}
+.evo-stage-v2.is-evolving .ev2-dino-to {
+  opacity: 0;
+  animation: ev2MorphTo 2.25s ease-in-out forwards;
+}
+.evo-stage-v2.is-revealed .ev2-dino-to {
+  animation: ev2RevealPop 0.62s cubic-bezier(0.18, 1.38, 0.36, 1) both, evoFloat 3.2s ease-in-out 0.62s infinite;
+}
+
+/* 进化中旧形态：先抖动变纯白剪影，再由慢到快交替闪烁消失 */
+@keyframes ev2MorphFrom {
+  0%   { opacity: 1; transform: scale(1); filter: drop-shadow(0 0.5rem 0.65rem rgba(48, 92, 60, 0.22)); }
+  12%  { opacity: 1; transform: scale(1.04) rotate(-3deg); filter: brightness(2.2) drop-shadow(0 0 1.2rem #FFF5B8); }
+  22%  { opacity: 1; transform: scale(0.96) rotate(3deg); filter: brightness(0) invert(1) drop-shadow(0 0 1.4rem #FFE47A); }
+  36%  { opacity: 1; transform: scale(1.03); filter: brightness(0) invert(1) drop-shadow(0 0 1.6rem #FFE47A); }
+  44%  { opacity: 0; transform: scale(0.92); filter: brightness(0) invert(1); }
+  54%  { opacity: 1; transform: scale(1.05); filter: brightness(0) invert(1) drop-shadow(0 0 1.8rem #FFF8D6); }
+  62%  { opacity: 0; transform: scale(0.9);  filter: brightness(0) invert(1); }
+  70%  { opacity: 1; transform: scale(1.06); filter: brightness(0) invert(1) drop-shadow(0 0 2rem #FFFFFF); }
+  76%  { opacity: 0; transform: scale(0.88); filter: brightness(0) invert(1); }
+  82%  { opacity: 1; transform: scale(1.08); filter: brightness(0) invert(1) drop-shadow(0 0 2.2rem #FFFFFF); }
+  87%  { opacity: 0; transform: scale(0.86); filter: brightness(0) invert(1); }
+  92%  { opacity: 1; transform: scale(1.1);  filter: brightness(0) invert(1) drop-shadow(0 0 2.4rem #FFFFFF); }
+  100% { opacity: 0; transform: scale(1.22); filter: brightness(0) invert(1); }
+}
+/* 进化中新形态：在旧形态暗下去的间隙以纯白剪影高频闪烁登场 */
+@keyframes ev2MorphTo {
+  0%, 38% { opacity: 0; transform: scale(0.85); filter: brightness(0) invert(1); }
+  44%  { opacity: 1; transform: scale(1.02); filter: brightness(0) invert(1) drop-shadow(0 0 1.6rem #FFE47A); }
+  52%  { opacity: 0; transform: scale(0.92); filter: brightness(0) invert(1); }
+  62%  { opacity: 1; transform: scale(1.06); filter: brightness(0) invert(1) drop-shadow(0 0 1.9rem #FFF8D6); }
+  69%  { opacity: 0; transform: scale(0.92); filter: brightness(0) invert(1); }
+  76%  { opacity: 1; transform: scale(1.09); filter: brightness(0) invert(1) drop-shadow(0 0 2.1rem #FFFFFF); }
+  81%  { opacity: 0; transform: scale(0.94); filter: brightness(0) invert(1); }
+  87%  { opacity: 1; transform: scale(1.12); filter: brightness(0) invert(1) drop-shadow(0 0 2.4rem #FFFFFF); }
+  92%  { opacity: 0; transform: scale(0.96); filter: brightness(0) invert(1); }
+  100% { opacity: 1; transform: scale(1.16); filter: brightness(0) invert(1) drop-shadow(0 0 2.6rem #FFFFFF); }
+}
+@keyframes ev2HaloCharge {
+  0%   { transform: translateX(-50%) scale(0.9); opacity: 0.55; }
+  65%  { transform: translateX(-50%) scale(1.25); opacity: 0.9; }
+  100% { transform: translateX(-50%) scale(1.6); opacity: 1; }
+}
+@keyframes ev2RevealPop {
+  0%   { opacity: 0.4; transform: scale(0.62); filter: brightness(2.2) drop-shadow(0 0 1.8rem #FFF6C4); }
+  58%  { opacity: 1; transform: scale(1.1); filter: brightness(1.15) drop-shadow(0 0.5rem 0.85rem rgba(235, 168, 42, 0.45)); }
+  100% { opacity: 1; transform: scale(1); filter: drop-shadow(0 0.5rem 0.65rem rgba(48, 92, 60, 0.22)); }
+}
+
+/* 破光星芒 */
+.ev2-sparks {
+  position: absolute;
+  left: 50%;
+  bottom: 42%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.ev2-sparks i {
+  position: absolute;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin: -0.275rem 0 0 -0.275rem;
+  border-radius: 50%;
+  background: #FFE066;
+  opacity: 0;
+}
+.ev2-sparks i:nth-child(even) { background: #FF9F43; width: 0.42rem; height: 0.42rem; margin: -0.21rem 0 0 -0.21rem; }
+.evo-stage-v2.is-flash .ev2-sparks i:nth-child(1) { --sx: 0rem; --sy: -6.2rem; animation: rs2SparkFly 0.72s ease-out forwards; }
+.evo-stage-v2.is-flash .ev2-sparks i:nth-child(2) { --sx: 4.5rem; --sy: -4.4rem; animation: rs2SparkFly 0.72s ease-out 0.03s forwards; }
+.evo-stage-v2.is-flash .ev2-sparks i:nth-child(3) { --sx: 6.4rem; --sy: 0rem; animation: rs2SparkFly 0.72s ease-out forwards; }
+.evo-stage-v2.is-flash .ev2-sparks i:nth-child(4) { --sx: 4.5rem; --sy: 4.4rem; animation: rs2SparkFly 0.72s ease-out 0.03s forwards; }
+.evo-stage-v2.is-flash .ev2-sparks i:nth-child(5) { --sx: 0rem; --sy: 5.8rem; animation: rs2SparkFly 0.72s ease-out forwards; }
+.evo-stage-v2.is-flash .ev2-sparks i:nth-child(6) { --sx: -4.5rem; --sy: 4.4rem; animation: rs2SparkFly 0.72s ease-out 0.03s forwards; }
+.evo-stage-v2.is-flash .ev2-sparks i:nth-child(7) { --sx: -6.4rem; --sy: 0rem; animation: rs2SparkFly 0.72s ease-out forwards; }
+.evo-stage-v2.is-flash .ev2-sparks i:nth-child(8) { --sx: -4.5rem; --sy: -4.4rem; animation: rs2SparkFly 0.72s ease-out 0.03s forwards; }
+
+.ev2-skip-tip {
+  position: absolute;
+  bottom: 0.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.18rem 0.72rem;
+  border-radius: 6.1875rem;
+  background: rgba(255, 253, 247, 0.82);
+  border: 0.09375rem solid #DFC49C;
+  font-size: 0.72rem;
+  font-weight: var(--w-bold);
+  color: #8A6B45;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+}
+.evo-stage-v2.is-evolving .ev2-skip-tip { opacity: 0.9; }
+.evo-stage-v2.is-evolving .ev2-tray-wrap {
+  opacity: 0;
+  transform: translateY(2.2rem);
+  pointer-events: none;
+}
+.evo-stage-v2.is-revealed .ev2-tray-wrap {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.45s ease 0.12s, transform 0.52s cubic-bezier(0.2, 1.2, 0.35, 1) 0.12s;
+}
+
+/* ============================================================
+   究极体解锁 · 机甲能量胶囊开包演出 (.ultra-pack-*)
+   ============================================================ */
+.ultra-pack-overlay {
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: radial-gradient(circle at 50% 42%, rgba(56, 36, 112, 0.92) 0%, rgba(22, 14, 52, 0.96) 100%);
+}
+.ultra-pack-stage {
+  position: relative;
+  width: min(100%, 26rem);
+  min-height: 24rem;
+  padding: 1.8rem 1.35rem 1.65rem;
+  border-radius: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+.up-rays {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 34rem;
+  height: 34rem;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 224, 112, 0.24) 0deg 10deg,
+    rgba(255, 224, 112, 0) 10deg 24deg
+  );
+  animation: spinCenter 40s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+.up-confetti { opacity: 0; transition: opacity 0.35s ease; z-index: 2; }
+.ultra-pack-stage.is-opened .up-confetti { opacity: 1; }
+.up-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle, #FFFFFF 0%, rgba(255, 232, 138, 0.92) 60%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+.ultra-pack-stage.is-opened .up-flash {
+  animation: ev2FlashBurst 0.62s ease-out forwards;
+}
+
+.up-capsule-wrap {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  background: transparent;
+  border: 0;
+  padding: 0.5rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ultra-pack-stage.is-opened .up-capsule-wrap { display: none; }
+.up-capsule-glow {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: 13rem;
+  height: 13rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 222, 110, 0.65) 0%, rgba(155, 118, 255, 0.28) 52%, transparent 74%);
+  animation: upGlowPulse 0.55s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.up-capsule-svg {
+  width: 9.5rem;
+  height: 9.5rem;
+  filter: drop-shadow(0 0.75rem 1.4rem rgba(0, 0, 0, 0.38));
+  animation: upCapsuleShake 1.15s ease-in-out forwards;
+}
+.up-capsule-hint {
+  padding: 0.32rem 0.9rem;
+  border-radius: 6.1875rem;
+  background: rgba(255, 255, 255, 0.14);
+  border: 0.09375rem solid rgba(255, 236, 179, 0.45);
+  color: #FFF4CC;
+  font-size: 0.82rem;
+  font-weight: var(--w-bold);
+  letter-spacing: 0.04rem;
+}
+@keyframes upGlowPulse {
+  from { transform: translate(-50%, -50%) scale(0.92); opacity: 0.75; }
+  to   { transform: translate(-50%, -50%) scale(1.18); opacity: 1; }
+}
+@keyframes upCapsuleShake {
+  0%   { transform: scale(0.85) rotate(0deg); }
+  14%  { transform: scale(1) rotate(-14deg); }
+  26%  { transform: scale(1.04) rotate(14deg); }
+  38%  { transform: scale(1) rotate(-10deg); }
+  50%  { transform: scale(0.96) rotate(0deg); }
+  64%  { transform: scale(1.08) rotate(-18deg); }
+  76%  { transform: scale(1.1) rotate(18deg); }
+  88%  { transform: scale(0.92) rotate(0deg); filter: brightness(1.8) drop-shadow(0 0 1.8rem #FFE680); }
+  100% { transform: scale(1.26) rotate(0deg); filter: brightness(2.4) drop-shadow(0 0 2.4rem #FFFFFF); }
+}
+
+.up-reveal {
+  position: relative;
+  z-index: 3;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  gap: 0.55rem;
+}
+.ultra-pack-stage.is-opened .up-reveal {
+  display: flex;
+  animation: upRevealIn 0.55s cubic-bezier(0.18, 1.32, 0.36, 1) both;
+}
+@keyframes upRevealIn {
+  0%   { opacity: 0; transform: scale(0.72) translateY(0.8rem); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.up-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 1.05rem;
+  border-radius: 6.1875rem;
+  background: linear-gradient(180deg, #FFE680 0%, #F5AA28 100%);
+  border: 0.125rem solid #FFF8D6;
+  color: #5C3604;
+  font-size: 0.85rem;
+  font-weight: var(--w-black);
+  box-shadow: 0 0.25rem 0.9rem rgba(245, 170, 40, 0.45);
+}
+.up-hero {
+  position: relative;
+  width: 12.5rem;
+  height: 12.5rem;
+  display: grid;
+  place-items: center;
+  margin: 0.25rem 0;
+}
+.up-halo {
+  position: absolute;
+  inset: 0.4rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 112, 0.72) 0%, rgba(168, 128, 255, 0.25) 58%, transparent 76%);
+  pointer-events: none;
+}
+.up-dino {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  animation: ev2RevealPop 0.62s cubic-bezier(0.18, 1.38, 0.36, 1) both, evoFloat 3.2s ease-in-out 0.62s infinite;
+}
+.up-name {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: var(--w-black);
+  color: #FFFDF5;
+  text-shadow: 0 0.18rem 0.65rem rgba(0, 0, 0, 0.38);
+}
+.up-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: var(--w-bold);
+  color: #E8DCFF;
+}
+.up-gift {
+  margin-top: 0.2rem;
+  padding: 0.36rem 0.85rem;
+  border-radius: 0.9rem;
+  background: rgba(255, 232, 138, 0.18);
+  border: 0.09375rem solid rgba(255, 224, 112, 0.55);
+  color: #FFE999;
+  font-size: 0.8rem;
+  font-weight: var(--w-bold);
+}
+.up-cta {
+  width: min(100%, 16rem);
+  margin-top: 0.6rem;
 }

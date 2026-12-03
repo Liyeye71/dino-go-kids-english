@@ -152,7 +152,21 @@ function sfx(name) {
     }
     else if (name === "coin") { tone(988, 0.08, "triangle", 0.05); tone(1318, 0.14, "triangle", 0.045, 0.07); }
     else if (name === "star") { tone(740, 0.1, "sine", 0.05); tone(1108, 0.14, "sine", 0.04, 0.09); }
+    else if (name === "evolve-charge") {
+      /* 宝可梦式进化前奏：剪影交替闪烁时的加速上升音 */
+      [392, 440, 494, 523, 587, 659, 784, 880].forEach((f, i) => {
+        const delay = i * 0.17 - i * i * 0.008;
+        tone(f, 0.12, "triangle", 0.042, Math.max(0, delay));
+      });
+    }
     else if (name === "evolve") { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.24, "triangle", 0.05, i * 0.13)); }
+    else if (name === "ultra-unlock") {
+      /* 究极体胶囊开包破封：低频蓄力咚 + 高亮璀璨和弦 */
+      tone(220, 0.18, "triangle", 0.06, 0);
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => {
+        tone(f, 0.28, "triangle", 0.048, 0.12 + i * 0.065);
+      });
+    }
     else if (name === "win") { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.3, "sine", 0.045, i * 0.1)); }
   } catch (e) { /* no audio */ }
 }

@@ -279,7 +279,6 @@ const DINO_ART = {
   egg:   { src: "images/dino/egg.webp",   k: 0.92 },
   baby:  { src: "images/dino/baby.webp",  k: 0.88 },
   teen:  { src: "images/dino/teen.webp",  k: 0.97 },
-  adult: { src: "images/dino/adult.webp", k: 1 },
   super: { src: "images/dino/super.webp", k: 1 },
 };
 

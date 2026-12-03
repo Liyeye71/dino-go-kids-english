@@ -38,10 +38,60 @@ function heroSkyClass() {
   return `${bgClass(state.bg)} sky-${skyPhase()}`;
 }
 
+/* 氛围特效层：纯 CSS/SVG 装饰，pointer-events:none 且层级在恐龙与道具之后，绝不遮挡交互 */
+function fxMeta(id) {
+  return AMBIENT_FX.find((f) => f.id === id) || AMBIENT_FX[0];
+}
+function ambientFxLayer(fxId) {
+  const id = fxId != null ? fxId : (state && state.fx) || "none";
+  if (!id || id === "none") return `<div class="ambient-fx afx-none" aria-hidden="true"></div>`;
+  if (id === "sakura") {
+    const items = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => `<span class="afx-petal p${i}"></span>`).join("");
+    return `<div class="ambient-fx afx-sakura" aria-hidden="true">${items}</div>`;
+  }
+  if (id === "butterfly") {
+    const colors = [
+      ["#FF9CC2", "#FFD3E5"],
+      ["#7FD8FF", "#D4F3FF"],
+      ["#FFD36E", "#FFF0BE"],
+      ["#C4A6FF", "#ECE0FF"],
+      ["#9BE59B", "#DDF9DC"],
+    ];
+    const items = colors.map(([c1, c2], idx) => `
+      <span class="afx-bf b${idx + 1}">
+        <svg viewBox="0 0 36 28" aria-hidden="true">
+          <ellipse class="bf-w l" cx="11" cy="12" rx="9" ry="7" fill="${c1}"/>
+          <ellipse class="bf-w l" cx="12" cy="20" rx="6" ry="5" fill="${c2}"/>
+          <ellipse class="bf-w r" cx="25" cy="12" rx="9" ry="7" fill="${c1}"/>
+          <ellipse class="bf-w r" cx="24" cy="20" rx="6" ry="5" fill="${c2}"/>
+          <rect x="16.7" y="7" width="2.6" height="15" rx="1.3" fill="#6D4C2D"/>
+        </svg>
+      </span>`).join("");
+    return `<div class="ambient-fx afx-butterfly" aria-hidden="true">${items}</div>`;
+  }
+  if (id === "rainbow") {
+    return `<div class="ambient-fx afx-rainbow" aria-hidden="true">
+      <div class="afx-rb-arc"></div>
+      <span class="afx-rb-spark s1">✦</span><span class="afx-rb-spark s2">✦</span><span class="afx-rb-spark s3">✦</span>
+    </div>`;
+  }
+  if (id === "firefly") {
+    const items = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `<span class="afx-glow g${i}"></span>`).join("");
+    return `<div class="ambient-fx afx-firefly" aria-hidden="true">${items}</div>`;
+  }
+  if (id === "meteor") {
+    const items = [1, 2, 3, 4].map((i) => `<span class="afx-meteor m${i}"></span>`).join("");
+    const stars = [1, 2, 3, 4, 5, 6].map((i) => `<span class="afx-twinkle t${i}">✦</span>`).join("");
+    return `<div class="ambient-fx afx-meteor" aria-hidden="true">${items}${stars}</div>`;
+  }
+  return `<div class="ambient-fx afx-none" aria-hidden="true"></div>`;
+}
+
 function openOverlay(html) { $("#overlay-root").innerHTML = html; }
 function closeOverlay() {
   if (typeof resetVoice === "function") resetVoice();
   if (typeof cleanupRouteSheet === "function") cleanupRouteSheet();
+  if (typeof cleanupUltraReveal === "function") cleanupUltraReveal();
   rewardDraft = null;
   rewardIconPickIdx = -1;
   $("#overlay-root").innerHTML = "";

@@ -554,6 +554,7 @@ function screenHome() {
 
   return `<section class="screen basecamp-screen ${heroSkyClass()}" data-screen="home">
     ${skyFx()}
+    ${ambientFxLayer()}
     <div class="hero-deco" aria-hidden="true">
       ${skyPhase() === "night" ? `<span class="firefly x1"></span><span class="firefly x2"></span><span class="firefly x3"></span><span class="firefly x4"></span><span class="firefly x5"></span>` : ""}
     </div>

@@ -126,11 +126,13 @@
     /* 已通关判定：末关通过后 prog.level 不再增长，靠 cleared 标记区分首通与重玩 */
     const alreadyCleared = Boolean(prog.cleared && prog.cleared[completedLevel]);
     const isReplay = alreadyCleared || completedLevel < prog.level;
-    /* 重玩未满星关卡：只发放星级增量，可把这一关补到满星；成长值仍不重复发放 */
+    /* 按星级增量发放星星与成长值（每关上限 5★ / 120 成长值）：首通全额发放，重玩补星时同步补发对应成长值，满星重玩不重复刷分 */
     const starGain = bestGain;
-    const growthGain = isReplay ? 0 : correct * 24;
+    const growthGain = bestGain * 24;
     const elapsed = Math.max(5, Math.round((Date.now() - quiz.startedAt) / 1000));
     const prevGrowth = state.growth;
+    const prevStage = state.stage;
+    const prevLook = displayStage();
     state.growth += growthGain;
     state.stars += starGain;
     if (best > 0) prog.stars[completedLevel] = best;
@@ -150,20 +152,37 @@
       state.tasksDay = today;
       state.tasks = { level: false, words: false, streak: false };
     }
+    let taskGrowthGain = 0;
     if (!state.tasks.level) {
       state.tasks.level = true;
       state.growth += 60;
+      taskGrowthGain += 60;
     }
     if (!state.tasks.words && todayLevels() >= 1) {
       state.tasks.words = true;
       state.growth += 40;
+      taskGrowthGain += 40;
     }
     if (!state.tasks.streak && typeof streakDays === "function" && streakDays() >= 3) {
       state.tasks.streak = true;
       state.stars += 10;
     }
+    /* 自动进化（egg → baby → teen → super）：达标立即落盘防止中途退出丢进度，结算页播完成长条后自动触发演出 */
     const target = stageForGrowth(state.growth);
-    const canEvolve = stageIndex(target.key) > stageIndex(state.stage);
+    const canEvolve = stageIndex(target.key) > stageIndex(prevStage);
+    let evoPending = null;
+    if (canEvolve) {
+      const fromMeta = stageMeta(prevStage);
+      const prevCount = state.dex.length;
+      const newDex = dexWithStagesUpTo(state.dex, target.key);
+      const addedCount = Math.max(0, newDex.length - prevCount);
+      state.stage = target.key;
+      state.dinoLook = target.key;
+      state.dex = newDex;
+      const rewards = grantDexBgRewards(state);
+      const dexReward = rewards.length ? rewards.join("、") : null;
+      evoPending = { from: fromMeta, to: target, isNew: addedCount > 0, addedCount, dexReward };
+    }
     lastResult = {
       level: completedLevel,
       replay: isReplay,
@@ -175,7 +194,7 @@
       accuracy: Math.round(accuracy * 100),
       stars,
       enlighten,
-      growthGain,
+      growthGain: growthGain + taskGrowthGain,
       prevGrowth,
       afterGrowth: state.growth,
       starGain,
@@ -183,6 +202,9 @@
       newWords: newUnlocked.length,
       canEvolve,
       targetStage: target.key,
+      fromStage: prevStage,
+      prevLook,
+      evoPending,
       wordList: newUnlocked.slice(0, 5),
       _fxPlayed: false,
     };
@@ -325,17 +347,19 @@
     if (r.mode === "daily") return screenDailyResult(r);
 
     const meta = resultMeta(r);
-    const st = stageMeta(state.stage);
+    const pending = Boolean(r.evoPending);
+    const stageKeyForBar = pending ? (r.fromStage || state.stage) : state.stage;
+    const lookForStage = pending ? (r.prevLook || stageKeyForBar) : displayStage();
+    const st = stageMeta(stageKeyForBar);
     const next = nextStage(st.key);
-    const pending = r.canEvolve && r.targetStage;
-    const target = pending ? stageMeta(r.targetStage) : null;
+    const target = pending ? r.evoPending.to : null;
     const atMax = st.key === "super";
     const isUltra = st.key === "ultra";
     const ultraOpen = ultraExchangeOpen();
 
-    const growPctNum = growthPctAt(state.growth, state.stage, pending);
+    const growPctNum = growthPctAt(state.growth, stageKeyForBar, pending);
     const prevGrowNum = typeof r.prevGrowth === "number"
-      ? growthPctAt(r.prevGrowth, state.stage, false)
+      ? growthPctAt(r.prevGrowth, stageKeyForBar, false)
       : growPctNum;
     const startPct = r._fxPlayed ? growPctNum : Math.min(prevGrowNum, growPctNum);
     const headStart = Math.max(8, Math.min(94, startPct));
@@ -348,7 +372,7 @@
             ? `究极体兑换已开放（<b>${ULTRA_PRICE}★/只</b>）`
             : `距 <b>究极体兑换</b> 还差 <b>${Math.max(0, ULTRA_MIN - state.growth)}</b>`)
       : pending
-        ? `成长值已满 · 可以进化为 <b>${target.name}</b>！`
+        ? `成长值已满 · 即将进化为 <b>${target.name}</b>！`
         : next
           ? `距 <b>${next.name}</b> 还差 <b>${Math.max(0, next.min - state.growth)}</b>`
           : "已达成最高形态";
@@ -403,9 +427,9 @@
       ? `<button type="button" class="rs2-btn secondary" data-action="start-quiz" data-level="${r.level}">重新挑战</button>`
       : `<button type="button" class="rs2-btn secondary" data-action="close-quiz">返回地图</button>`;
 
-    /* 右侧主按钮：满足进化条件优先引导进化 */
+    /* 右侧主按钮：满足进化条件提示即将进化（支持提前点击跳过等待） */
     const rightBtn = pending
-      ? `<button type="button" class="rs2-btn primary evolve" data-action="evolve">✨ 见证进化 ▶</button>`
+      ? `<button type="button" class="rs2-btn primary evolve" data-action="evolve">✨ 立即进化 ▶</button>`
       : canNext
         ? `<button type="button" class="rs2-btn primary" data-action="start-quiz" data-level="${nextLevel}">继续下一关 ▶</button>`
         : `<button type="button" class="rs2-btn primary" data-action="close-quiz">回地图看看 ▶</button>`;
@@ -438,7 +462,7 @@
         <div class="rs2-halo" aria-hidden="true"></div>
         <div class="rs2-speech" aria-hidden="true">${meta.speech}</div>
         <button type="button" class="rs2-dino" data-action="cheer-result-dino" aria-label="点小恐龙一起欢呼">
-          ${dino(displayStage())}
+          ${dino(lookForStage)}
         </button>
       </div>
     </header>
@@ -461,7 +485,7 @@
           <div class="rs2-evo-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${growPctNum}">
             <div class="rs2-evo-fill" data-to-pct="${growPctNum}" style="width:${startPct}%"></div>
             <span class="rs2-evo-head" data-to-left="${headEnd}" style="left:${headStart}%">
-              <img src="${avatarArtSrc()}" alt="">
+              <img src="${dinoArtSrc(lookForStage, state.ultraSkin)}" alt="">
             </span>
           </div>
         </div>
@@ -592,14 +616,35 @@
       }
       if (head) head.style.left = `${head.dataset.toLeft}%`;
     }, settleAt);
+
+    /* 3. 成长值达标：成长条涨满后自动进入宝可梦式进化演出 */
+    if (r.mode !== "daily" && r.evoPending) {
+      setTimer(() => {
+        if (current === "result" && lastResult && lastResult.evoPending) {
+          enterPendingEvolution();
+        }
+      }, settleAt + 1050);
+    }
   }
 
   window.ResultView = { afterRender, cheerDino };
 
   /* ============================================================
-     恐龙进化
+     恐龙进化（宝可梦式自动进化：剪影交替闪烁 → 闪白破光 → 新形态揭晓）
      ============================================================ */
+  function enterPendingEvolution() {
+    if (!lastResult || !lastResult.evoPending) return;
+    const info = lastResult.evoPending;
+    lastResult.evoPending = null;
+    evolutionInfo = { ...info, _fxPlayed: false };
+    go("evolution", { replace: true });
+  }
+
   function beginEvolution() {
+    if (lastResult && lastResult.evoPending) {
+      enterPendingEvolution();
+      return;
+    }
     const from = stageMeta(state.stage);
     /* 自动进化止步完全体，究极体改为图鉴星星兑换 */
     if (from.key === "super" || from.key === "ultra") {
@@ -622,9 +667,8 @@
     const rewards = grantDexBgRewards(state);
     const dexReward = rewards.length ? rewards.join("、") : null;
     save();
-    evolutionInfo = { from, to, isNew: addedCount > 0, addedCount, dexReward };
-    sfx("evolve");
-    go("evolution");
+    evolutionInfo = { from, to, isNew: addedCount > 0, addedCount, dexReward, _fxPlayed: false };
+    go("evolution", { replace: true });
   }
 
   function screenEvolution() {
@@ -633,22 +677,26 @@
       return `<section class="screen"></section>`;
     }
     const info = evolutionInfo;
+    const alreadyRevealed = Boolean(info._fxPlayed);
     const fromIdx = stageIndex(info.from.key);
     const toIdx = stageIndex(info.to.key);
     const fromSrc = dinoArtSrc(info.from.key, state.ultraSkin);
     const toSrc = dinoArtSrc(info.to.key, state.ultraSkin);
-
     const subNote = "已收录进图鉴，外形和能力都更强了！";
+    const confettiPieces = renderConfetti(28, "result");
 
     return `<section class="screen" data-screen="evolution" style="background:#FBF3E3">
-    <div class="evo-page evo-stage-v2">
+    <div class="evo-page evo-stage-v2 ${alreadyRevealed ? "is-revealed" : "is-evolving"}">
       <button class="circle-btn result-close" data-action="home" aria-label="回到乐园">${I.close(16)}</button>
       <div class="ev2-rays" aria-hidden="true"></div>
       <div class="ev2-hill" aria-hidden="true"></div>
+      <div class="confetti ev2-confetti">${confettiPieces}</div>
+      <div class="ev2-flash" aria-hidden="true"></div>
 
       <header class="ev2-top-wrap">
         <div class="ev2-milestone">${spark(11, "#E9A93C")} MILESTONE ${String(toIdx).padStart(2, "0")} / ${String(EVOLVE_MAX_INDEX).padStart(2, "0")}</div>
-        <h1 class="ev2-title">进化成功！</h1>
+        <h1 class="ev2-title ev2-title-pre">咦？${esc(dinoName())}的样子……！</h1>
+        <h1 class="ev2-title ev2-title-done">进化成功！</h1>
         <div class="ev2-stages">
           <span class="ev2-st">${info.from.name} · LV.${fromIdx + 1}</span>
           <span class="ev2-st-arr" aria-hidden="true">→</span>
@@ -656,10 +704,15 @@
         </div>
       </header>
 
-      <div class="ev2-hero">
+      <div class="ev2-hero" data-action="skip-evo">
         <div class="ev2-halo" aria-hidden="true"></div>
         <div class="ev2-orbit" aria-hidden="true"></div>
-        <div class="ev2-dino">${dino(info.to.key)}</div>
+        <div class="ev2-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="ev2-morph">
+          <div class="ev2-dino ev2-dino-from">${dino(info.from.key)}</div>
+          <div class="ev2-dino ev2-dino-to">${dino(info.to.key)}</div>
+        </div>
+        <div class="ev2-skip-tip">轻点跳过动画</div>
       </div>
 
       <div class="ev2-tray-wrap">
@@ -692,6 +745,37 @@
     </div>
   </section>`;
   }
+
+  function revealEvolution(page) {
+    if (!page || !page.isConnected || page.classList.contains("is-revealed")) return;
+    page.classList.remove("is-evolving");
+    page.classList.add("is-flash", "is-revealed");
+    if (typeof sfx === "function") sfx("evolve");
+    setTimer(() => {
+      if (page.isConnected) page.classList.remove("is-flash");
+    }, 680);
+  }
+
+  function evoAfterRender() {
+    const page = $(".evo-page.evo-stage-v2");
+    if (!page || !evolutionInfo || evolutionInfo._fxPlayed) return;
+    evolutionInfo._fxPlayed = true;
+    setTimer(() => {
+      if (page.isConnected && page.classList.contains("is-evolving") && typeof sfx === "function") {
+        sfx("evolve-charge");
+      }
+    }, 180);
+    setTimer(() => revealEvolution(page), 2250);
+  }
+
+  function evoFinishNow() {
+    const page = $(".evo-page.evo-stage-v2");
+    if (!page || page.classList.contains("is-revealed")) return;
+    clearTimers();
+    revealEvolution(page);
+  }
+
+  window.EvoView = { afterRender: evoAfterRender, finishNow: evoFinishNow };
 
   /* 结算 / 进化函数由其他模块按全局名调用，这里统一暴露 */
   window.finishQuiz = finishQuiz;

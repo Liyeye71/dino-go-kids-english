@@ -3,12 +3,11 @@
    ============================================================ */
 
 const STAGES = [
-  { key: "egg",   name: "恐龙蛋",       phase: "孵化期", min: 0,    rarity: 3, height: "18 cm", weight: "0.4 kg", skill: "等待破壳", desc: "一颗奶油色的恐龙蛋，壳上画着彩色小斑点。每天认真学习，它就会听见你的声音。" },
-  { key: "baby",  name: "幼龙",         phase: "幼年期", min: 60,   rarity: 3, height: "0.6 m", weight: "8 kg", skill: "奶声奶气", desc: "刚破壳的小家伙，橙色皮肤上挂着彩色斑点，走起路来摇摇晃晃。最喜欢和你一起读单词。" },
-  { key: "teen",  name: "少年龙",       phase: "成长期", min: 250,  rarity: 4, height: "1.2 m", weight: "36 kg", skill: "记忆力 +10%", desc: "嘴巴张得大大的，露出小牙齿，橙色鳞片越擦越亮。它已经能记住好多水果单词了。" },
-  { key: "adult", name: "成年龙",       phase: "成熟期", min: 600,  rarity: 4, height: "2.1 m", weight: "120 kg", skill: "元气满满", desc: "叫声越来越有威势，橙色的身体配上粗描边，像从蜡笔画里走出来。现在是森林里最可靠的伙伴。" },
-  { key: "super", name: "霸王龙",       phase: "完全体", min: 1200, rarity: 5, height: "3.6 m", weight: "1.2 t", skill: "王者气势", desc: "背上升起一排气派的彩色骨板，身边像有火焰在跳动。它记得你陪它走过的每一次闯关。" },
-  { key: "ultra", name: "超级霸王龙",   phase: "究极体", min: 2000, rarity: 5, height: "5.0 m", weight: "2.4 t", skill: "星辉护佑", desc: "骨板燃起金红色的光，威风凛凛地站在山岗上。只有最坚持的小探险家才能遇见它。" },
+  { key: "egg", name: "恐龙蛋", phase: "孵化期", min: 0, rarity: 3, desc: "一颗奶油色的恐龙蛋，壳上画着彩色小斑点。每天认真学习，它就会听见你的声音。" },
+  { key: "baby", name: "幼龙", phase: "幼年期", min: 60, rarity: 3, desc: "刚破壳的小家伙，橙色皮肤上挂着彩色斑点，走起路来摇摇晃晃。最喜欢和你一起读单词。" },
+  { key: "teen", name: "少年龙", phase: "成长期", min: 250, rarity: 4, desc: "嘴巴张得大大的，露出小牙齿，橙色鳞片越擦越亮。它已经能记住好多水果单词了。" },
+  { key: "super", name: "成年龙", phase: "完全体", min: 1200, rarity: 5, desc: "背上升起一排气派的彩色骨板，身边像有火焰在跳动。它记得你陪它走过的每一次闯关。" },
+  { key: "ultra", name: "终极恐龙", phase: "究极体", min: 2000, rarity: 5, desc: "骨板燃起金红色的光，威风凛凛地站在山岗上。只有最坚持的小探险家才能遇见它。" },
 ];
 
 /* 自动进化止步于完全体；成长值达到究极体额度后，改为在图鉴里用星星兑换 */
@@ -17,13 +16,23 @@ const ULTRA_MIN = STAGES.find((s) => s.key === "ultra").min;
 const ULTRA_PRICE = 10;
 
 const BACKGROUNDS = [
-  { id: "jungle", name: "丛林瀑布", sub: "默认场景",     price: 0,  cls: "jungle" },
-  { id: "sunset", name: "静谧湖畔", sub: "背景 · 稀有",  price: 10, cls: "sunset" },
-  { id: "night",  name: "珊瑚海湾", sub: "背景 · 史诗",  price: 10, cls: "night" },
-  { id: "meadow", name: "花田风车", sub: "背景 · 田园",  price: 10, cls: "meadow" },
-  { id: "sakura", name: "樱花山谷", sub: "背景 · 春日",  price: 10, cls: "sakura" },
-  { id: "snow",   name: "冰雪松林", sub: "背景 · 冬日",  price: 10, cls: "snow" },
-  { id: "canyon", name: "彩虹山谷", sub: "背景 · 奇境",  price: 10, cls: "canyon" },
+  { id: "jungle", name: "丛林瀑布", sub: "默认场景", price: 0, cls: "jungle" },
+  { id: "sunset", name: "静谧湖畔", sub: "背景 · 湖光", price: 10, cls: "sunset" },
+  { id: "night", name: "珊瑚海湾", sub: "背景 · 海岛", price: 10, cls: "night" },
+  { id: "sakura", name: "星际基地", sub: "背景 · 科幻", price: 10, cls: "sakura" },
+  { id: "canyon", name: "复古钟楼港", sub: "背景 · 复古", price: 10, cls: "canyon" },
+  { id: "snow", name: "云端糖果城", sub: "背景 · 童话", price: 10, cls: "snow" },
+  { id: "meadow", name: "远古遗迹谷", sub: "背景 · 探险", price: 10, cls: "meadow" },
+];
+
+/* 首页与收藏预览区氛围特效（全屏纯 CSS/SVG 层，不遮挡恐龙与交互按钮，可与任意背景自由搭配） */
+const AMBIENT_FX = [
+  { id: "none", name: "纯净晴空", sub: "默认 · 无特效", price: 0, icon: "☁️" },
+  { id: "sakura", name: "落樱纷纷", sub: "氛围 · 粉色花瓣", price: 15, icon: "🌸" },
+  { id: "butterfly", name: "林间彩蝶", sub: "氛围 · 翩翩飞舞", price: 15, icon: "🦋" },
+  { id: "rainbow", name: "梦幻彩虹", sub: "氛围 · 七彩虹桥", price: 15, icon: "🌈" },
+  { id: "firefly", name: "森间萤火", sub: "氛围 · 暖光微闪", price: 15, icon: "✨" },
+  { id: "meteor", name: "许愿流星", sub: "氛围 · 星光划空", price: 15, icon: "🌠" },
 ];
 
 /* 超级霸王龙（究极体）的四种机甲形态：每种均需 10★ 单独兑换解锁 */
@@ -36,13 +45,13 @@ const ULTRA_SKINS = [
 
 /* 究极体图鉴：10 种机甲恐龙，解锁 ultra 后收录并可切换形象 */
 const ULTRA_DINOS = [
-  { id: 5,  name: "机甲剑龙",   sub: "青铜装甲 · 雷电骨板" },
-  { id: 6,  name: "机甲腕龙",   sub: "太阳能帆板 · 长颈侦察" },
-  { id: 7,  name: "冰晶三角龙", sub: "冰蓝能量罩 · 三重尖角" },
-  { id: 8,  name: "苍穹翼龙",   sub: "霓虹电路 · 高空滑翔" },
-  { id: 9,  name: "霓虹霸王龙", sub: "彩虹骨板 · 喷射尾环" },
+  { id: 5, name: "机甲剑龙", sub: "青铜装甲 · 雷电骨板" },
+  { id: 6, name: "机甲腕龙", sub: "太阳能帆板 · 长颈侦察" },
+  { id: 7, name: "冰晶三角龙", sub: "冰蓝能量罩 · 三重尖角" },
+  { id: 8, name: "苍穹翼龙", sub: "霓虹电路 · 高空滑翔" },
+  { id: 9, name: "霓虹霸王龙", sub: "彩虹骨板 · 喷射尾环" },
   { id: 10, name: "疾风迅猛龙", sub: "光刃爪 · 极速突袭" },
-  { id: 11, name: "磐石甲龙",   sub: "尾锤护盾 · 重装防御" },
+  { id: 11, name: "磐石甲龙", sub: "尾锤护盾 · 重装防御" },
   { id: 12, name: "音波副栉龙", sub: "声波头冠 · 音浪冲击" },
   { id: 13, name: "黄金三角龙", sub: "蒸汽齿轮 · 翡翠棱角" },
   { id: 14, name: "黑曜霸王龙", sub: "暗红装甲 · 聚能炮" },
@@ -80,6 +89,8 @@ const DEFAULT_STATE = {
   tasks: { level: false },
   bg: "jungle",
   bgOwned: ["jungle"],
+  fx: "none",
+  fxOwned: ["none"],
   ultraSkin: 1,
   /* 已兑换的究极体形态（1–4 = 超级霸王龙 4 种形态，5–14 = 究极体图鉴，均单独解锁） */
   ultraOwned: [],

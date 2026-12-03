@@ -158,6 +158,8 @@ const ACTIONS = {
     }
   },
   evolve() { beginEvolution(); },
+  "skip-evo"() { if (window.EvoView) EvoView.finishNow(); },
+  "open-ultra-pack"() { if (typeof revealUltraPackNow === "function") revealUltraPackNow(); },
   "collect-tab"(el) {
     collectTab = el.dataset.tab;
     sfx("tap");
@@ -166,6 +168,9 @@ const ACTIONS = {
   "buy-bg"(el) { openBuyBg(el.dataset.id); },
   "equip-bg"(el) { equipBg(el.dataset.id); },
   "confirm-buy"() { confirmBuy(); },
+  "buy-fx"(el) { openBuyFx(el.dataset.id); },
+  "equip-fx"(el) { equipFx(el.dataset.id); },
+  "confirm-buy-fx"() { confirmBuyFx(); },
   "pick-stage"(el) { equipStage(el.dataset.stage); },
   "pick-ultra"(el) {
     const skin = Math.min(ULTRA_ART.length, Math.max(1, Number(el.dataset.skin) || 1));
@@ -176,11 +181,13 @@ const ACTIONS = {
   "confirm-ultra"() { confirmBuyUltra(); },
   "open-ultra-dex"() {
     collectTab = "dex";
-    dexFilter = "ultra";
     sfx("tap");
     go("collect", { replace: true });
+    requestAnimationFrame(() => {
+      const sec = $("#ultra-dex-sec");
+      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   },
-  "filter-dex"(el) { dexFilter = el.dataset.filter; sfx("tap"); render(); },
   "filter-word"(el) { wordsLetter = el.dataset.letter || "all"; sfx("tap"); renderAndResetScroll(); },
   "filter-word-topic"(el) { wordsTopic = el.dataset.topic || "all"; wordsLetter = "all"; sfx("tap"); renderAndResetScroll(); },
   "enlighten-toggle"() {

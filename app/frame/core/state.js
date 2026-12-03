@@ -67,6 +67,8 @@ function loadState() {
       /* 已学单词数始终与解锁列表保持一致 */
       words: unlocked.length,
       bgOwned: Array.isArray(parsed.bgOwned) ? parsed.bgOwned : [...DEFAULT_STATE.bgOwned],
+      fx: typeof parsed.fx === "string" ? parsed.fx : DEFAULT_STATE.fx,
+      fxOwned: Array.isArray(parsed.fxOwned) ? parsed.fxOwned : [...DEFAULT_STATE.fxOwned],
       ultraSkin: Math.min(ULTRA_ART.length, Math.max(1, Number(parsed.ultraSkin) || 1)),
       ultraOwned: Array.isArray(parsed.ultraOwned) ? [...new Set(parsed.ultraOwned.map(Number).filter((n) => n > 0))] : [],
       dex: Array.isArray(parsed.dex) ? parsed.dex : [...DEFAULT_STATE.dex],
@@ -75,12 +77,18 @@ function loadState() {
     };
     /* 单元制后主题 tab 已移除：旧存档当前主题若已无可玩内容（如占位主题/脏值），回落到第一个可玩主题 */
     if (!themeHasContent(THEME_BY_ID.get(next.theme))) next.theme = defaultTheme().id;
-    /* 修复旧存档：跳级进化或直接兑换究极体遗漏的前置形态自动补齐，并补发对应图鉴背景奖励 */
+    /* 修复旧存档：清理已下线阶段（如 adult），补齐前置图鉴收录与背景奖励 */
+    const validStageSet = new Set(STAGES.map((st) => st.key));
+    const prevStage = next.stage;
+    const prevLook = next.dinoLook;
+    if (!validStageSet.has(next.stage)) next.stage = stageForGrowth(next.growth).key;
+    if (next.dinoLook && !validStageSet.has(next.dinoLook)) next.dinoLook = "";
     const prevDexKey = next.dex.join(",");
     const prevBgLen = next.bgOwned.length;
+    next.dex = next.dex.filter((k) => validStageSet.has(k));
     next.dex = dexWithStagesUpTo(next.dex, highestUnlockedStageKey(next));
     grantDexBgRewards(next);
-    const repairedDex = next.dex.join(",") !== prevDexKey || next.bgOwned.length !== prevBgLen;
+    const repairedDex = next.stage !== prevStage || next.dinoLook !== prevLook || next.dex.join(",") !== prevDexKey || next.bgOwned.length !== prevBgLen;
     /* 迁移或修复后的数据立即落盘，避免旧存档每次启动都重复处理 */
     if ((prevVersion > 0 && prevVersion < DEFAULT_STATE.v) || repairedDex) {
       try { localStorage.setItem(STORE_KEY, JSON.stringify(next)); } catch (e2) { /* 忽略写入失败 */ }

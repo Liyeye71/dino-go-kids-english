@@ -1,5 +1,5 @@
 /* DinoGo · offline cache */
-const VERSION = "1.17";
+const VERSION = "1.18";
 const ASSETS = [
   "./",
   "./index.html",
@@ -11,7 +11,6 @@ const ASSETS = [
   "./images/dino/egg.webp",
   "./images/dino/baby.webp",
   "./images/dino/teen.webp",
-  "./images/dino/adult.webp",
   "./images/dino/super.webp",
   "./images/dino/ultra-1.webp",
   "./images/dino/ultra-2.webp",
