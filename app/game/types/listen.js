@@ -9,22 +9,22 @@
 
   /* 泡泡位置：从图片框内的安全槽位随机抽取（带轻微抖动），每次新题都不同 */
   function bubbleLayout(count) {
-    /* 斜向错落布局：每颗泡泡 x 各不相同（避免同列）、y 也错开（避免平行），
-       且任意两颗中心距 > 30% 舞台宽（泡泡直径约占 21%~24%），确保不重叠
+    /* 斜向错落大间距布局：3 颗泡泡呈大三角分布、2 颗呈对角分布，
+       任意两颗中心距充足，配合放大后的泡泡与轻微上下浮动确保绝不重叠，
        同时避开左下角小恐龙与底部草坪 */
-    const triA = [{ x: 28, y: 22 }, { x: 72, y: 38 }, { x: 48, y: 60 }];
-    const triB = [{ x: 72, y: 22 }, { x: 28, y: 38 }, { x: 52, y: 60 }];
-    const duoA = [{ x: 30, y: 26 }, { x: 68, y: 56 }];
-    const duoB = [{ x: 68, y: 26 }, { x: 30, y: 56 }];
+    const triA = [{ x: 23, y: 25 }, { x: 77, y: 31 }, { x: 50, y: 64 }];
+    const triB = [{ x: 77, y: 25 }, { x: 23, y: 31 }, { x: 50, y: 64 }];
+    const duoA = [{ x: 29, y: 31 }, { x: 71, y: 55 }];
+    const duoB = [{ x: 71, y: 31 }, { x: 29, y: 55 }];
     const sets = count >= 3 ? [triA, triB] : [duoA, duoB];
     const base = sets[Math.floor(Math.random() * sets.length)].slice(0, count);
     return base.map((s) => ({
       /* 抖动收窄到 ±1%，不会把安全间距吃掉 */
       x: `${(s.x + Math.random() * 2 - 1).toFixed(1)}%`,
       y: `${(s.y + Math.random() * 2 - 1).toFixed(1)}%`,
-      /* 只保留上下浮动，取消水平漂移 */
+      /* 只保留轻柔上下浮动，取消水平漂移，防止大泡泡贴边或相撞 */
       dx: "0rem",
-      dy: `${(-(0.8 + Math.random() * 0.6)).toFixed(2)}rem`,
+      dy: `${(-(0.45 + Math.random() * 0.3)).toFixed(2)}rem`,
       duration: +(3.8 + Math.random() * 1.2).toFixed(1),
       delay: -+(Math.random() * 3).toFixed(1),
     }));

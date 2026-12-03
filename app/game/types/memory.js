@@ -1,9 +1,11 @@
 /* ============================================================
-   题型：听音翻牌配对（memory）
-   - 启蒙模式：2×3（3 对图片卡，翻开自动朗读，找相同图片）
-   - 普通模式：2×3（3 对图+词卡，翻开自动朗读，图与英文词配对）
-   - 反相邻洗牌：避免同组配对卡片落在上下左右相邻位置
-   - 纯局部 DOM 交互（通过 QuizView.onMount 挂载），全部配对后调用 finalizeTask
+   题型：听音翻牌找目标词（memory）
+   - 进题自动朗读目标单词，同时 6 张牌开局记忆闪现 2 秒后盖上
+   - 启蒙模式：2×3（6 张图片卡，含 2 张目标图），3 次容错机会
+   - 普通模式：2×3（6 张图+词卡，含 1 张目标图 + 1 张目标英文词），2 次容错机会
+   - 反相邻洗牌：避免同组卡片落在上下左右相邻位置
+   - 底部提供「再听一遍」与「单词提示」按钮；找齐 2 张目标卡即过关（解锁该词），
+     机会用完则高亮翻开正确答案并判错进入复习
    ============================================================ */
 (function () {
   "use strict";
@@ -96,24 +98,43 @@
       });
     });
 
-    task.memoryPairs = chosen.length;
+    task.memoryTarget = target && target.word ? target.word : task.word;
+    task.memoryTargetZh = (target && target.zh) || task.zh || "";
+    task.memoryChances = enlightenOn() ? 3 : 2;
     task.memoryWords = chosen.map((w) => w.word);
     const cols = chosen.length <= 2 ? 2 : 3;
     task.memoryCards = disperseMemoryCards(cards, cols);
   }
 
+  function renderHeartsHtml(left, total) {
+    let html = "";
+    for (let i = 0; i < total; i++) {
+      html += `<span class="mem-heart${i < left ? "" : " is-lost"}" aria-hidden="true">${i < left ? "❤️" : "🤍"}</span>`;
+    }
+    return html;
+  }
+
   function renderMemory({ q, quiz }) {
     const revealed = quiz.revealed;
     const cards = q.memoryCards || [];
-    const pairCount = q.memoryPairs || Math.floor(cards.length / 2);
-    const isEnlighten = enlightenOn();
-    const colsCls = pairCount <= 2 ? "cols-2" : "cols-3";
+    const targetWord = q.memoryTarget || q.word;
+    const maxChances = q.memoryChances || (enlightenOn() ? 3 : 2);
+    const ok = Boolean(quiz.choiceCorrect);
+    const colsCls = cards.length <= 4 ? "cols-2" : "cols-3";
 
     const cardsHtml = cards.map((c) => {
       const frontInner = c.kind === "word"
         ? `<span class="mem-word-txt">${esc(c.word)}</span><span class="mem-word-say" aria-hidden="true">${I.speaker(14, "#8D6835")}</span>`
         : `<span class="mem-art">${wordArtImg(c.img, "mem-img", c.emoji, "mem-emoji")}</span>`;
-      const stateCls = revealed ? " is-flipped is-matched" : "";
+      const isTarget = c.word === targetWord;
+      let stateCls = "";
+      if (revealed) {
+        if (isTarget) stateCls = ok ? " is-flipped is-matched" : " is-flipped is-target-reveal";
+        else stateCls = " is-dim";
+      } else {
+        /* 开局记忆闪现：挂载时默认翻开，2 秒后自动翻回背面 */
+        stateCls = " is-flipped is-peeking";
+      }
       return `<button type="button" class="mem-card${stateCls}" data-mem-uid="${c.uid}" data-mem-word="${esc(c.word)}" data-mem-kind="${c.kind}" aria-label="翻开卡片"${revealed ? " disabled" : ""}>
         <span class="mem-inner">
           <span class="mem-face mem-back" aria-hidden="true">
@@ -126,19 +147,29 @@
       </button>`;
     }).join("");
 
-    const hintText = isEnlighten
-      ? `翻开卡片听单词，找到相同的 ${pairCount} 对图`
-      : `翻开卡片听单词，把图片和英文配成 ${pairCount} 对`;
+    const hintZh = q.memoryTargetZh || q.zh || "";
+    const statusText = revealed
+      ? (ok ? "太棒了！2 张目标卡都找到啦" : "机会用完啦，亮出的就是正确答案")
+      : "先记住位置，马上开始翻牌…";
 
     return {
       body: `<div class="ref-memory-wrap">
         <div class="mem-status-bar">
-          <span class="mem-progress-pill">已配对 <b class="mem-matched-cnt">${revealed ? pairCount : 0}</b> / ${pairCount} 对</span>
+          <span class="mem-progress-pill">已找到 <b class="mem-matched-cnt">${revealed && ok ? 2 : 0}</b> / 2</span>
+          <span class="mem-lives-pill" aria-label="剩余机会">${renderHeartsHtml(revealed && !ok ? 0 : maxChances, maxChances)}</span>
         </div>
         <div class="mem-grid ${colsCls}">
           ${cardsHtml}
         </div>
-        <p class="ref-hint mem-hint">${hintText}</p>
+        <p class="ref-hint mem-hint">${statusText}</p>
+        <div class="mem-tools">
+          <button type="button" class="listen-bubble-replay" data-action="speak-word" data-word="${esc(targetWord)}" aria-label="再听一遍">
+            ${I.speaker(18, "#5C411D")}<span>再听一遍</span>
+          </button>
+          ${hintZh ? `<button type="button" class="mem-hint-btn" data-mem-hint-btn="1" aria-label="提示单词含义">
+            <span>💡 提示一下</span>
+          </button>` : ""}
+        </div>
       </div>`,
       btn: "",
     };
@@ -150,11 +181,45 @@
     if (!grid) return;
 
     const signal = view && view.abort ? view.abort.signal : undefined;
-    const totalPairs = q.memoryPairs || 2;
+    const targetWord = q.memoryTarget || q.word;
+    const targetZh = q.memoryTargetZh || q.zh || "";
+    const maxChances = q.memoryChances || (enlightenOn() ? 3 : 2);
     const countEl = root.querySelector(".mem-matched-cnt");
-    let firstCard = null;
-    let locked = false;
-    let matchedPairs = 0;
+    const livesEl = root.querySelector(".mem-lives-pill");
+    const hintEl = root.querySelector(".mem-hint");
+    const hintBtn = root.querySelector("[data-mem-hint-btn]");
+
+    let locked = true;
+    let foundCount = 0;
+    let chancesLeft = maxChances;
+    let hintShown = false;
+
+    const readyHint = enlightenOn()
+      ? "听单词，找出对应的 2 张相同图片"
+      : "听单词，找出对应的 1 张图 + 1 张英文卡";
+
+    /* 开局 2 秒记忆闪现后全部盖上，开始寻找 */
+    setTimer(() => {
+      if (!grid.isConnected || !quiz || quiz.revealed) return;
+      grid.querySelectorAll(".mem-card.is-peeking").forEach((c) => {
+        c.classList.remove("is-flipped", "is-peeking");
+      });
+      if (hintEl && !hintShown) hintEl.textContent = readyHint;
+      locked = false;
+    }, 2000);
+
+    /* 提示单词按钮：展开中文意思并重读英文，不剧透卡片位置 */
+    if (hintBtn && targetZh) {
+      hintBtn.addEventListener("click", () => {
+        if (!quiz || quiz.revealed) return;
+        hintShown = true;
+        if (typeof sfx === "function") sfx("tap");
+        if (targetWord && typeof speak === "function") speak(targetWord);
+        hintBtn.classList.add("is-revealed");
+        hintBtn.innerHTML = `<span>💡 要找：${esc(targetZh)}</span>`;
+        if (hintEl) hintEl.textContent = `要找「${targetZh}」，找出它的 2 张卡片`;
+      }, signal ? { signal } : undefined);
+    }
 
     grid.addEventListener("click", (e) => {
       const card = e.target && e.target.closest ? e.target.closest(".mem-card") : null;
@@ -166,59 +231,72 @@
       if (typeof sfx === "function") sfx("tap");
       if (word && typeof speak === "function") speak(word);
 
-      if (!firstCard) {
-        firstCard = card;
-        return;
-      }
-
-      const prev = firstCard;
-      firstCard = null;
-      locked = true;
-
-      const isMatch = prev.dataset.memWord === word;
-      if (isMatch) {
+      if (word === targetWord) {
+        locked = true;
         setTimer(() => {
-          prev.classList.add("is-matched");
           card.classList.add("is-matched");
           if (typeof sfx === "function") sfx("pop");
-          matchedPairs += 1;
-          if (countEl) countEl.textContent = String(matchedPairs);
-          locked = false;
+          foundCount += 1;
+          if (countEl) countEl.textContent = String(foundCount);
 
-          if (matchedPairs >= totalPairs) {
-            locked = true;
+          if (foundCount >= 2) {
             setTimer(() => {
               if (!document.querySelector(".quiz-page") || !quiz || quiz.revealed) return;
               finalizeTask(q, true, {
                 okSfx: "excellent",
-                words: Array.isArray(q.memoryWords) && q.memoryWords.length ? q.memoryWords : [q.word],
+                words: [targetWord],
                 speakOnOk: "",
               });
-            }, 520);
+            }, 480);
+          } else {
+            locked = false;
           }
-        }, 280);
+        }, 220);
       } else {
+        locked = true;
+        chancesLeft = Math.max(0, chancesLeft - 1);
         setTimer(() => {
-          prev.classList.add("is-mismatch");
           card.classList.add("is-mismatch");
           if (typeof sfx === "function") sfx("boing");
-          setTimer(() => {
-            prev.classList.remove("is-flipped", "is-mismatch");
-            card.classList.remove("is-flipped", "is-mismatch");
-            locked = false;
-          }, 560);
-        }, 380);
+          if (livesEl) livesEl.innerHTML = renderHeartsHtml(chancesLeft, maxChances);
+
+          if (chancesLeft <= 0) {
+            /* 机会用完：翻开目标 2 张卡高亮揭晓答案，再判错进入结算 */
+            setTimer(() => {
+              card.classList.remove("is-flipped", "is-mismatch");
+              grid.querySelectorAll(".mem-card").forEach((c) => {
+                if (c.dataset.memWord === targetWord) {
+                  c.classList.add("is-flipped", "is-target-reveal");
+                } else {
+                  c.classList.add("is-dim");
+                }
+              });
+              setTimer(() => {
+                if (!document.querySelector(".quiz-page") || !quiz || quiz.revealed) return;
+                finalizeTask(q, false, {
+                  wrongSfx: "wrong",
+                  words: [targetWord],
+                });
+              }, 780);
+            }, 460);
+          } else {
+            setTimer(() => {
+              card.classList.remove("is-flipped", "is-mismatch");
+              locked = false;
+            }, 640);
+          }
+        }, 280);
       }
     }, signal ? { signal } : undefined);
   }
 
   T.registry.memory = {
     label: "听音翻牌",
-    title: "翻开卡片，找到好朋友",
-    prompt: "Flip and match the pairs!",
+    title: "听单词，翻出对应的 2 张卡",
+    prompt: "Listen and find the 2 matching cards!",
     pageClass: "memory-page",
     badgeIcon: "speaker",
-    autoSpeak: false,
+    autoSpeak: true,
     build: buildMemory,
     render: renderMemory,
     onMount: mountMemory,
@@ -232,7 +310,8 @@
       };
     },
     getPromptLines(q) {
-      return Array.isArray(q && q.memoryWords) ? q.memoryWords : [];
+      const w = (q && (q.memoryTarget || q.word)) || "";
+      return w ? [w] : [];
     },
     getFeedbackOpts: () => ({ okSfx: "excellent", wrongSfx: "wrong", speakOnOk: "" }),
   };
