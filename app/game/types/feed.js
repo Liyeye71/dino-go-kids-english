@@ -135,7 +135,7 @@
               <p class="ref-hint">${q.zh} 爱吃什么？点选食物喂给它</p>
               <div class="fd-foods">${foods}</div>
             </div>`;
-    return { body, btn: revealed ? quizNextButton() : "" };
+    return { body, btn: "" };
   }
 
   /* 动物喂食答对：咬一口的“咔嚓”声 + 咀嚼回弹 + Yummy!/爱心飘出（不触发重绘） */

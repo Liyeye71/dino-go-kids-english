@@ -82,7 +82,7 @@
           </button>
         </div>
       </div>`,
-      btn: revealed ? quizNextButton() : "",
+      btn: "",
     };
   }
 

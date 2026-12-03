@@ -1,7 +1,8 @@
 /* ============================================================
    题型：听音翻牌配对（memory）
-   - 启蒙模式：2×2（2 对图片卡，翻开自动朗读，找相同图片）
+   - 启蒙模式：2×3（3 对图片卡，翻开自动朗读，找相同图片）
    - 普通模式：2×3（3 对图+词卡，翻开自动朗读，图与英文词配对）
+   - 反相邻洗牌：避免同组配对卡片落在上下左右相邻位置
    - 纯局部 DOM 交互（通过 QuizView.onMount 挂载），全部配对后调用 finalizeTask
    ============================================================ */
 (function () {
@@ -9,8 +10,42 @@
 
   const T = window.DinoGameTypes;
 
+  /* 统计网格中上下左右直接相邻的同组配对数 */
+  function countAdjacentPairs(cards, cols) {
+    const pos = new Map();
+    let adj = 0;
+    cards.forEach((c, idx) => {
+      if (!pos.has(c.word)) {
+        pos.set(c.word, idx);
+      } else {
+        const prev = pos.get(c.word);
+        const r1 = Math.floor(prev / cols), c1 = prev % cols;
+        const r2 = Math.floor(idx / cols), c2 = idx % cols;
+        if (Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1) adj++;
+      }
+    });
+    return adj;
+  }
+
+  /* 反相邻洗牌：优先挑选没有任何一对上下左右紧挨着的排列 */
+  function disperseMemoryCards(cards, cols) {
+    let best = shuffle(cards);
+    let bestAdj = countAdjacentPairs(best, cols);
+    if (bestAdj === 0) return best;
+    for (let i = 0; i < 60; i++) {
+      const cand = shuffle(cards);
+      const adj = countAdjacentPairs(cand, cols);
+      if (adj < bestAdj) {
+        best = cand;
+        bestAdj = adj;
+        if (bestAdj === 0) break;
+      }
+    }
+    return best;
+  }
+
   function buildMemory(task, pool) {
-    const pairCount = enlightenOn() ? 2 : 3;
+    const pairCount = 3;
     /* 优先挑带图的名词，确保每张图片卡都有精美插画 */
     const withImg = (pool || []).filter((w) => w && w.word && w.category === "noun" && w.img);
     const basePool = withImg.length >= pairCount ? withImg : (pool || []).filter((w) => w && w.word);
@@ -63,7 +98,8 @@
 
     task.memoryPairs = chosen.length;
     task.memoryWords = chosen.map((w) => w.word);
-    task.memoryCards = shuffle(cards);
+    const cols = chosen.length <= 2 ? 2 : 3;
+    task.memoryCards = disperseMemoryCards(cards, cols);
   }
 
   function renderMemory({ q, quiz }) {
@@ -104,7 +140,7 @@
         </div>
         <p class="ref-hint mem-hint">${hintText}</p>
       </div>`,
-      btn: revealed ? quizNextButton() : "",
+      btn: "",
     };
   }
 
