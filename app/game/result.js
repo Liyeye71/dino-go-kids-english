@@ -146,27 +146,13 @@
     if (stars >= total && prevBest < total) state.threeStars += 1;
     /* 学习日志记录本次实际获得的星星，重玩不虚增 */
     recordLevel(starGain);
-    /* 今日任务按自然日重置并实际发放首次达成奖励 */
+    /* 今日任务按自然日重置；达标后在首页「蛋巢奖励」亮红点并由玩家主动点击领取 */
     const today = dateKey();
     if (state.tasksDay !== today) {
       state.tasksDay = today;
       state.tasks = { level: false, words: false, streak: false };
     }
-    let taskGrowthGain = 0;
-    if (!state.tasks.level) {
-      state.tasks.level = true;
-      state.growth += 60;
-      taskGrowthGain += 60;
-    }
-    if (!state.tasks.words && todayLevels() >= 1) {
-      state.tasks.words = true;
-      state.growth += 40;
-      taskGrowthGain += 40;
-    }
-    if (!state.tasks.streak && typeof streakDays === "function" && streakDays() >= 3) {
-      state.tasks.streak = true;
-      state.stars += 10;
-    }
+    const taskGrowthGain = 0;
     /* 自动进化（egg → baby → teen → super）：达标立即落盘防止中途退出丢进度，结算页播完成长条后自动触发演出 */
     const target = stageForGrowth(state.growth);
     const canEvolve = stageIndex(target.key) > stageIndex(prevStage);

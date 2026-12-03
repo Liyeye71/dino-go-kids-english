@@ -117,13 +117,83 @@ function joinedDays() {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.max(1, Math.floor((today - start) / 86400000) + 1);
 }
+function ensureTodayTasks() {
+  const today = dateKey();
+  if (state.tasksDay !== today) {
+    state.tasksDay = today;
+    state.tasks = { level: false, words: false, streak: false };
+  }
+  return state.tasks || (state.tasks = { level: false, words: false, streak: false });
+}
 function tasksData(lv, streak) {
-  const doneLevel = lv >= 1 || (state.tasksDay === dateKey() && !!state.tasks.level);
+  const rec = state.log[dateKey()] || { levels: 0, stars: 0 };
+  const claimedMap = state.tasksDay === dateKey() && state.tasks ? state.tasks : {};
+  const todayStars = Math.max(0, Number(rec.stars) || 0);
+  const doneLevel = lv >= 1;
+  const doneWords = todayStars >= 5 || lv >= 2;
+  const doneStreak = streak >= 3;
   return [
-    { done: doneLevel, color: "orange", icon: I.flag, title: "完成 1 次闯关", sub: doneLevel ? "今日目标已达成" : "还差 1 次，约 3 分钟", reward: "+60 成长值" },
-    { done: lv >= 1, color: "blue", icon: I.book, title: "学会 5 个新单词", sub: `已掌握 ${Math.min(5, lv * 5)} / 5 个`, reward: "+40 成长值" },
-    { done: streak >= 3, color: "coral", icon: I.flame, title: "连续学习 3 天", sub: streak ? `已连续 ${streak} 天` : "今天开始计数", reward: "+10 星星" },
+    {
+      id: "level",
+      done: doneLevel,
+      claimed: !!claimedMap.level,
+      color: "orange",
+      icon: I.flag,
+      title: "完成 1 次闯关",
+      sub: doneLevel ? (claimedMap.level ? "今日目标已领取" : "已达成，快点右侧领取！") : "还差 1 次，约 3 分钟",
+      reward: "+60 成长值",
+      growth: 60,
+      stars: 0,
+    },
+    {
+      id: "words",
+      done: doneWords,
+      claimed: !!claimedMap.words,
+      color: "blue",
+      icon: I.book,
+      title: "今日集齐 5 ★ 或闯关 2 次",
+      sub: doneWords ? (claimedMap.words ? "今日目标已领取" : "已达成，快点右侧领取！") : `今日已得 ${Math.min(5, todayStars)} / 5 ★ · 已闯 ${lv} 关`,
+      reward: "+40 成长值",
+      growth: 40,
+      stars: 0,
+    },
+    {
+      id: "streak",
+      done: doneStreak,
+      claimed: !!claimedMap.streak,
+      color: "coral",
+      icon: I.flame,
+      title: "连续学习 3 天",
+      sub: doneStreak ? (claimedMap.streak ? "今日目标已领取" : "已达成，快点右侧领取！") : (streak ? `已连续 ${streak} / 3 天` : "今天开始计数"),
+      reward: "+10 星星",
+      growth: 0,
+      stars: 10,
+    },
   ];
+}
+function claimNestTask(id) {
+  const tasks = tasksData(todayLevels(), streakDays());
+  const task = tasks.find((t) => t.id === id);
+  if (!task || !task.done || task.claimed) return;
+  const map = ensureTodayTasks();
+  map[id] = true;
+  if (task.growth) {
+    const prevStage = state.stage;
+    state.growth += task.growth;
+    const target = stageForGrowth(state.growth);
+    if (stageIndex(target.key) > stageIndex(prevStage)) {
+      state.stage = target.key;
+      state.dinoLook = target.key;
+      state.dex = dexWithStagesUpTo(state.dex, target.key);
+      grantDexBgRewards(state);
+    }
+  }
+  if (task.stars) state.stars = starBalance() + task.stars;
+  sfx("coin");
+  save();
+  toast(`领取成功！${task.reward}`);
+  render();
+  openNest();
 }
 
 /* 长单词自适应缩放，避免文案溢出卡片 */
@@ -531,8 +601,10 @@ function screenHome() {
   const lv = todayLevels();
   const streak = streakDays();
   const tasks = tasksData(lv, streak);
-  const doneCount = tasks.filter((t) => t.done).length;
-  const hasReward = doneCount < 3 || Number(state.spins) > 0;
+  const claimableCount = tasks.filter((t) => t.done && !t.claimed).length;
+  const freeSpins = Math.max(0, Number(state.spins) || 0);
+  const remindCount = claimableCount + freeSpins;
+  const hasReward = remindCount > 0;
   const word = reviewWord || (reviewWord = randomWord());
   const curLook = displayStage();
   const dinoCls = curLook === "ultra" ? "ultra" : "";
@@ -596,7 +668,7 @@ function screenHome() {
       </div>
       <button class="bc-prop bc-prop-nest ${hasReward ? "has-reward" : ""}" data-action="nest-open" aria-label="恐龙蛋巢奖励与今日任务">
         ${nestSvg}
-        ${Number(state.spins) > 0 ? `<span class="bc-prop-badge">${state.spins}</span>` : doneCount < 3 ? `<span class="bc-prop-badge">${3 - doneCount}</span>` : ""}
+        ${remindCount > 0 ? `<span class="bc-prop-badge">${remindCount}</span>` : ""}
         <span class="bc-prop-label">蛋巢奖励</span>
       </button>
       <div class="bc-word-sign">
@@ -802,7 +874,7 @@ function openNest() {
   const streak = streakDays();
   const tasks = tasksData(lv, streak);
   const doneCount = tasks.filter((t) => t.done).length;
-  const spins = Number(state.spins) || 0;
+  const spins = Math.max(0, Number(state.spins) || 0);
   openOverlay(`<div class="overlay">
     <div class="sheet nest-sheet">
       <div class="grab"></div>
@@ -810,14 +882,21 @@ function openNest() {
         <h2>恐龙蛋巢</h2>
         <span class="nest-sheet-count">${doneCount}/3</span>
       </div>
-      <div class="sheet-sub">今日任务每天 0 点刷新，攒下的免费抽奖机会不会过期。</div>
+      <div class="sheet-sub">达成今日任务即可点右侧领取奖励（每天 0 点刷新）；免费抽奖永不过期且不占每日星星抽奖次数。</div>
       <div class="nest-tasks">
-        ${tasks.map((t) => `<div class="task ${t.done ? "done" : ""}">
-          <div class="ico ${t.color}">${t.icon(16)}</div>
-          <div class="t-body"><div class="t-title">${t.title}</div><div class="t-sub">${t.sub}</div></div>
-          <span class="reward">${t.reward}</span>
-          <span class="check">${t.done ? I.check(11) : ""}</span>
-        </div>`).join("")}
+        ${tasks.map((t) => {
+          const canClaim = t.done && !t.claimed;
+          const right = canClaim
+            ? `<button type="button" class="task-claim" data-action="claim-nest-task" data-id="${t.id}">领取 ${t.reward}</button>`
+            : t.claimed
+              ? `<span class="reward claimed">已领取</span><span class="check">${I.check(11)}</span>`
+              : `<span class="reward">${t.reward}</span><span class="check"></span>`;
+          return `<div class="task${t.claimed ? " done" : ""}${canClaim ? " claimable" : ""}">
+            <div class="ico ${t.color}">${t.icon(16)}</div>
+            <div class="t-body"><div class="t-title">${t.title}</div><div class="t-sub">${t.sub}</div></div>
+            ${right}
+          </div>`;
+        }).join("")}
       </div>
       <button class="btn yellow nest-wheel" data-action="wheel-open">${I.gift(20, "#4C3306")} 打开 DinoGo 恐龙转盘${spins ? `<span class="hint">免费 ${spins} 次</span>` : ""}</button>
       <div class="sheet-actions">

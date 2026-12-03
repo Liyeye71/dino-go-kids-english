@@ -13,14 +13,21 @@
 .parent-gate:active{transform:scale(.95)}
 .parent-gate svg{flex:none}
 
-.task{display:flex;align-items:center;gap:0.5625rem;height:2rem}
+.task{display:flex;align-items:center;gap:0.5625rem;min-height:2.5rem;padding:0.25rem 0.35rem;border-radius:0.85rem;transition:background .15s ease}
+.task.claimable{background:#F1FAEB;border:0.0625rem solid #CBE8BC}
 .task .ico{width:1.8125rem;height:1.8125rem;border-radius:0.625rem;display:grid;place-items:center;flex:none}
 .task .ico.orange{background:#FFF0D2;color:#E69523}
 .task .ico.blue{background:#E6F4FF;color:#3D8FC4}
 .task .ico.coral{background:#FFE7DE;color:#E96A4B}
 .task .t-title{font-size:0.84375rem;font-weight:var(--w-mid);line-height:1.35}
 .task .t-sub{font-size:0.6875rem;font-weight:var(--w-read);color:#A0AFA3;margin-top:0.125rem;line-height:1.4}
+.task.claimable .t-sub{color:var(--green-d);font-weight:var(--w-bold)}
 .task .reward{font-size:0.65625rem;font-weight:var(--w-black);color:#A98425;background:#FFF4CE;border-radius:6.1875rem;padding:0.1875rem 0.4375rem;letter-spacing:0.0125rem;white-space:nowrap}
+.task .reward.claimed{color:var(--green-d);background:#E9F7D9}
+.task-claim{flex:none;padding:0.35rem 0.65rem;border-radius:6.1875rem;background:linear-gradient(180deg,#3CA66A 0%,#2E8B57 100%);
+  color:#fff;font-size:0.6875rem;font-weight:var(--w-black);white-space:nowrap;
+  box-shadow:0 0.16rem 0 #1E6B42;cursor:pointer;transition:transform .12s ease}
+.task-claim:active{transform:scale(.95)}
 .task .check{width:1.25rem;height:1.25rem;border-radius:50%;border:0.125rem solid #E3D6BF;flex:none;display:grid;place-items:center;color:#fff}
 .task.done .check{background:var(--green);border-color:var(--green)}
 .task.done .t-title{color:#809184;text-decoration:line-through;text-decoration-thickness:0.09375rem}

@@ -111,6 +111,7 @@ const ACTIONS = {
     toast("长按 1.5 秒进入家长角");
   },
   "nest-open"() { openNest(); sfx("tap"); },
+  "claim-nest-task"(el) { if (typeof claimNestTask === "function") claimNestTask(el.dataset.id); },
   "growth-info"() { openGrowth(); sfx("tap"); },
   "open-achievements"() { openAchievements(); },
   "ach-detail"(el) {

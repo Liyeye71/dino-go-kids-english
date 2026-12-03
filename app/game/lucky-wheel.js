@@ -289,17 +289,18 @@
 
     let btnText;
     let disabled = false;
-    if (dailyLeft <= 0) { btnText = `今天转满 ${DAILY_LIMIT} 次啦，明天再来`; disabled = true; }
-    else if (free > 0) btnText = free > 1 ? `开始抽奖！免费转（剩 ${free} 次）` : "开始抽奖！免费转一次";
-    else if (balance >= WHEEL_COST) btnText = `开始抽奖！花 ${WHEEL_COST} ★ SPIN!`;
+    /* 免费机会优先且不占用每日星星抽奖上限 */
+    if (free > 0) btnText = free > 1 ? `开始抽奖！免费转（剩 ${free} 次）` : "开始抽奖！免费转一次";
+    else if (dailyLeft <= 0) { btnText = `今日星星抽奖已满 ${DAILY_LIMIT} 次，明天再来`; disabled = true; }
+    else if (balance >= WHEEL_COST) btnText = `花 ${WHEEL_COST} ★ 开始抽奖！`;
     else { btnText = `还差 ${WHEEL_COST - balance} ★ 才能转哦`; disabled = true; }
 
     const baseHint = fromChest
-      ? "宝箱开启成功！送你 1 次免费转盘机会"
+      ? "宝箱开启成功！送你 1 次免费转盘机会（不占每日上限）"
       : free > 0
-        ? "免费机会不消耗星星，未使用会保留到下次"
+        ? "免费机会不消耗星星，也不占每日星星抽奖次数"
         : `每 ${WHEEL_COST} ★ 转一次，抽中的奖励找爸爸妈妈兑换`;
-    const hint = `${baseHint}；今天还剩 ${dailyLeft}/${DAILY_LIMIT} 次`;
+    const hint = `${baseHint}；今日星星抽奖剩 ${dailyLeft}/${DAILY_LIMIT} 次`;
     return { free, balance, coupons, dailyLeft, btnText, disabled, hint };
   }
 
@@ -405,16 +406,18 @@
 
   function spin() {
     if (spinning) return;
-    if (spinsToday() >= DAILY_LIMIT) {
-      toast(`今天已经转满 ${DAILY_LIMIT} 次啦，明天再来哦！`);
-      return;
-    }
     const free = pendingSpins();
     const balance = starBalance();
-    /* 优先消耗宝箱赠送的免费机会，其次才花星星 */
-    if (free <= 0 && balance < WHEEL_COST) {
-      toast(`还需要 ${WHEEL_COST - balance} ★ 才能转转盘哦！`);
-      return;
+    /* 优先消耗免费机会（不占用每日 2 次星星抽奖上限）；仅花星星抽奖时才受每日上限限制 */
+    if (free <= 0) {
+      if (spinsToday() >= DAILY_LIMIT) {
+        toast(`今日星星抽奖已满 ${DAILY_LIMIT} 次啦，明天再来哦！`);
+        return;
+      }
+      if (balance < WHEEL_COST) {
+        toast(`还需要 ${WHEEL_COST - balance} ★ 才能转转盘哦！`);
+        return;
+      }
     }
 
     ensureAudio();
@@ -422,11 +425,14 @@
     spinning = true;
     lastWon = null;
 
-    /* 1. 扣费 + 抽取中奖扇区 + 立刻写入存档（防中途刷新丢星星） */
-    if (free > 0) state.spins = free - 1;
-    else state.stars = balance - WHEEL_COST;
-    if (state.spinDay !== dateKey()) { state.spinDay = dateKey(); state.spinCount = 0; }
-    state.spinCount = (Number(state.spinCount) || 0) + 1;
+    /* 1. 扣费 + 抽取中奖扇区 + 立刻写入存档（防中途刷新丢星星）；免费机会不计入 spinCount */
+    if (free > 0) {
+      state.spins = free - 1;
+    } else {
+      state.stars = balance - WHEEL_COST;
+      if (state.spinDay !== dateKey()) { state.spinDay = dateKey(); state.spinCount = 0; }
+      state.spinCount = (Number(state.spinCount) || 0) + 1;
+    }
 
     const pool = activeRewardPool();
     const winIdx = pickWeightedIndex(pool);
