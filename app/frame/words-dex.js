@@ -10,7 +10,7 @@ let wordsTopic = "all";
 /* ------------------------------------------------ dex */
 function dexStats() {
   const baseStages = STAGES.filter((s) => s.key !== "ultra");
-  const allUltra = [...ULTRA_SKINS, ...ULTRA_DINOS];
+  const allUltra = ULTRA_DINOS;
   const baseOwned = baseStages.filter((s) => (state.dex || []).includes(s.key)).length;
   const ultraOwnedCount = allUltra.filter((d) => ultraSkinOwned(d.id)).length;
   const ownedTotal = baseOwned + ultraOwnedCount;
@@ -18,7 +18,7 @@ function dexStats() {
   return { baseStages, allUltra, baseOwned, ultraOwnedCount, ownedTotal, totalCount };
 }
 
-/* 图鉴正文：无筛选上下分区（上区：4 阶自动进化之路；下区：14 只究极体图鉴） */
+/* 图鉴正文：无筛选上下分区（上区：4 阶自动进化之路；下区：21 只究极体图鉴） */
 function dexBody() {
   const { baseStages, allUltra, baseOwned, ultraOwnedCount, ownedTotal, totalCount } = dexStats();
   const pct = totalCount ? Math.round((ownedTotal / totalCount) * 100) : 0;
@@ -60,7 +60,7 @@ function dexBody() {
 /* 究极体图鉴：成长值达标后可花费星星自由兑换任意形态 */
 function ultraDexSection(allUltraList, ownedCountVal) {
   const open = ultraExchangeOpen();
-  const allUltra = allUltraList || [...ULTRA_SKINS, ...ULTRA_DINOS];
+  const allUltra = allUltraList || ULTRA_DINOS;
   const total = allUltra.length;
   const ownedCount = ownedCountVal != null ? ownedCountVal : allUltra.filter((d) => ultraSkinOwned(d.id)).length;
   const left = Math.max(0, ULTRA_MIN - state.growth);

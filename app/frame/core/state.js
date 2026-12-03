@@ -69,8 +69,14 @@ function loadState() {
       bgOwned: Array.isArray(parsed.bgOwned) ? parsed.bgOwned : [...DEFAULT_STATE.bgOwned],
       fx: typeof parsed.fx === "string" ? parsed.fx : DEFAULT_STATE.fx,
       fxOwned: Array.isArray(parsed.fxOwned) ? parsed.fxOwned : [...DEFAULT_STATE.fxOwned],
-      ultraSkin: Math.min(ULTRA_ART.length, Math.max(1, Number(parsed.ultraSkin) || 1)),
-      ultraOwned: Array.isArray(parsed.ultraOwned) ? [...new Set(parsed.ultraOwned.map(Number).filter((n) => n > 0))] : [],
+      ultraSkin: normalizeUltraId(parsed.ultraSkin),
+      ultraOwned: Array.isArray(parsed.ultraOwned)
+        ? [...new Set(parsed.ultraOwned.map((v) => {
+          const key = String(v);
+          if (ULTRA_DINOS.some((d) => d.id === key)) return key;
+          return LEGACY_ULTRA_ID_MAP[Number(v)] || "";
+        }).filter(Boolean))]
+        : [],
       dex: Array.isArray(parsed.dex) ? parsed.dex : [...DEFAULT_STATE.dex],
       dinoLook: typeof parsed.dinoLook === "string" ? parsed.dinoLook : "",
       joinedAt: parsed.joinedAt || Object.keys(parsed.log || {}).sort()[0] || dateKey(),

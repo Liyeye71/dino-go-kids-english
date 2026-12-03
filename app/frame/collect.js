@@ -217,7 +217,7 @@ function equipFx(id) {
 }
 
 /* ------------------------------------------------ ultra exchange */
-let pendingUltraId = 0;
+let pendingUltraId = "";
 let ultraRevealTimer = null;
 
 function cleanupUltraReveal() {
@@ -292,15 +292,15 @@ function openUltraReveal(id, rewards) {
 }
 
 function openBuyUltra(id) {
-  const n = Number(id);
-  const meta = ultraFormMeta(n);
-  if (ultraSkinOwned(n)) { equipUltra(n); return; }
+  const key = normalizeUltraId(id);
+  const meta = ultraFormMeta(key);
+  if (ultraSkinOwned(key)) { equipUltra(key); return; }
   if (!ultraExchangeOpen()) { toast(`成长值达到 ${ULTRA_MIN} 后开放究极体兑换`); return; }
   if (starBalance() < ULTRA_PRICE) { toast("星星不够啦，再去闯一关吧"); return; }
-  pendingUltraId = n;
+  pendingUltraId = key;
   openOverlay(`<div class="overlay dialog-wrap">
     <div class="dialog">
-      <div class="dlg-dino">${dino("ultra", { skin: n })}</div>
+      <div class="dlg-dino">${dino("ultra", { skin: key })}</div>
       <h3>兑换「${meta.name}」？</h3>
       <p>将花费 ${ULTRA_PRICE} 星星，兑换后立即成为${esc(dinoName())}的新形象，并收录进究极体图鉴。</p>
       <div class="d-actions">
@@ -312,30 +312,30 @@ function openBuyUltra(id) {
 }
 
 function confirmBuyUltra() {
-  const n = pendingUltraId;
-  if (!n) return;
-  if (ultraSkinOwned(n)) { pendingUltraId = 0; closeOverlay(); equipUltra(n); return; }
+  const key = pendingUltraId;
+  if (!key) return;
+  if (ultraSkinOwned(key)) { pendingUltraId = ""; closeOverlay(); equipUltra(key); return; }
   if (!ultraExchangeOpen()) { toast(`成长值达到 ${ULTRA_MIN} 后开放究极体兑换`); return; }
   if (starBalance() < ULTRA_PRICE) { toast("星星不够啦"); return; }
   state.stars = starBalance() - ULTRA_PRICE;
-  state.ultraOwned = [...new Set([...(state.ultraOwned || []), n])];
+  state.ultraOwned = [...new Set([...(state.ultraOwned || []), key])];
   /* 兑换任意究极体同时补齐所有前置图鉴收录，并补发对应的背景奖励 */
   state.dex = dexWithStagesUpTo(state.dex, "ultra");
   const rewards = grantDexBgRewards(state);
   state.stage = "ultra";
   state.dinoLook = "ultra";
-  state.ultraSkin = n;
-  setUltraSkin(n);
-  pendingUltraId = 0;
+  state.ultraSkin = key;
+  setUltraSkin(key);
+  pendingUltraId = "";
   save();
   render();
-  openUltraReveal(n, rewards);
+  openUltraReveal(key, rewards);
 }
 
 function equipStage(key) {
   if (!key || !STAGES.some((s) => s.key === key)) return;
   if (key === "ultra") {
-    const skin = ultraSkinOwned(state.ultraSkin) ? state.ultraSkin : ((state.ultraOwned || [])[0] || 0);
+    const skin = ultraSkinOwned(state.ultraSkin) ? state.ultraSkin : ((state.ultraOwned || [])[0] || "");
     if (!skin) { toast("先在图鉴里兑换一只究极体吧"); return; }
     equipUltra(skin);
     return;
@@ -350,14 +350,14 @@ function equipStage(key) {
 }
 
 function equipUltra(id) {
-  const n = Number(id);
-  if (!ultraSkinOwned(n)) return;
+  const key = normalizeUltraId(id);
+  if (!ultraSkinOwned(key)) return;
   state.stage = "ultra";
   state.dinoLook = "ultra";
-  state.ultraSkin = n;
-  setUltraSkin(n);
+  state.ultraSkin = key;
+  setUltraSkin(key);
   sfx("tap");
-  toast(`已切换为「${ultraFormMeta(n).name}」`);
+  toast(`已切换为「${ultraFormMeta(key).name}」`);
   save();
   render();
 }

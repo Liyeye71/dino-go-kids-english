@@ -79,8 +79,8 @@ function ultraBaseOwned() {
   return (state.ultraOwned || []).length > 0 || state.dex.includes("ultra");
 }
 function ultraSkinOwned(id) {
-  const n = Number(id);
-  return (state.ultraOwned || []).includes(n);
+  const key = normalizeUltraId(id);
+  return (state.ultraOwned || []).includes(key);
 }
 function ultraExchangeOpen() { return state.growth >= ULTRA_MIN; }
 /* 当前展示的恐龙形态：允许在已解锁的任意图鉴（含低级形态）间自由切换，不影响真实成长阶段 state.stage */
@@ -93,9 +93,8 @@ function displayStage() {
   return state.stage || "egg";
 }
 function ultraFormMeta(id) {
-  const n = Number(id);
-  if (n <= 4) return ULTRA_SKINS[n - 1] || ULTRA_SKINS[0];
-  return ULTRA_DINOS.find((d) => d.id === n) || ULTRA_DINOS[0];
+  const key = normalizeUltraId(id);
+  return ULTRA_DINOS.find((d) => d.id === key) || ULTRA_DINOS[0];
 }
 function fmt(n) { return Number(n).toLocaleString("en-US"); }
 function shuffle(arr) {

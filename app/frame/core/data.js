@@ -35,27 +35,39 @@ const AMBIENT_FX = [
   { id: "meteor", name: "许愿流星", sub: "氛围 · 星光划空", price: 15, icon: "🌠" },
 ];
 
-/* 超级霸王龙（究极体）的四种机甲形态：每种均需 10★ 单独兑换解锁 */
-const ULTRA_SKINS = [
-  { id: 1, name: "彩虹能量", sub: "尾巴彩虹能量环" },
-  { id: 2, name: "护目炮塔", sub: "护目镜 + 背部炮塔" },
-  { id: 3, name: "霓虹疾行", sub: "霓虹电路 + 喷射推进" },
-  { id: 4, name: "红眼重装", sub: "重装机械臂甲" },
+/* 究极体图鉴（10★/只 单独兑换；ID 采用「品种前缀-序号」命名，新增任意品种或变体均无需重排）
+   品种前缀：trex 霸王龙 / tri 三角龙 / stego 剑龙 / brach 腕龙 / anky 甲龙 / ptero 翼龙 / raptor 迅猛龙 / para 副栉龙 */
+const ULTRA_DINOS = [
+  { id: "trex-1",   name: "彩虹霸王龙", sub: "尾巴彩虹能量环" },
+  { id: "trex-2",   name: "炮塔霸王龙", sub: "护目镜 · 背部炮塔" },
+  { id: "trex-3",   name: "疾行霸王龙", sub: "霓虹电路 · 喷射推进" },
+  { id: "trex-4",   name: "重装霸王龙", sub: "红眼重装 · 机械臂甲" },
+  { id: "trex-5",   name: "霓虹霸王龙", sub: "彩虹骨板 · 喷射尾环" },
+  { id: "trex-6",   name: "黑曜霸王龙", sub: "暗红装甲 · 聚能炮" },
+  { id: "trex-7",   name: "星核霸王龙", sub: "银白机甲 · 能源核心" },
+  { id: "trex-8",   name: "甜心霸王龙", sub: "草莓奶油 · 脆筒尾" },
+  { id: "tri-1",    name: "冰晶三角龙", sub: "冰蓝能量罩 · 三重尖角" },
+  { id: "tri-2",    name: "黄金三角龙", sub: "蒸汽齿轮 · 翡翠棱角" },
+  { id: "tri-3",    name: "霜雪三角龙", sub: "冰晶三棱角 · 雪花披风" },
+  { id: "stego-1",  name: "机甲剑龙",   sub: "青铜装甲 · 雷电骨板" },
+  { id: "stego-2",  name: "熔岩剑龙",   sub: "炽焰骨板 · 岩浆流纹" },
+  { id: "brach-1",  name: "机甲腕龙",   sub: "太阳能帆板 · 长颈侦察" },
+  { id: "brach-2",  name: "星河腕龙",   sub: "弯月头冠 · 银河星轨" },
+  { id: "anky-1",   name: "磐石甲龙",   sub: "尾锤护盾 · 重装防御" },
+  { id: "anky-2",   name: "花藤甲龙",   sub: "青苔花藤 · 彩蝶伴飞" },
+  { id: "ptero-1",  name: "苍穹翼龙",   sub: "霓虹电路 · 高空滑翔" },
+  { id: "ptero-2",  name: "星梦翼龙",   sub: "魔法尖帽 · 彩虹琉璃翼" },
+  { id: "raptor-1", name: "疾风迅猛龙", sub: "光刃爪 · 极速突袭" },
+  { id: "para-1",   name: "音波副栉龙", sub: "声波头冠 · 音浪冲击" },
 ];
 
-/* 究极体图鉴：10 种机甲恐龙，解锁 ultra 后收录并可切换形象 */
-const ULTRA_DINOS = [
-  { id: 5, name: "机甲剑龙", sub: "青铜装甲 · 雷电骨板" },
-  { id: 6, name: "机甲腕龙", sub: "太阳能帆板 · 长颈侦察" },
-  { id: 7, name: "冰晶三角龙", sub: "冰蓝能量罩 · 三重尖角" },
-  { id: 8, name: "苍穹翼龙", sub: "霓虹电路 · 高空滑翔" },
-  { id: 9, name: "霓虹霸王龙", sub: "彩虹骨板 · 喷射尾环" },
-  { id: 10, name: "疾风迅猛龙", sub: "光刃爪 · 极速突袭" },
-  { id: 11, name: "磐石甲龙", sub: "尾锤护盾 · 重装防御" },
-  { id: 12, name: "音波副栉龙", sub: "声波头冠 · 音浪冲击" },
-  { id: 13, name: "黄金三角龙", sub: "蒸汽齿轮 · 翡翠棱角" },
-  { id: 14, name: "黑曜霸王龙", sub: "暗红装甲 · 聚能炮" },
-];
+/* 兼容旧存档数字 ID（1–14）到新语义化 ID 的无损映射 */
+const LEGACY_ULTRA_ID_MAP = {
+  1: "trex-1", 2: "trex-2", 3: "trex-3", 4: "trex-4",
+  5: "stego-1", 6: "brach-1", 7: "tri-1", 8: "ptero-1",
+  9: "trex-5", 10: "raptor-1", 11: "anky-1", 12: "para-1",
+  13: "tri-2", 14: "trex-6",
+};
 
 const DEFAULT_STATE = {
   v: 1,
@@ -91,8 +103,8 @@ const DEFAULT_STATE = {
   bgOwned: ["jungle"],
   fx: "none",
   fxOwned: ["none"],
-  ultraSkin: 1,
-  /* 已兑换的究极体形态（1–4 = 超级霸王龙 4 种形态，5–14 = 究极体图鉴，均单独解锁） */
+  ultraSkin: "trex-1",
+  /* 已兑换的究极体形态 ID 列表（对应 ULTRA_DINOS 中的 id，均单独解锁） */
   ultraOwned: [],
   dex: ["egg"],
   sound: true,

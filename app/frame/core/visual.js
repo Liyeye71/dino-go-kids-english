@@ -282,26 +282,31 @@ const DINO_ART = {
   super: { src: "images/dino/super.webp", k: 1 },
 };
 
-/* 究极体形态：索引 = ultraSkin - 1（前 4 种为超级霸王龙机甲，后 10 种为究极体图鉴） */
-const ULTRA_ART = Array.from({ length: 14 }, (_, i) => ({
-  src: `images/dino/ultra-${i + 1}.webp`,
-  k: 1,
-}));
+/* 究极体 ID 归一化：以 data.js 的 ULTRA_DINOS 为唯一事实源，同时无损兼容旧版数字 ID */
+function normalizeUltraId(raw) {
+  const list = typeof ULTRA_DINOS !== "undefined" ? ULTRA_DINOS : [];
+  const fallback = (list[0] && list[0].id) || "trex-1";
+  if (raw == null || raw === "") return fallback;
+  const key = String(raw);
+  if (list.some((d) => d.id === key)) return key;
+  const legacy = typeof LEGACY_ULTRA_ID_MAP !== "undefined" ? LEGACY_ULTRA_ID_MAP[Number(raw)] : "";
+  if (legacy && list.some((d) => d.id === legacy)) return legacy;
+  return fallback;
+}
 
 /* 统一恐龙图片路径拼接，供首页头像、结算页与进化页共用 */
 function dinoArtSrc(stage, skin) {
   if (stage === "ultra") {
-    const idx = Math.min(ULTRA_ART.length, Math.max(1, Number(skin) || ultraSkin || 1));
-    return `images/dino/ultra-${idx}.webp`;
+    return `images/dino/ultra-${normalizeUltraId(skin || ultraSkin)}.webp`;
   }
   return `images/dino/${stage || "teen"}.webp`;
 }
-let ultraSkin = 1;
-function setUltraSkin(n) {
-  ultraSkin = Math.min(ULTRA_ART.length, Math.max(1, Number(n) || 1));
+let ultraSkin = "trex-1";
+function setUltraSkin(id) {
+  ultraSkin = normalizeUltraId(id);
 }
 function ultraArt(skin) {
-  return ULTRA_ART[Math.min(ULTRA_ART.length, Math.max(1, Number(skin) || ultraSkin)) - 1];
+  return { src: `images/dino/ultra-${normalizeUltraId(skin || ultraSkin)}.webp`, k: 1 };
 }
 function eggSVG() {
   const art = DINO_ART.egg;

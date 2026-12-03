@@ -173,7 +173,7 @@ const ACTIONS = {
   "confirm-buy-fx"() { confirmBuyFx(); },
   "pick-stage"(el) { equipStage(el.dataset.stage); },
   "pick-ultra"(el) {
-    const skin = Math.min(ULTRA_ART.length, Math.max(1, Number(el.dataset.skin) || 1));
+    const skin = normalizeUltraId(el.dataset.skin);
     if (!ultraSkinOwned(skin)) { toast("先在图鉴里兑换这只究极体吧"); return; }
     equipUltra(skin);
   },
