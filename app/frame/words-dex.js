@@ -70,7 +70,13 @@ function superDexSection(ownedCountVal) {
   const head = open
     ? `${SUPER_PRICE}★/只 自由兑换 · 已解锁 ${ownedCount}/${total}`
     : `成长值满 ${SUPER_MIN} 开放 · 还差 ${left}`;
-  const cards = SUPER_DINOS.map((d) => {
+  const sortedSuper = typeof sortCollectItems === "function"
+    ? sortCollectItems(SUPER_DINOS, (d) => ({
+      using: displayStage() === "super" && state.superSkin === d.id,
+      owned: superSkinOwned(d.id),
+    }))
+    : SUPER_DINOS;
+  const renderCard = (d) => {
     const owned = superSkinOwned(d.id);
     const on = displayStage() === "super" && state.superSkin === d.id;
     return `<button class="skin-card form-card ${owned ? "" : "locked"} ${on && owned ? "on" : ""}" data-action="${owned ? "pick-super" : "buy-super"}" data-id="${d.id}" data-skin="${d.id}">
@@ -80,14 +86,17 @@ function superDexSection(ownedCountVal) {
       ${owned && on ? `<span class="cur">使用中</span>` : ""}
       ${owned ? "" : open ? `<span class="buy-tag">${star(10)}${SUPER_PRICE}</span>` : `<span class="lock-ic">${I.lock(13)}</span>`}
     </button>`;
-  }).join("");
+  };
+  const gridHtml = typeof renderCollapsibleGrid === "function"
+    ? renderCollapsibleGrid("super", sortedSuper, renderCard, "skin-grid", "只")
+    : `<div class="skin-grid">${sortedSuper.map(renderCard).join("")}</div>`;
   const lockBar = open ? "" : `<div class="ultra-unlock-bar">
     <div class="uub-top"><span>完全体解锁进度</span><b class="num">${fmt(state.growth)} / ${fmt(SUPER_MIN)}</b></div>
     <div class="bar"><i style="width:${progressPct}%"></i></div>
   </div>`;
   return `<div class="skin-head" id="super-dex-sec"><b>完全体图鉴</b><span>${head}</span></div>
     ${lockBar}
-    <div class="skin-grid">${cards}</div>`;
+    ${gridHtml}`;
 }
 
 /* 究极体图鉴：成长值达标后可花费星星自由兑换任意形态 */
@@ -101,7 +110,13 @@ function ultraDexSection(allUltraList, ownedCountVal) {
   const head = open
     ? `${ULTRA_PRICE}★/只 自由兑换 · 已解锁 ${ownedCount}/${total}`
     : `成长值满 ${ULTRA_MIN} 开放 · 还差 ${left}`;
-  const cards = allUltra.map((d) => {
+  const sortedUltra = typeof sortCollectItems === "function"
+    ? sortCollectItems(allUltra, (d) => ({
+      using: displayStage() === "ultra" && state.ultraSkin === d.id,
+      owned: ultraSkinOwned(d.id),
+    }))
+    : allUltra;
+  const renderCard = (d) => {
     const owned = ultraSkinOwned(d.id);
     const on = displayStage() === "ultra" && state.ultraSkin === d.id;
     return `<button class="skin-card form-card is-ultra ${owned ? "" : "locked"} ${on && owned ? "on" : ""}" data-action="${owned ? "pick-ultra" : "buy-ultra"}" data-id="${d.id}" data-skin="${d.id}">
@@ -111,14 +126,17 @@ function ultraDexSection(allUltraList, ownedCountVal) {
       ${owned && on ? `<span class="cur">使用中</span>` : ""}
       ${owned ? `<span class="ultra-crown" aria-hidden="true">${I.crownMini(11, "#FFFDF5")}</span>` : open ? `<span class="buy-tag">${star(10)}${ULTRA_PRICE}</span>` : `<span class="lock-ic">${I.lock(13)}</span>`}
     </button>`;
-  }).join("");
+  };
+  const gridHtml = typeof renderCollapsibleGrid === "function"
+    ? renderCollapsibleGrid("ultra", sortedUltra, renderCard, "skin-grid", "只")
+    : `<div class="skin-grid">${sortedUltra.map(renderCard).join("")}</div>`;
   const lockBar = open ? "" : `<div class="ultra-unlock-bar">
     <div class="uub-top"><span>究极体解锁进度</span><b class="num">${fmt(state.growth)} / ${fmt(ULTRA_MIN)}</b></div>
     <div class="bar"><i style="width:${progressPct}%"></i></div>
   </div>`;
   return `<div class="skin-head" id="ultra-dex-sec"><b>究极体图鉴</b><span>${head}</span></div>
     ${lockBar}
-    <div class="skin-grid">${cards}</div>`;
+    ${gridHtml}`;
 }
 
 /* ------------------------------------------------ words */

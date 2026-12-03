@@ -906,8 +906,8 @@
 .listen-bubble {
   position: absolute; left: var(--bubble-x); top: var(--bubble-y); z-index: 2;
   transform: translate(-50%, -50%);
-  width: clamp(5.35rem, min(26cqw, 32cqh), 8rem); aspect-ratio: 1;
-  border-radius: 50%; padding: 0.45rem; display: grid; place-items: center;
+  width: clamp(4.98rem, min(24.2cqw, 29.8cqh), 7.44rem); aspect-ratio: 1;
+  border-radius: 50%; padding: 0.42rem; display: grid; place-items: center;
   background: radial-gradient(circle at 30% 24%, rgba(255,255,255,.98) 0%, rgba(255,250,238,.88) 45%, rgba(211,238,244,.82) 100%);
   border: 0.1875rem solid rgba(255,255,255,.96);
   box-shadow: inset -0.25rem -0.35rem 0.75rem rgba(105,167,185,.2), 0 0.5rem 1rem rgba(92,65,29,.14);
@@ -922,9 +922,9 @@
 .listen-bubble-art { width: 100%; height: 100%; display: grid; place-items: center; pointer-events: none; overflow: hidden; border-radius: 50%; }
 .listen-bubble-art .listen-card-img,
 .listen-bubble-art .listen-card-emoji {
-  width: 88%; height: 88%; object-fit: contain; display: block; pointer-events: none;
+  width: 84%; height: 84%; object-fit: contain; display: block; pointer-events: none;
 }
-.listen-bubble-art .listen-card-emoji { place-items: center; font-size: clamp(2.55rem, 9cqh, 4rem); }
+.listen-bubble-art .listen-card-emoji { place-items: center; font-size: clamp(2.37rem, 8.4cqh, 3.72rem); }
 .listen-bubble.ok { border-color: #4FA55E; background: radial-gradient(circle at 30% 24%, #fff 0%, #F0FAE4 48%, #CDEBC0 100%); }
 .listen-bubble.wrong { border-color: #DC8470; background: radial-gradient(circle at 30% 24%, #fff 0%, #FFF5F2 48%, #FFE4DC 100%); }
 /* 结算重绘后直接停止浮动动画，保持基准 translate(-50%,-50%)，锁死水平位置绝不偏移 */
@@ -942,7 +942,7 @@
   to { transform: translate(-50%, -50%) translate(var(--bubble-dx), var(--bubble-dy)); }
 }
 @media (max-width:390px) {
-  .listen-bubble { width: clamp(4.8rem, 26cqw, 6rem); padding: 0.35rem; }
+  .listen-bubble { width: clamp(4.46rem, 24.2cqw, 5.58rem); padding: 0.32rem; }
   .listen-bubble-replay { padding: 0.55rem 1rem; font-size: 0.8125rem; }
 }
 

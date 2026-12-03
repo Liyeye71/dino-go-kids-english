@@ -165,6 +165,17 @@ const ACTIONS = {
     sfx("tap");
     renderAndResetScroll();
   },
+  "toggle-collect-sec"(el) {
+    const sec = el.dataset.sec;
+    if (!sec || typeof collectExpanded === "undefined") return;
+    const sc = $(".scroll");
+    const prevTop = sc ? sc.scrollTop : 0;
+    collectExpanded[sec] = !collectExpanded[sec];
+    sfx("tap");
+    render();
+    const nextSc = $(".scroll");
+    if (nextSc) nextSc.scrollTop = prevTop;
+  },
   "buy-bg"(el) { openBuyBg(el.dataset.id); },
   "equip-bg"(el) { equipBg(el.dataset.id); },
   "confirm-buy"() { confirmBuy(); },

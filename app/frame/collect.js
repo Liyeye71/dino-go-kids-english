@@ -6,6 +6,65 @@
 let collectTab = "bg";
 let pendingBuy = null;
 let pendingBuyFx = null;
+const COLLECT_PREVIEW_LIMIT = 4;
+const collectExpanded = { bg: false, fx: false, super: false, ultra: false };
+
+/* 收藏/图鉴排序：使用中 → 已拥有 → 未解锁（同优先级保持原有顺序） */
+function sortCollectItems(list, getMeta) {
+  return list
+    .map((item, idx) => {
+      const { using, owned } = getMeta(item);
+      const rank = using ? 0 : owned ? 1 : 2;
+      return { item, idx, rank };
+    })
+    .sort((a, b) => (a.rank - b.rank) || (a.idx - b.idx))
+    .map((x) => x.item);
+}
+
+/* 超过 4 项时默认展示前 4 项，底部附带可切换的收缩展示栏 */
+function renderCollapsibleGrid(secKey, items, renderItem, gridClass, unitLabel = "项") {
+  const expanded = Boolean(collectExpanded[secKey]);
+  const hasMore = items.length > COLLECT_PREVIEW_LIMIT;
+  const shown = hasMore && !expanded ? items.slice(0, COLLECT_PREVIEW_LIMIT) : items;
+  const rest = items.length - COLLECT_PREVIEW_LIMIT;
+  const toggleBtn = hasMore
+    ? `<button type="button" class="collect-more-btn${expanded ? " is-open" : ""}" data-action="toggle-collect-sec" data-sec="${secKey}" aria-expanded="${expanded}">
+        <span>${expanded ? "收起多余项目" : `展开更多（还有 ${rest} ${unitLabel}）`}</span>
+        <span class="cmb-arr" aria-hidden="true">${expanded ? "▴" : "▾"}</span>
+      </button>`
+    : "";
+  return `<div class="${gridClass}">${shown.map(renderItem).join("")}</div>${toggleBtn}`;
+}
+
+/* 当前展示的恐龙形态名称（用于收藏页预览区右下角铭牌） */
+function currentLookName() {
+  const curLook = displayStage();
+  if (curLook === "ultra" && typeof ultraFormMeta === "function") return ultraFormMeta(state.ultraSkin).name;
+  if (curLook === "super" && typeof superFormMeta === "function") return superFormMeta(state.superSkin).name;
+  return stageMeta(curLook).name;
+}
+
+/* 换装/切场景时的恐龙 Q 弹变身反馈 */
+function triggerCollectDinoPop() {
+  requestAnimationFrame(() => {
+    const el = $(".collect-preview > .dino");
+    if (!el) return;
+    el.classList.remove("is-pop");
+    void el.offsetWidth;
+    el.classList.add("is-pop");
+    setTimeout(() => { if (el.isConnected) el.classList.remove("is-pop"); }, 380);
+  });
+}
+
+/* 切换恐龙造型后重绘，同时保持下方列表滚动位置不跳动并触发变身弹跳 */
+function renderCollectKeepScrollAndPop() {
+  const sc = $(".collect-scroll") || $(".scroll");
+  const prevTop = sc ? sc.scrollTop : 0;
+  render();
+  const nextSc = $(".collect-scroll") || $(".scroll");
+  if (nextSc) nextSc.scrollTop = prevTop;
+  triggerCollectDinoPop();
+}
 
 /* ------------------------------------------------ collect */
 function screenCollect() {
@@ -14,59 +73,67 @@ function screenCollect() {
   const stars = starBalance();
   const fxOwned = Array.isArray(state.fxOwned) ? state.fxOwned : ["none"];
   const curFx = state.fx || "none";
+  const ownedBgCount = BACKGROUNDS.filter((bg) => state.bgOwned.includes(bg.id) || state.bg === bg.id).length;
+  const ownedFxCount = AMBIENT_FX.filter((fx) => fxOwned.includes(fx.id) || curFx === fx.id || fx.price === 0).length;
   const purchasableBgCount = BACKGROUNDS.filter((bg) => bg.price > 0 && stars >= bg.price && !state.bgOwned.includes(bg.id) && state.bg !== bg.id).length;
   const purchasableFxCount = AMBIENT_FX.filter((fx) => fx.price > 0 && stars >= fx.price && !fxOwned.includes(fx.id) && curFx !== fx.id).length;
   const purchasableTotal = purchasableBgCount + purchasableFxCount;
-  const tabs = `<div class="collect-tabs">
-    <button class="tab ${collectTab === "bg" ? "on" : ""}" data-action="collect-tab" data-tab="bg">场景 · 氛围${purchasableTotal ? `<span class="tb">${purchasableTotal}</span>` : ""}</button>
-    <button class="tab ${collectTab === "dex" ? "on" : ""}" data-action="collect-tab" data-tab="dex">图鉴</button>
+  const tabs = `<div class="collect-tabs" role="tablist">
+    <button type="button" class="tab ${collectTab === "bg" ? "on" : ""}" data-action="collect-tab" data-tab="bg" role="tab" aria-selected="${collectTab === "bg"}"><span class="tab-em" aria-hidden="true">🎨</span><span>场景 · 氛围</span>${purchasableTotal ? `<span class="tb">${purchasableTotal}</span>` : ""}</button>
+    <button type="button" class="tab ${collectTab === "dex" ? "on" : ""}" data-action="collect-tab" data-tab="dex" role="tab" aria-selected="${collectTab === "dex"}"><span class="tab-em" aria-hidden="true">🦖</span><span>恐龙图鉴</span></button>
   </div>`;
   let panel = "";
   if (collectTab === "bg") {
-    const bgCards = BACKGROUNDS.map((bg) => {
+    const sortedBgs = sortCollectItems(BACKGROUNDS, (bg) => ({
+      using: state.bg === bg.id,
+      owned: state.bgOwned.includes(bg.id) || state.bg === bg.id,
+    }));
+    const bgSection = renderCollapsibleGrid("bg", sortedBgs, (bg) => {
       const owned = state.bgOwned.includes(bg.id) || state.bg === bg.id;
       const using = state.bg === bg.id;
       const price = using ? `<span class="price owned">使用中</span>` : owned ? `<span class="price owned">已拥有</span>` : `<span class="price">${star(13)}${bg.price}</span>`;
       return `<button class="bg-item ${using ? "using" : ""}" data-action="${owned ? "equip-bg" : "buy-bg"}" data-id="${bg.id}">
         <div class="bg-thumb ${bg.cls}"></div>
         <div class="bg-info"><b>${bg.name}</b><span>${bg.sub}</span>${price}</div>
-        ${using ? `<span class="check-ico">${I.check(12)}</span>` : `<span class="action" style="width:1.625rem;height:1.625rem;border-radius:0.5625rem;background:${owned ? "#2E8B57" : "#F4EFE3"};color:${owned ? "#fff" : "#B4811C"};display:grid;place-items:center">${owned ? I.arrow(12) : I.lock(12)}</span>`}
+        ${using ? `<span class="check-ico">${I.check(12)}</span>` : `<span class="bg-act${owned ? "" : " is-lock"}">${owned ? I.arrow(12) : I.lock(12)}</span>`}
       </button>`;
-    }).join("");
-    const fxCards = AMBIENT_FX.map((fx) => {
+    }, "bg-grid", "款");
+    const sortedFxs = sortCollectItems(AMBIENT_FX, (fx) => ({
+      using: curFx === fx.id,
+      owned: fxOwned.includes(fx.id) || curFx === fx.id || fx.price === 0,
+    }));
+    const fxSection = renderCollapsibleGrid("fx", sortedFxs, (fx) => {
       const owned = fxOwned.includes(fx.id) || curFx === fx.id || fx.price === 0;
       const using = curFx === fx.id;
       const price = using ? `<span class="price owned">使用中</span>` : owned ? `<span class="price owned">已拥有</span>` : `<span class="price">${star(13)}${fx.price}</span>`;
       return `<button class="bg-item fx-item ${using ? "using" : ""}" data-action="${owned ? "equip-fx" : "buy-fx"}" data-id="${fx.id}">
         <div class="bg-thumb fx-thumb fx-${fx.id}" aria-hidden="true"><span>${fx.icon}</span></div>
         <div class="bg-info"><b>${fx.name}</b><span>${fx.sub}</span>${price}</div>
-        ${using ? `<span class="check-ico">${I.check(12)}</span>` : `<span class="action" style="width:1.625rem;height:1.625rem;border-radius:0.5625rem;background:${owned ? "#2E8B57" : "#F4EFE3"};color:${owned ? "#fff" : "#B4811C"};display:grid;place-items:center">${owned ? I.arrow(12) : I.lock(12)}</span>`}
+        ${using ? `<span class="check-ico">${I.check(12)}</span>` : `<span class="bg-act${owned ? "" : " is-lock"}">${owned ? I.arrow(12) : I.lock(12)}</span>`}
       </button>`;
-    }).join("");
-    panel = `<div class="collect-sec-head"><b>乐园背景</b><span>7 款绘本场景自由切换</span></div>
-      <div class="bg-grid">${bgCards}</div>
-      <div class="collect-sec-head"><b>氛围特效</b><span>可叠加在任意背景上，首页同步生效</span></div>
-      <div class="bg-grid fx-grid">${fxCards}</div>`;
+    }, "bg-grid fx-grid", "款");
+    panel = `<div class="collect-sec-head"><b>乐园背景</b><span>已拥有 ${ownedBgCount}/${BACKGROUNDS.length} 款 · 绘本场景自由切换</span></div>
+      ${bgSection}
+      <div class="collect-sec-head"><b>氛围特效</b><span>已拥有 ${ownedFxCount}/${AMBIENT_FX.length} 款 · 可叠加任意背景</span></div>
+      ${fxSection}`;
   } else {
     panel = `<div class="collect-dex">${dexBody()}</div>`;
   }
-  const stats = typeof dexStats === "function" ? dexStats() : { ownedTotal: state.dex.length, totalCount: STAGES.length };
-  const head = collectTab === "dex"
-    ? `<div class="t"><h1>恐龙图鉴</h1><p>每一次进化，都会被记录在这里</p></div><div class="dex-count"><b class="num">${stats.ownedTotal}</b><span>/ ${stats.totalCount}</span></div>`
-    : `<div class="t"><h1>我的收藏</h1><p>用星星装扮恐龙乐园的背景与氛围</p></div>${starPill()}`;
-  return `<section class="screen has-tab" data-screen="collect">
-    <div class="scroll">
+  return `<section class="screen has-tab collect-screen" data-screen="collect">
+    <div class="collect-top">
       <div class="collect-head">
-        ${head}
+        <div class="t"><h1>我的收藏</h1><p>自由搭配恐龙形象、绘本背景与氛围特效</p></div>${starPill()}
       </div>
-      ${collectTab === "dex" ? "" : `<div class="collect-preview ${bgClass(state.bg)}">
+      <div class="collect-preview ${bgClass(state.bg)}">
         ${skyFx()}
         ${ambientFxLayer()}
         <div class="wearing">${I.check(9, "#2E8B57")} 今日造型</div>
         <div class="dino ${dinoCls}">${dino(curLook)}</div>
-        <div class="pet">${I.crownMini(12, "#C98B25")} ${esc(dinoName())} · LV.${stageIndex(state.stage) + 1}</div>
-      </div>`}
+        <div class="pet">${I.crownMini(12, "#C98B25")} ${esc(dinoName())} · ${esc(currentLookName())} · LV.${stageIndex(state.stage) + 1}</div>
+      </div>
       ${tabs}
+    </div>
+    <div class="scroll collect-scroll">
       ${panel}
     </div>
     ${tabbar("collect")}
@@ -129,13 +196,14 @@ function equipBg(id) {
         priceEl.className = "price owned";
         priceEl.textContent = using ? "使用中" : "已拥有";
       }
-      const oldIco = item.querySelector(".check-ico, .action");
+      const oldIco = item.querySelector(".check-ico, .bg-act, .action");
       if (oldIco) {
         oldIco.outerHTML = using
           ? `<span class="check-ico">${I.check(12)}</span>`
-          : `<span class="action" style="width:1.625rem;height:1.625rem;border-radius:0.5625rem;background:#2E8B57;color:#fff;display:grid;place-items:center">${I.arrow(12)}</span>`;
+          : `<span class="bg-act">${I.arrow(12)}</span>`;
       }
     });
+    triggerCollectDinoPop();
   } else {
     render();
   }
@@ -203,13 +271,14 @@ function equipFx(id) {
         priceEl.className = "price owned";
         priceEl.textContent = using ? "使用中" : "已拥有";
       }
-      const oldIco = item.querySelector(".check-ico, .action");
+      const oldIco = item.querySelector(".check-ico, .bg-act, .action");
       if (oldIco) {
         oldIco.outerHTML = using
           ? `<span class="check-ico">${I.check(12)}</span>`
-          : `<span class="action" style="width:1.625rem;height:1.625rem;border-radius:0.5625rem;background:#2E8B57;color:#fff;display:grid;place-items:center">${I.arrow(12)}</span>`;
+          : `<span class="bg-act">${I.arrow(12)}</span>`;
       }
     });
+    triggerCollectDinoPop();
   } else {
     render();
   }
@@ -342,7 +411,7 @@ function equipSuper(id) {
   sfx("tap");
   toast(`已切换为「${superFormMeta(key).name}」`);
   save();
-  render();
+  renderCollectKeepScrollAndPop();
 }
 
 function openBuyUltra(id) {
@@ -400,7 +469,7 @@ function equipStage(key) {
   sfx("tap");
   toast(`已切换为「${stageMeta(key).name}」`);
   save();
-  render();
+  renderCollectKeepScrollAndPop();
 }
 
 function equipUltra(id) {
@@ -413,5 +482,5 @@ function equipUltra(id) {
   sfx("tap");
   toast(`已切换为「${ultraFormMeta(key).name}」`);
   save();
-  render();
+  renderCollectKeepScrollAndPop();
 }
