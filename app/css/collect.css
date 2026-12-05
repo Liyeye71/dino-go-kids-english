@@ -13,13 +13,24 @@
   background-color:#DDF0CB;
   background-image:url("images/background/jungle.webp");background-size:cover;background-position:center 78%;background-repeat:no-repeat;
   border:0.09375rem solid #D9E7C1;transition:border-color .5s ease}
-.collect-preview > .dino{position:absolute;left:50%;top:1.25rem;width:clamp(8.5rem,18.5vh,11.75rem);height:clamp(8.5rem,18.5vh,11.75rem);transform:translateX(-50%);z-index:2;
+.collect-preview > .dino{position:absolute;left:50%;top:1.25rem;width:clamp(8.5rem,18.5vh,11.75rem);height:clamp(8.5rem,18.5vh,11.75rem);transform:translateX(-50%);z-index:2;cursor:pointer;
   filter:drop-shadow(0 0.75rem 0.875rem rgba(48,104,64,.18));animation:bob 4.6s ease-in-out infinite}
-.collect-preview > .dino.is-pop{animation:collectDinoPop .36s var(--pop-ease) both}
+.collect-preview > .dino.is-pop{animation:collectDinoPop .5s var(--pop-ease) both}
 @keyframes collectDinoPop{
-  0%{transform:translateX(-50%) scale(.84) translateY(0.45rem)}
-  55%{transform:translateX(-50%) scale(1.09) translateY(-0.35rem)}
-  100%{transform:translateX(-50%) scale(1) translateY(0)}
+  0%{transform:translateX(-50%) scale(1,1) translateY(0)}
+  24%{transform:translateX(-50%) scale(1.12,.86) translateY(0.35rem)}
+  56%{transform:translateX(-50%) scale(.94,1.12) translateY(-1.25rem)}
+  82%{transform:translateX(-50%) scale(1.04,.96) translateY(0.1rem)}
+  100%{transform:translateX(-50%) scale(1,1) translateY(0)}
+}
+.collect-pop-spark{
+  position:absolute;left:50%;top:36%;font-size:1.15rem;pointer-events:none;z-index:4;
+  animation:collectSparkFly .72s ease-out forwards;
+}
+@keyframes collectSparkFly{
+  0%{opacity:0;transform:translate(-50%,0) scale(.5)}
+  25%{opacity:1;transform:translate(calc(-50% + var(--sx,0px)),-1rem) scale(1.15)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--sx,0px)),-3.6rem) scale(.8)}
 }
 .collect-preview .wearing{position:absolute;left:0.75rem;top:0.75rem;min-height:1.625rem;padding:0 0.5625rem;border-radius:6.1875rem;background:#fff;
   display:flex;align-items:center;gap:0.3125rem;font-size:0.65625rem;font-weight:var(--w-bold);color:var(--green-d);
@@ -107,7 +118,7 @@
     width:clamp(10rem,28vh,14.5rem);height:clamp(10rem,28vh,14.5rem);
     animation:bobCenter 4.6s ease-in-out infinite;
   }
-  .collect-top .collect-preview > .dino.is-pop{animation:collectDinoPopCenter .36s var(--pop-ease) both}
+  .collect-top .collect-preview > .dino.is-pop{animation:collectDinoPopCenter .5s var(--pop-ease) both}
   .collect-scroll{
     flex:1;min-width:0;height:100%;
     padding:calc(var(--safe-top) + 1rem) 1.25rem calc(6.5rem + var(--safe-bottom)) !important;
@@ -118,7 +129,9 @@
   50%{transform:translate(-50%,-52%)}
 }
 @keyframes collectDinoPopCenter{
-  0%{transform:translate(-50%,-44%) scale(.84)}
-  55%{transform:translate(-50%,-52%) scale(1.09)}
-  100%{transform:translate(-50%,-48%) scale(1)}
+  0%{transform:translate(-50%,-48%) scale(1,1)}
+  24%{transform:translate(-50%,-42%) scale(1.12,.86)}
+  56%{transform:translate(-50%,-62%) scale(.94,1.12)}
+  82%{transform:translate(-50%,-46%) scale(1.04,.96)}
+  100%{transform:translate(-50%,-48%) scale(1,1)}
 }

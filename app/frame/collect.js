@@ -44,16 +44,34 @@ function currentLookName() {
   return stageMeta(curLook).name;
 }
 
-/* 换装/切场景时的恐龙 Q 弹变身反馈 */
-function triggerCollectDinoPop() {
+/* 换装/点击预览恐龙时的 Q 弹变身动效与星星粒子反馈 */
+function triggerCollectDinoPop(withSparks = true) {
   requestAnimationFrame(() => {
-    const el = $(".collect-preview > .dino");
+    const preview = $(".collect-preview");
+    const el = preview && preview.querySelector(".dino");
     if (!el) return;
     el.classList.remove("is-pop");
     void el.offsetWidth;
     el.classList.add("is-pop");
-    setTimeout(() => { if (el.isConnected) el.classList.remove("is-pop"); }, 380);
+    setTimeout(() => { if (el.isConnected) el.classList.remove("is-pop"); }, 520);
+    if (withSparks && preview) {
+      const syms = ["✨", "⭐", "💛", "🌟"];
+      syms.forEach((sym, i) => {
+        const sp = document.createElement("span");
+        sp.className = "collect-pop-spark";
+        sp.textContent = sym;
+        sp.style.setProperty("--sx", `${(i - 1.5) * 34}px`);
+        sp.style.animationDelay = `${i * 45}ms`;
+        preview.appendChild(sp);
+        setTimeout(() => { if (sp.isConnected) sp.remove(); }, 760);
+      });
+    }
   });
+}
+
+function pokeCollectDino() {
+  sfx("star");
+  triggerCollectDinoPop(true);
 }
 
 /* 切换恐龙造型后重绘，同时保持下方列表滚动位置不跳动并触发变身弹跳 */
@@ -128,7 +146,7 @@ function screenCollect() {
         ${skyFx()}
         ${ambientFxLayer()}
         <div class="wearing">${I.check(9, "#2E8B57")} 今日造型</div>
-        <div class="dino ${dinoCls}">${dino(curLook)}</div>
+        <button type="button" class="dino ${dinoCls}" data-action="poke-collect-dino" aria-label="和小恐龙互动">${dino(curLook)}</button>
         <div class="pet">${I.crownMini(12, "#C98B25")} ${esc(dinoName())} · ${esc(currentLookName())} · LV.${stageIndex(state.stage) + 1}</div>
       </div>
       ${tabs}
@@ -464,7 +482,7 @@ function equipStage(key) {
     return;
   }
   if (!Array.isArray(state.dex) || !state.dex.includes(key)) return;
-  if (displayStage() === key) return;
+  if (displayStage() === key) { sfx("star"); triggerCollectDinoPop(true); return; }
   state.dinoLook = key;
   sfx("tap");
   toast(`已切换为「${stageMeta(key).name}」`);

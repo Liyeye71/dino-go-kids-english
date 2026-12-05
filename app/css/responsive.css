@@ -5,14 +5,11 @@
 
 /* ------------------------------------------------ larger screens */
 @media (min-width:700px) and (min-height:600px){
-  .task{height:2.375rem}
   .task .t-title{font-size:0.875rem}
   .task .t-sub{font-size:0.71875rem}
   .option{min-height:4.875rem}
   .option .word{font-size:clamp(0.9rem,1.6vw,1rem)}
   .chart .col .b{width:1.75rem}
-  .collect-preview{height:18.125rem}
-  .collect-preview > .dino{width:14.375rem;height:14.375rem;top:2.25rem}
   .dex-grid{grid-template-columns:repeat(2,1fr)}
   .dex-card .pic{height:10.5rem}
   .dex-card .pic svg{width:10.5rem;height:10.5rem}

@@ -336,6 +336,7 @@ const ACTIONS = {
   "record-say"() { recordSay(); },
   "play-voice"() { playVoice(); },
   "poke-dino"(el) { pokeDinoInteraction(el); },
+  "poke-collect-dino"() { if (typeof pokeCollectDino === "function") pokeCollectDino(); },
   "feed-home-dino"(el) { feedHomeDino(el); },
   "cheer-result-dino"(el) { if (window.ResultView) ResultView.cheerDino(el); },
   "island-prev"() { shiftIsland(-1); },
