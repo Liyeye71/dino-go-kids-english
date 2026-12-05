@@ -92,3 +92,33 @@
 }
 .collect-more-btn:active{transform:scale(.98);background:#FAF2DF}
 .collect-more-btn .cmb-arr{font-size:0.75rem;line-height:1;opacity:.85}
+
+/* iPad 横屏 / 宽屏：左右双栏分屏（左栏固定大预览 + Tab，右栏占满整屏高度滚动挑恐龙/背景） */
+@media (min-width:760px) and (orientation:landscape), (min-width:960px){
+  .collect-screen{flex-direction:row;align-items:stretch}
+  .collect-top{
+    width:clamp(19rem,37%,25rem);flex:none;display:flex;flex-direction:column;
+    padding:calc(var(--safe-top) + 1rem) 1rem calc(5.5rem + var(--safe-bottom));
+    border-right:0.09375rem solid #E8DAC0;box-shadow:none;
+  }
+  .collect-top .collect-preview{flex:1;min-height:11.5rem;height:auto}
+  .collect-top .collect-preview > .dino{
+    top:50%;transform:translate(-50%,-48%);
+    width:clamp(10rem,28vh,14.5rem);height:clamp(10rem,28vh,14.5rem);
+    animation:bobCenter 4.6s ease-in-out infinite;
+  }
+  .collect-top .collect-preview > .dino.is-pop{animation:collectDinoPopCenter .36s var(--pop-ease) both}
+  .collect-scroll{
+    flex:1;min-width:0;height:100%;
+    padding:calc(var(--safe-top) + 1rem) 1.25rem calc(6.5rem + var(--safe-bottom)) !important;
+  }
+}
+@keyframes bobCenter{
+  0%,100%{transform:translate(-50%,-48%)}
+  50%{transform:translate(-50%,-52%)}
+}
+@keyframes collectDinoPopCenter{
+  0%{transform:translate(-50%,-44%) scale(.84)}
+  55%{transform:translate(-50%,-52%) scale(1.09)}
+  100%{transform:translate(-50%,-48%) scale(1)}
+}
